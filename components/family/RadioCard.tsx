@@ -3,6 +3,12 @@
 import { useEffect, useState } from "react";
 import { PauseIcon, PlayIcon } from "@/components/ui/Icons";
 import type { Bulletin } from "@/lib/domain/types";
+import {
+  UI_LANGS,
+  getStrings,
+  languageInfo,
+  type UiLang,
+} from "@/lib/i18n";
 
 function clock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, "0")}`;
@@ -12,23 +18,30 @@ function clock(seconds: number): string {
  * Sunday family radio, drawn as a transistor set: a speaker grille, a tuning
  * band, one knob. While it plays, the needle moves along the band and each
  * line of the bulletin lights up as it is spoken.
+ *
+ * The same bulletin exists in every language the family uses. The row of
+ * language buttons tunes between them.
  */
 export function RadioCard({
   bulletin,
+  lang,
   showScript = false,
 }: {
   bulletin: Bulletin;
+  /** The reader's language: labels use it, and the bulletin starts in it. */
+  lang: UiLang;
   showScript?: boolean;
 }) {
+  const t = getStrings(lang);
   const [playing, setPlaying] = useState(false);
   const [line, setLine] = useState(0);
-  const [showEnglish, setShowEnglish] = useState(false);
+  const [heardIn, setHeardIn] = useState<UiLang>(lang);
   const total = bulletin.lines.length;
 
   useEffect(() => {
     if (!playing) return;
     // Until real audio is wired in, each line holds for a time set by its length.
-    const hold = 1400 + bulletin.lines[line].text.length * 55;
+    const hold = 1400 + bulletin.lines[line].text[heardIn].length * 55;
     const next = setTimeout(() => {
       if (line + 1 >= total) {
         setPlaying(false);
@@ -38,7 +51,7 @@ export function RadioCard({
       }
     }, hold);
     return () => clearTimeout(next);
-  }, [playing, line, total, bulletin.lines]);
+  }, [playing, line, total, bulletin.lines, heardIn]);
 
   const needle = total > 1 ? (line / (total - 1)) * 100 : 0;
 
@@ -46,21 +59,27 @@ export function RadioCard({
     <section className="grain overflow-hidden rounded-card bg-leaf text-paper shadow-card">
       <div className="p-6 sm:p-7">
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-marigold">
-              Sunday family radio
+              {t.radio.cardEyebrow}
             </p>
-            <h3 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-tight">
-              {bulletin.title}
+            <h3
+              lang={heardIn}
+              key={heardIn}
+              className="mt-2 animate-rise font-display text-2xl font-semibold !leading-snug tracking-tight"
+            >
+              {bulletin.title[heardIn]}
             </h3>
-            <p lang="te" className="mt-1 font-display text-lg text-paper/75">
-              {bulletin.nativeTitle}
+            <p className="mt-1.5 text-sm text-paper/75">
+              {bulletin.week[lang]}
+              <span aria-hidden="true"> · </span>
+              <span className="tabular-nums">{clock(bulletin.durationSec)}</span>
             </p>
           </div>
           <button
             type="button"
             onClick={() => setPlaying((value) => !value)}
-            aria-label={playing ? "Pause the bulletin" : "Play the bulletin"}
+            aria-label={playing ? t.radio.pause : t.radio.play}
             aria-pressed={playing}
             className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-marigold text-ink transition-transform duration-200 hover:scale-105 active:scale-95"
           >
@@ -96,30 +115,27 @@ export function RadioCard({
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-paper/80">
-          <span>{bulletin.weekLabel}</span>
-          <span aria-hidden="true">·</span>
-          <span className="tabular-nums">{clock(bulletin.durationSec)}</span>
-          <span className="ml-auto flex gap-1.5">
-            <button
-              type="button"
-              onClick={() => setShowEnglish(false)}
-              aria-pressed={!showEnglish}
-              className={`rounded-full px-3 py-1 font-medium transition-colors ${!showEnglish ? "bg-paper text-leaf" : "bg-paper/10 hover:bg-paper/20"}`}
-            >
-              <span lang="te" className="!leading-none">
-                తెలుగు
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowEnglish(true)}
-              aria-pressed={showEnglish}
-              className={`rounded-full px-3 py-1 font-medium transition-colors ${showEnglish ? "bg-paper text-leaf" : "bg-paper/10 hover:bg-paper/20"}`}
-            >
-              English
-            </button>
-          </span>
+        {/* Tune between languages */}
+        <div
+          role="group"
+          aria-label={t.radio.listenIn}
+          className="mt-4 flex flex-wrap gap-1.5"
+        >
+          {UI_LANGS.map((code) => {
+            const selected = code === heardIn;
+            return (
+              <button
+                key={code}
+                type="button"
+                lang={code}
+                onClick={() => setHeardIn(code)}
+                aria-pressed={selected}
+                className={`rounded-full px-3 py-1 text-sm font-medium !leading-normal transition-colors ${selected ? "bg-paper text-leaf" : "bg-paper/10 hover:bg-paper/20"}`}
+              >
+                {languageInfo(code).nativeName}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -130,7 +146,7 @@ export function RadioCard({
             const active = index === line && playing;
             return (
               <li
-                key={item.text}
+                key={item.text.en}
                 className={`rounded-xl px-3 py-2.5 transition-colors duration-500 ${active ? "bg-paper/12" : ""}`}
               >
                 {item.feeling ? (
@@ -139,10 +155,10 @@ export function RadioCard({
                   </span>
                 ) : null}
                 <p
-                  lang={showEnglish ? "en" : "te"}
+                  lang={heardIn}
                   className={`font-display text-lg transition-colors duration-500 ${active ? "text-paper" : "text-paper/60"}`}
                 >
-                  {showEnglish ? item.translation : item.text}
+                  {item.text[heardIn]}
                 </p>
               </li>
             );
@@ -151,13 +167,11 @@ export function RadioCard({
       ) : (
         <div className="muggu-light border-t border-paper/10 px-6 py-5 sm:px-7">
           <p
-            lang={showEnglish ? "en" : "te"}
-            key={`${line}-${showEnglish}`}
+            lang={heardIn}
+            key={`${line}-${heardIn}`}
             className="animate-rise font-display text-lg text-paper/90"
           >
-            {showEnglish
-              ? bulletin.lines[line].translation
-              : bulletin.lines[line].text}
+            {bulletin.lines[line].text[heardIn]}
           </p>
         </div>
       )}

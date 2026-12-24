@@ -2,24 +2,26 @@
  * The words the whole app is built from.
  * Screens read these shapes; today they come from fixtures, later from the
  * call pipeline, with no change to the screens.
+ *
+ * Anything a family member reads is Localized: one text per reading
+ * language. What an elder actually said is kept once, in their own words.
  */
-import type { Lang } from "../sarvam/config";
+import type { Localized } from "../i18n/languages";
 import type { UrgencyLevel } from "../rules/urgency";
+import type { Lang } from "../sarvam/config";
 
 export type Tone = "marigold" | "kumkum" | "leaf" | "ink";
 
 export interface Member {
   id: string;
-  /** What the family calls them: Amma, Nanna, Ammamma. */
-  name: string;
-  /** The same in their own script. */
-  nativeName: string;
+  /** What the family calls them (Amma, Nanna, Ammamma), in each script. */
+  name: Localized;
   /** One or two letters for the avatar, in their own script. */
   initial: string;
-  relation: string;
   role: "elder" | "family";
+  /** The language they speak, and the one the operator speaks to them. */
   lang: Lang;
-  place: string;
+  place: Localized;
   tone: Tone;
 }
 
@@ -28,20 +30,21 @@ export interface Word {
   id: string;
   fromId: string;
   toId: string;
-  /** Already formatted for display, for example "Today, 9:40 AM". */
-  receivedLabel: string;
-  /** Postmark text: place and date. */
+  /** When it arrived, already worded for display. */
+  received: Localized;
+  /** Postmark text: place and date, as stamped. */
   postmark: { place: string; date: string };
   durationSec: number;
-  /** What was said, in the speaker's own language. */
+  /** What was said, in the speaker's own language and script. */
   original: string;
-  translation: string;
+  /** The same in each reading language. */
+  translation: Localized;
   /** Things worth asking about, drawn from this message and earlier calls. */
-  askAbout: { text: string; from: "this message" | "earlier call" }[];
+  askAbout: { text: Localized; from: "this message" | "earlier call" }[];
   /** The time the elder said suits them, after the rules accepted it. */
-  bestTime?: { label: string; native: string };
+  bestTime?: Localized;
   urgency: { level: UrgencyLevel; probability: number };
-  mood: string;
+  mood: Localized;
   heard: boolean;
   /** Seed for the waveform drawing, so the same clip always looks the same. */
   waveSeed: number;
@@ -50,7 +53,6 @@ export interface Word {
 /** How one relationship is doing, counted in real calls between people. */
 export interface Bond {
   memberId: string;
-  lastSpokeLabel: string;
   daysSince: number;
   callsThisMonth: number;
 }
@@ -58,27 +60,23 @@ export interface Bond {
 export interface BookedCall {
   id: string;
   withId: string;
-  whenLabel: string;
-  native: string;
+  when: Localized;
   /** The if-then plan the caller set for themselves. */
-  plan: string;
+  plan: Localized;
   status: "upcoming" | "done" | "missed";
 }
 
 export interface BulletinLine {
   /** Stage direction, shown as a small tag. */
   feeling?: string;
-  text: string;
-  translation: string;
+  text: Localized;
 }
 
 export interface Bulletin {
   id: string;
-  weekLabel: string;
-  title: string;
-  nativeTitle: string;
+  week: Localized;
+  title: Localized;
   durationSec: number;
-  languages: Lang[];
   lines: BulletinLine[];
 }
 

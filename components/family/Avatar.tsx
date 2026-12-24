@@ -23,12 +23,15 @@ export function Avatar({
   member,
   size = "md",
   pulse = false,
+  label,
   className = "",
 }: {
   member: Member;
   size?: keyof typeof sizes;
   /** A soft ring that breathes outward, used while a line is open. */
   pulse?: boolean;
+  /** Name for screen readers, in the reader's language. */
+  label?: string;
   className?: string;
 }) {
   return (
@@ -42,7 +45,7 @@ export function Avatar({
       <span
         className={`relative inline-flex items-center justify-center rounded-full font-display font-semibold !leading-none ring-1 ${tones[member.tone]} ${sizes[size]}`}
         role="img"
-        aria-label={member.name}
+        aria-label={label ?? member.name.en}
       >
         {member.initial}
       </span>

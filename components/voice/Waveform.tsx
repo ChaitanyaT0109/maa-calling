@@ -44,7 +44,7 @@ export function Waveform({
     <div
       // On a phone every other bar is dropped, so the clip never forces the
       // page wider than the screen.
-      className={`flex h-10 min-w-0 items-center gap-[3px] overflow-hidden [&>span:nth-child(even)]:hidden sm:[&>span:nth-child(even)]:block ${className}`}
+      className={`flex h-10 min-w-0 items-center justify-between gap-px overflow-hidden ${className}`}
       aria-hidden="true"
     >
       {heights.map((height, i) => {
@@ -53,7 +53,7 @@ export function Waveform({
         return (
           <span
             key={i}
-            className={`min-w-[2px] max-w-[4px] flex-1 origin-center rounded-full transition-colors duration-200 ${played ? playedClass : restClass} ${head ? "animate-wave" : ""}`}
+            className={`w-[3px] shrink-0 origin-center rounded-full transition-colors duration-200 ${i % 2 === 1 ? "max-sm:hidden" : ""} ${played ? playedClass : restClass} ${head ? "animate-wave" : ""}`}
             style={{
               height: `${Math.round(height * 100)}%`,
               animationDelay: head ? `${(i % 5) * 90}ms` : undefined,

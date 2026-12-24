@@ -19,7 +19,7 @@ export function Logo({
         className={`transition-transform duration-700 ease-out group-hover:rotate-[150deg] ${onDark ? "text-marigold" : "text-kumkum"}`}
         holeColor={onDark ? "var(--color-leaf)" : "var(--color-paper)"}
       />
-      <span className="font-display text-[1.35rem] font-semibold leading-none tracking-tight">
+      <span className="font-display text-[1.15rem] font-semibold leading-none tracking-tight sm:text-[1.35rem]">
         Trunk Call
       </span>
     </Link>

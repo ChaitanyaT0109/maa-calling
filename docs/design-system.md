@@ -45,11 +45,36 @@ Rules:
 | Display, quotes, letters | Fraunces | A warm, slightly old serif; reads like print |
 | Interface | Figtree | Clean and friendly at small sizes |
 | Telugu, display | Noto Serif Telugu | Pairs with Fraunces for her words |
-| Telugu and Hindi, interface | Anek Telugu, Anek Devanagari | From an Indian foundry, built to sit beside Latin |
+| Hindi, Tamil, Kannada, display | Noto Serif Devanagari, Tamil, Kannada | The same serif voice in each script |
+| Indian scripts, interface | Anek Telugu, Devanagari, Tamil, Kannada | From an Indian foundry, built to sit beside Latin |
 
 - Her words are always set in her own script first, large, in the display face. The translation follows in italic, smaller, with a marigold rule down its left side.
-- Telugu and Hindi text carries `lang="te"` or `lang="hi"`, which also gives it taller line spacing.
+- Indian-script text carries its `lang` tag (`te`, `hi`, `ta`, `kn`), which also gives it taller line spacing.
 - Section labels are small capitals, widely tracked, in `marigold-deep`.
+
+## Languages
+
+A family has two separate language choices, and they do not have to match.
+
+| Choice | Who makes it | What it changes |
+|---|---|---|
+| The elder's language | Set once on the elder's profile | What the operator speaks, and the elder's screen |
+| The reading language | Each family member, from the menu in the header | The whole interface, and the translation shown under the elder's words |
+
+So Amma can speak Telugu while one grandchild reads her in English and another in Hindi. Her own words always stay on the card in her own script; the reader's language is added beneath, never swapped in.
+
+| | Languages | Why this set |
+|---|---|---|
+| The operator can speak | Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, English | The eleven that Sarvam speech to text, text to speech, Mayura and Voice Agents all cover |
+| The interface is written in | English, Hindi, Telugu, Tamil, Kannada | `lib/i18n/strings/`, one file each |
+
+- The language is part of the address: `/hi/family`, `/ta/radio`. Every page is built once per language, so there is no flash of English and a link opens in the language it was shared in.
+- An elder's screen is linked in the elder's own language whatever the reader uses.
+- English is the master file. Its shape is the type every other language must match, so a missing line fails the build.
+- Names are never given case endings by the code. Phrases are worded so "Amma" stays "Amma" in every language.
+- Adding a language: one file in `lib/i18n/strings/`, one entry in `lib/i18n/languages.ts`, two fonts in `app/layout.tsx`.
+
+**Still to do.** Tamil and Kannada were written carefully but have not been read by a native speaker; they need one before the demo. In the sample family, translations are hand-written. In the live app they come from Mayura.
 
 ## Shape and texture
 
@@ -98,10 +123,10 @@ Rules:
 
 | Route | Who it is for | The one thing on it |
 |---|---|---|
-| `/` | Judges and new families | The idea, and a real call card |
-| `/family` | The one who should call | Her voice, and the red button |
-| `/call/[elder]` | The elder | One dial |
-| `/radio` | Everyone | This week's bulletin |
+| `/` | Judges and new families | The idea, and a real call card (English) |
+| `/[lang]/family` | The one who should call | Her voice, and the red button |
+| `/[lang]/call/[elder]` | The elder | One dial |
+| `/[lang]/radio` | Everyone | This week's bulletin, in any of the five languages |
 
 The elder's screen is deliberately bare: one action, type at 36px and above, her language only, and the promise that the operator never asks for an OTP, a PIN or money.
 
@@ -113,7 +138,7 @@ The elder's screen is deliberately bare: one action, type at 36px and above, her
 `components/family` Avatar, CallCard, CallCardActions, FamilyRing, RadioCard
 `components/motion` Modal, ConnectDialog, ReplyDialog, DialLoader, NavLink
 `components/elder` OperatorDial
-`components/site` SiteHeader, SiteFooter
+`components/site` SiteHeader, LanguageMenu, SiteFooter
 
 Screens read the shapes in `lib/domain/types.ts`. Today those come from `lib/fixtures/family.ts`, a made-up family; the live pipeline will supply the same shapes.
 

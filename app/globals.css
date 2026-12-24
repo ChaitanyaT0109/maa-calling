@@ -32,10 +32,11 @@
 
   --font-display:
     var(--font-fraunces), var(--font-noto-serif-telugu),
-    var(--font-anek-devanagari), Georgia, serif;
+    var(--font-noto-serif-devanagari), var(--font-noto-serif-tamil),
+    var(--font-noto-serif-kannada), Georgia, serif;
   --font-sans:
     var(--font-figtree), var(--font-anek-telugu), var(--font-anek-devanagari),
-    system-ui, sans-serif;
+    var(--font-anek-tamil), var(--font-anek-kannada), system-ui, sans-serif;
 
   --radius-card: 1.5rem;
   --shadow-card:
@@ -120,9 +121,11 @@ body {
   border-radius: 6px;
 }
 
-/* Telugu and Devanagari sit taller than Latin and need more room between lines. */
+/* Indian scripts sit taller than Latin and need more room between lines. */
 :lang(te),
-:lang(hi) {
+:lang(hi),
+:lang(ta),
+:lang(kn) {
   line-height: 1.7;
 }
 

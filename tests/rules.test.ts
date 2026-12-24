@@ -16,6 +16,8 @@ describe("decideCallTime", () => {
     expect(decision.readback["te-IN"]).toBe("రేపు సాయంత్రం 6 గంటలకు");
     expect(decision.readback["hi-IN"]).toBe("कल शाम 6 बजे");
     expect(decision.readback["en-IN"]).toBe("tomorrow at 6 in the evening");
+    expect(decision.readback["ta-IN"]).toBe("நாளை மாலை 6 மணிக்கு");
+    expect(decision.readback["kn-IN"]).toBe("ನಾಳೆ ಸಂಜೆ 6 ಗಂಟೆಗೆ");
   });
 
   it("names the weekday beyond tomorrow and speaks the minutes", () => {
@@ -26,6 +28,8 @@ describe("decideCallTime", () => {
     expect(decision.readback["te-IN"]).toBe("ఆదివారం మధ్యాహ్నం 1 గంటల 30 నిమిషాలకు");
     expect(decision.readback["hi-IN"]).toBe("रविवार दोपहर 1 बजकर 30 मिनट पर");
     expect(decision.readback["en-IN"]).toBe("Sunday at 1:30 in the afternoon");
+    expect(decision.readback["ta-IN"]).toBe("ஞாயிறு மதியம் 1 மணி 30 நிமிடத்திற்கு");
+    expect(decision.readback["kn-IN"]).toBe("ಭಾನುವಾರ ಮಧ್ಯಾಹ್ನ 1 ಗಂಟೆ 30 ನಿಮಿಷಕ್ಕೆ");
   });
 
   it("refuses times that have passed or are minutes away", () => {
@@ -94,6 +98,8 @@ describe("safety", () => {
     expect(findEmergency("నిన్న రాత్రి గుండె నొప్పి వచ్చింది")).toBe("గుండె నొప్పి");
     expect(findEmergency("मुझे सीने में दर्द हो रहा है")).toBe("सीने में दर्द");
     expect(findEmergency("I fell down in the bathroom")).toBe("fell down");
+    expect(findEmergency("நேத்து ராத்திரி நெஞ்சு வலி வந்துச்சு")).toBe("நெஞ்சு வலி");
+    expect(findEmergency("ನಿನ್ನೆ ರಾತ್ರಿ ಎದೆ ನೋವು ಬಂತು")).toBe("ಎದೆ ನೋವು");
     expect(findEmergency("ఆదివారం ఫోన్ చెయ్యి నాన్నా")).toBeUndefined();
   });
 
@@ -103,6 +109,8 @@ describe("safety", () => {
     expect(operatorPolicyViolation("अपना खाता नंबर बताइए")).toBe("bank account number");
     expect(operatorPolicyViolation("What is your UPI PIN?")).toBe("PIN");
     expect(operatorPolicyViolation("Please transfer money to this number")).toBe("money");
+    expect(operatorPolicyViolation("உங்கள் ஓடிபி சொல்லுங்கள்")).toBe("OTP");
+    expect(operatorPolicyViolation("ನಿಮ್ಮ ಖಾತೆ ಸಂಖ್ಯೆ ಹೇಳಿ")).toBe("bank account number");
   });
 
   it("does not trip on everyday family words", () => {

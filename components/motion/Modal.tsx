@@ -12,11 +12,14 @@ export function Modal({
   open,
   onClose,
   labelledBy,
+  closeLabel = "Close",
   children,
 }: {
   open: boolean;
   onClose: () => void;
   labelledBy: string;
+  /** Name of the close button, in the reader's language. */
+  closeLabel?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -43,7 +46,7 @@ export function Modal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={closeLabel}
           className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
         >
           <CloseIcon size={20} />

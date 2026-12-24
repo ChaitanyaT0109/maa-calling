@@ -1,25 +1,25 @@
+import { nameIn } from "@/lib/domain/display";
 import type { Bond, Member } from "@/lib/domain/types";
+import { getStrings, type Strings, type UiLang } from "@/lib/i18n";
 import { Avatar } from "./Avatar";
 
-function warmth(daysSince: number): {
-  label: string;
-  bar: string;
-  text: string;
-  fill: number;
-} {
+function warmth(
+  daysSince: number,
+  labels: Strings["family"]["warmth"],
+): { label: string; bar: string; text: string; fill: number } {
   if (daysSince <= 3) {
-    return { label: "Close", bar: "bg-leaf-soft", text: "text-leaf", fill: 1 };
+    return { label: labels.close, bar: "bg-leaf-soft", text: "text-leaf", fill: 1 };
   }
   if (daysSince <= 10) {
     return {
-      label: "Due a call",
+      label: labels.due,
       bar: "bg-marigold",
       text: "text-marigold-deep",
       fill: 0.6,
     };
   }
   return {
-    label: "It has been a while",
+    label: labels.long,
     bar: "bg-kumkum",
     text: "text-kumkum-deep",
     fill: 0.25,
@@ -33,16 +33,20 @@ function warmth(daysSince: number): {
 export function FamilyRing({
   bonds,
   members,
+  lang,
 }: {
   bonds: Bond[];
   members: Member[];
+  lang: UiLang;
 }) {
+  const t = getStrings(lang);
   return (
     <ul className="grid gap-4">
       {bonds.map((bond, index) => {
         const member = members.find((m) => m.id === bond.memberId);
         if (!member) return null;
-        const state = warmth(bond.daysSince);
+        const state = warmth(bond.daysSince, t.family.warmth);
+        const name = nameIn(member, lang);
         return (
           <li
             key={bond.memberId}
@@ -50,23 +54,23 @@ export function FamilyRing({
             style={{ animationDelay: `${120 + index * 90}ms` }}
           >
             <div className="flex items-center gap-3.5">
-              <Avatar member={member} size="md" />
+              <Avatar member={member} size="md" label={name} />
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className="font-semibold">{member.name}</p>
+                  <p className="font-semibold">{name}</p>
                   <p className={`text-xs font-semibold ${state.text}`}>
                     {state.label}
                   </p>
                 </div>
                 <p className="text-sm text-ink-faint">
-                  You spoke {bond.lastSpokeLabel}
+                  {t.family.spoke(bond.daysSince)}
                 </p>
               </div>
             </div>
             <div
               className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-ink/8"
               role="img"
-              aria-label={`${member.name}: ${state.label}, ${bond.callsThisMonth} calls this month`}
+              aria-label={`${name}: ${state.label}`}
             >
               <div
                 className={`h-full origin-left rounded-full ${state.bar} transition-transform duration-1000 ease-out`}

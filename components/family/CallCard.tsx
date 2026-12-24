@@ -1,30 +1,41 @@
 import { Postmark } from "@/components/brand/Postmark";
 import { ClockIcon } from "@/components/ui/Icons";
 import { VoiceNote } from "@/components/voice/VoiceNote";
+import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
 import type { Member, Word } from "@/lib/domain/types";
+import { getStrings, type UiLang } from "@/lib/i18n";
 import { Avatar } from "./Avatar";
 import { CallCardActions } from "./CallCardActions";
 
 /**
  * The call card: one message from home, laid out like a letter.
- * Her voice comes first, then her words in her own script, then the
- * translation, then what to ask her, then the one red button.
+ * The voice comes first, then the words as they were spoken, then the same
+ * in the reader's language, then what to ask about, then the one red button.
  */
 export function CallCard({
   word,
   from,
   you,
+  lang,
   interactive = true,
   className = "",
 }: {
   word: Word;
   from: Member;
   you: Member;
+  /** The language this reader reads in. */
+  lang: UiLang;
   /** Set false where the card is only a picture, as in the landing hero. */
   interactive?: boolean;
   className?: string;
 }) {
+  const t = getStrings(lang);
+  const name = nameIn(from, lang);
+  const ownName = ownScriptName(from, lang);
+  const spokenIn = ownLang(from);
+  const needsTranslation = spokenIn !== lang;
   const percent = Math.round(word.urgency.probability * 100);
+
   return (
     <article
       className={`grain relative overflow-hidden rounded-card border border-line bg-card p-6 shadow-card sm:p-8 ${className}`}
@@ -37,19 +48,22 @@ export function CallCard({
       />
 
       <header className="flex items-center gap-4 pr-24">
-        <Avatar member={from} size="lg" />
+        <Avatar member={from} size="lg" label={name} />
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-marigold-deep">
-            Word from home
+            {t.card.eyebrow}
           </p>
           <h3 className="mt-0.5 font-display text-2xl font-semibold leading-tight tracking-tight">
-            {from.name}{" "}
-            <span lang="te" className="text-ink-faint">
-              {from.nativeName}
-            </span>
+            {name}
+            {ownName ? (
+              <span lang={spokenIn} className="text-ink-faint">
+                {" "}
+                {ownName}
+              </span>
+            ) : null}
           </h3>
           <p className="mt-0.5 text-sm text-ink-faint">
-            {word.receivedLabel} from {from.place}
+            {t.common.from(word.received[lang], from.place[lang])}
           </p>
         </div>
       </header>
@@ -58,39 +72,45 @@ export function CallCard({
         <VoiceNote
           seed={word.waveSeed}
           durationSec={word.durationSec}
-          label={`${from.name}'s message`}
+          playLabel={t.card.play(name)}
+          pauseLabel={t.card.pause(name)}
         />
       </div>
 
       <blockquote className="mt-6">
         <p
-          lang="te"
+          lang={spokenIn}
           className="font-display text-[1.35rem] font-medium leading-[1.75] text-ink"
         >
           {word.original}
         </p>
-        <p className="mt-4 border-l-[3px] border-marigold/70 pl-4 font-display text-lg italic leading-8 text-ink-soft">
-          {word.translation}
-        </p>
+        {needsTranslation ? (
+          <p
+            key={lang}
+            className="mt-4 animate-rise border-l-[3px] border-marigold/70 pl-4 font-display text-lg italic leading-8 text-ink-soft"
+          >
+            {word.translation[lang]}
+          </p>
+        ) : null}
       </blockquote>
 
-      <section className="mt-7" aria-label="Things to ask about">
+      <section className="mt-7" aria-label={t.card.askTitle}>
         <h4 className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-faint">
-          When you call, ask her about
+          {t.card.askTitle}
         </h4>
         <ul className="mt-3 grid gap-2.5">
           {word.askAbout.map((item, index) => (
             <li
-              key={item.text}
+              key={item.text.en}
               className="flex items-start gap-3 rounded-xl border border-line/80 bg-paper/50 px-4 py-3"
             >
               <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-marigold-tint text-xs font-bold text-marigold-deep">
                 {index + 1}
               </span>
-              <span className="min-w-0 flex-1 leading-6">{item.text}</span>
+              <span className="min-w-0 flex-1 leading-6">{item.text[lang]}</span>
               {item.from === "earlier call" ? (
                 <span className="shrink-0 rounded-full bg-leaf-tint px-2.5 py-0.5 text-xs font-medium text-leaf">
-                  remembered
+                  {t.card.remembered}
                 </span>
               ) : null}
             </li>
@@ -101,29 +121,31 @@ export function CallCard({
       {word.bestTime ? (
         <p className="mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.95rem]">
           <ClockIcon size={18} className="text-marigold-deep" />
-          <span className="text-ink-soft">She is free</span>
-          <strong className="font-semibold">{word.bestTime.label}</strong>
-          <span lang="te" className="text-ink-faint">
-            {word.bestTime.native}
-          </span>
+          <span className="text-ink-soft">{t.card.freeAt}</span>
+          <strong className="font-semibold">{word.bestTime[lang]}</strong>
+          {needsTranslation ? (
+            <span lang={spokenIn} className="text-ink-faint">
+              {word.bestTime[spokenIn]}
+            </span>
+          ) : null}
         </p>
       ) : null}
 
       {interactive ? (
-        <CallCardActions word={word} from={from} you={you} />
+        <CallCardActions word={word} from={from} you={you} lang={lang} />
       ) : null}
 
       <footer className="mt-6 flex flex-wrap items-center gap-2 border-t border-dashed border-line pt-4 text-xs text-ink-faint">
         <span className="rounded-full bg-paper-deep px-2.5 py-1 font-medium">
-          Mood: {word.mood}
+          {t.card.mood}: {word.mood[lang]}
         </span>
         <span
           className="rounded-full bg-leaf-tint px-2.5 py-1 font-medium text-leaf"
-          title="Probability from Sarvam Prism that the family should act right now. Rules alert you at 70% and above."
+          title={t.card.urgentHelp}
         >
-          Urgent: {percent}%
+          {t.card.urgent}: {percent}%
         </span>
-        <span className="ml-auto">Heard by Saaras, read by 105B</span>
+        <span className="ml-auto">{t.card.credit}</span>
       </footer>
     </article>
   );

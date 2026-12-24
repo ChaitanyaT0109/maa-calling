@@ -5,7 +5,9 @@ import { Cord } from "@/components/brand/Cord";
 import { Avatar } from "@/components/family/Avatar";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon, PhoneIcon } from "@/components/ui/Icons";
+import { nameIn } from "@/lib/domain/display";
 import type { Member, Word } from "@/lib/domain/types";
+import { getStrings, type UiLang } from "@/lib/i18n";
 import { Modal } from "./Modal";
 
 type Phase = "finding" | "joining" | "open" | "ringing";
@@ -15,6 +17,7 @@ interface ConnectProps {
   you: Member;
   elder: Member;
   word?: Word;
+  lang: UiLang;
 }
 
 /**
@@ -28,7 +31,12 @@ export function ConnectDialog({
 }: ConnectProps & { open: boolean }) {
   const titleId = useId();
   return (
-    <Modal open={open} onClose={props.onClose} labelledBy={titleId}>
+    <Modal
+      open={open}
+      onClose={props.onClose}
+      labelledBy={titleId}
+      closeLabel={getStrings(props.lang).common.close}
+    >
       {/* Mounted fresh on every open, so the sequence always starts over. */}
       <Connecting titleId={titleId} {...props} />
     </Modal>
@@ -41,8 +49,11 @@ function Connecting({
   you,
   elder,
   word,
+  lang,
 }: ConnectProps & { titleId: string }) {
   const [phase, setPhase] = useState<Phase>("finding");
+  const t = getStrings(lang);
+  const elderName = nameIn(elder, lang);
 
   useEffect(() => {
     const toJoining = setTimeout(() => setPhase("joining"), 1100);
@@ -56,23 +67,23 @@ function Connecting({
   const joined = phase === "open" || phase === "ringing";
 
   const status: Record<Phase, string> = {
-    finding: `Finding ${elder.name}'s line in ${elder.place}`,
-    joining: `Joining ${you.place} to ${elder.place}`,
-    open: "The line is open.",
-    ringing: `Ringing ${elder.name}`,
+    finding: t.connect.finding(elderName, elder.place[lang]),
+    joining: t.connect.joining(you.place[lang], elder.place[lang]),
+    open: t.connect.open,
+    ringing: t.connect.ringing(elderName),
   };
 
   return (
     <>
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-marigold-deep">
-        Trunk call booking
+        {t.connect.eyebrow}
       </p>
 
       <div className="mt-6 flex items-center gap-3">
         <div className="flex w-20 shrink-0 flex-col items-center gap-2 text-center">
-          <Avatar member={you} size="lg" />
-          <span className="text-sm font-semibold">You</span>
-          <span className="text-xs text-ink-faint">{you.place}</span>
+          <Avatar member={you} size="lg" label={nameIn(you, lang)} />
+          <span className="text-sm font-semibold">{t.common.you}</span>
+          <span className="text-xs text-ink-faint">{you.place[lang]}</span>
         </div>
 
         <div className="relative min-w-0 flex-1 pb-9">
@@ -101,10 +112,11 @@ function Connecting({
             member={elder}
             size="lg"
             pulse={phase === "ringing"}
+            label={elderName}
             className="text-kumkum"
           />
-          <span className="text-sm font-semibold">{elder.name}</span>
-          <span className="text-xs text-ink-faint">{elder.place}</span>
+          <span className="text-sm font-semibold">{elderName}</span>
+          <span className="text-xs text-ink-faint">{elder.place[lang]}</span>
         </div>
       </div>
 
@@ -122,16 +134,16 @@ function Connecting({
           {word ? (
             <div className="rounded-2xl bg-paper-deep/70 p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-faint">
-                Ask her about
+                {t.connect.ask}
               </p>
               <ul className="mt-2 space-y-1.5">
                 {word.askAbout.map((item) => (
-                  <li key={item.text} className="flex gap-2.5 text-[0.95rem]">
+                  <li key={item.text.en} className="flex gap-2.5 text-[0.95rem]">
                     <span
                       aria-hidden="true"
                       className="mt-2 size-1.5 shrink-0 rounded-full bg-marigold"
                     />
-                    {item.text}
+                    {item.text[lang]}
                   </li>
                 ))}
               </ul>
@@ -144,7 +156,7 @@ function Connecting({
             onClick={() => setPhase("ringing")}
           >
             <PhoneIcon size={22} />
-            Ring {elder.name} now
+            {t.connect.ring(elderName)}
           </Button>
         </div>
       ) : null}
@@ -152,19 +164,18 @@ function Connecting({
       {phase === "ringing" ? (
         <div className="mt-4 animate-rise text-center">
           <p className="mx-auto max-w-sm text-[0.95rem] leading-7 text-ink-soft">
-            Trunk Call has stepped off the line. This call is just the two of
-            you.
+            {t.connect.stepped}
           </p>
           <Button variant="outline" size="lg" className="mt-5" onClick={onClose}>
             <CheckIcon size={20} />
-            We spoke. Mark it done
+            {t.connect.markDone}
           </Button>
         </div>
       ) : null}
 
       {phase === "finding" || phase === "joining" ? (
         <p className="mt-3 text-center text-sm text-ink-faint">
-          One moment. The operator is plugging you in.
+          {t.connect.wait}
         </p>
       ) : null}
     </>

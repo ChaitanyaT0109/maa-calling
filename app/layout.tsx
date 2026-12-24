@@ -1,9 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import {
   Anek_Devanagari,
+  Anek_Kannada,
+  Anek_Tamil,
   Anek_Telugu,
   Figtree,
   Fraunces,
+  Noto_Serif_Devanagari,
+  Noto_Serif_Kannada,
+  Noto_Serif_Tamil,
   Noto_Serif_Telugu,
 } from "next/font/google";
 import { ViewTransition } from "react";
@@ -37,6 +42,7 @@ const notoSerifTelugu = Noto_Serif_Telugu({
   display: "swap",
 });
 
+// The other scripts load only on pages that use them.
 const anekDevanagari = Anek_Devanagari({
   variable: "--font-anek-devanagari",
   subsets: ["devanagari"],
@@ -44,13 +50,63 @@ const anekDevanagari = Anek_Devanagari({
   preload: false,
 });
 
+const notoSerifDevanagari = Noto_Serif_Devanagari({
+  variable: "--font-noto-serif-devanagari",
+  subsets: ["devanagari"],
+  display: "swap",
+  preload: false,
+});
+
+const anekTamil = Anek_Tamil({
+  variable: "--font-anek-tamil",
+  subsets: ["tamil"],
+  display: "swap",
+  preload: false,
+});
+
+const notoSerifTamil = Noto_Serif_Tamil({
+  variable: "--font-noto-serif-tamil",
+  subsets: ["tamil"],
+  display: "swap",
+  preload: false,
+});
+
+const anekKannada = Anek_Kannada({
+  variable: "--font-anek-kannada",
+  subsets: ["kannada"],
+  display: "swap",
+  preload: false,
+});
+
+const notoSerifKannada = Noto_Serif_Kannada({
+  variable: "--font-noto-serif-kannada",
+  subsets: ["kannada"],
+  display: "swap",
+  preload: false,
+});
+
+const fontVariables = [
+  fraunces,
+  figtree,
+  anekTelugu,
+  notoSerifTelugu,
+  anekDevanagari,
+  notoSerifDevanagari,
+  anekTamil,
+  notoSerifTamil,
+  anekKannada,
+  notoSerifKannada,
+]
+  .map((font) => font.variable)
+  .join(" ");
+
 export const metadata: Metadata = {
   title: {
     default: "Trunk Call",
     template: "%s | Trunk Call",
   },
   description:
-    "An AI telephone operator that gets families talking again, in Telugu and Hindi.",
+    "An AI telephone operator that gets families talking again, in Telugu, Hindi, Tamil, Kannada and more.",
 };
 
 export const viewport: Viewport = {
@@ -62,7 +118,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${fraunces.variable} ${figtree.variable} ${anekTelugu.variable} ${notoSerifTelugu.variable} ${anekDevanagari.variable} h-full antialiased`}
+      className={`${fontVariables} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         {/* Every page change leaves downward and arrives upward. */}

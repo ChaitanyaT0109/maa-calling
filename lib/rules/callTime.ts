@@ -8,6 +8,12 @@
  */
 import type { Lang } from "../sarvam/config";
 
+/** Languages the operator can read a call time back in. */
+export type ReadbackLang = Extract<
+  Lang,
+  "en-IN" | "hi-IN" | "te-IN" | "ta-IN" | "kn-IN"
+>;
+
 export interface CallProposal {
   /** 0 is today, 1 is tomorrow, counted in India time. */
   dayOffset: number;
@@ -25,7 +31,7 @@ export type RejectReason =
   | "too_far";
 
 export type CallTimeDecision =
-  | { ok: true; at: Date; readback: Record<Lang, string> }
+  | { ok: true; at: Date; readback: Record<ReadbackLang, string> }
   | { ok: false; reason: RejectReason };
 
 export const CALL_RULES = {
@@ -86,6 +92,8 @@ export function decideCallTime(
     readback: {
       "te-IN": readbackTelugu(dayOffset, weekday, hour, minute),
       "hi-IN": readbackHindi(dayOffset, weekday, hour, minute),
+      "ta-IN": readbackTamil(dayOffset, weekday, hour, minute),
+      "kn-IN": readbackKannada(dayOffset, weekday, hour, minute),
       "en-IN": readbackEnglish(dayOffset, weekday, hour, minute),
     },
   };
@@ -145,6 +153,38 @@ const HI = {
   },
 };
 
+const TA = {
+  today: "இன்று",
+  tomorrow: "நாளை",
+  days: ["ஞாயிறு", "திங்கள்", "செவ்வாய்", "புதன்", "வியாழன்", "வெள்ளி", "சனி"],
+  period: {
+    morning: "காலை",
+    afternoon: "மதியம்",
+    evening: "மாலை",
+    night: "இரவு",
+  },
+};
+
+const KN = {
+  today: "ಇಂದು",
+  tomorrow: "ನಾಳೆ",
+  days: [
+    "ಭಾನುವಾರ",
+    "ಸೋಮವಾರ",
+    "ಮಂಗಳವಾರ",
+    "ಬುಧವಾರ",
+    "ಗುರುವಾರ",
+    "ಶುಕ್ರವಾರ",
+    "ಶನಿವಾರ",
+  ],
+  period: {
+    morning: "ಬೆಳಿಗ್ಗೆ",
+    afternoon: "ಮಧ್ಯಾಹ್ನ",
+    evening: "ಸಂಜೆ",
+    night: "ರಾತ್ರಿ",
+  },
+};
+
 const EN_DAYS = [
   "Sunday",
   "Monday",
@@ -183,6 +223,36 @@ function readbackHindi(
       ? `${hour12(hour)} बजे`
       : `${hour12(hour)} बजकर ${minute} मिनट पर`;
   return `${day} ${HI.period[periodOf(hour)]} ${time}`;
+}
+
+function readbackTamil(
+  dayOffset: number,
+  weekday: number,
+  hour: number,
+  minute: number,
+): string {
+  const day =
+    dayOffset === 0 ? TA.today : dayOffset === 1 ? TA.tomorrow : TA.days[weekday];
+  const time =
+    minute === 0
+      ? `${hour12(hour)} மணிக்கு`
+      : `${hour12(hour)} மணி ${minute} நிமிடத்திற்கு`;
+  return `${day} ${TA.period[periodOf(hour)]} ${time}`;
+}
+
+function readbackKannada(
+  dayOffset: number,
+  weekday: number,
+  hour: number,
+  minute: number,
+): string {
+  const day =
+    dayOffset === 0 ? KN.today : dayOffset === 1 ? KN.tomorrow : KN.days[weekday];
+  const time =
+    minute === 0
+      ? `${hour12(hour)} ಗಂಟೆಗೆ`
+      : `${hour12(hour)} ಗಂಟೆ ${minute} ನಿಮಿಷಕ್ಕೆ`;
+  return `${day} ${KN.period[periodOf(hour)]} ${time}`;
 }
 
 function readbackEnglish(

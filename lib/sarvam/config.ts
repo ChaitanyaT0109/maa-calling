@@ -3,7 +3,23 @@
  * Keys and limits come from the environment; nothing secret lives in the repo.
  */
 
-export type Lang = "te-IN" | "hi-IN" | "en-IN";
+/**
+ * The eleven languages every Sarvam product used here can hear, speak and
+ * translate: speech to text, text to speech, Mayura and Voice Agents.
+ * (Speech to text alone understands 23.)
+ */
+export type Lang =
+  | "en-IN"
+  | "hi-IN"
+  | "te-IN"
+  | "ta-IN"
+  | "kn-IN"
+  | "ml-IN"
+  | "mr-IN"
+  | "bn-IN"
+  | "gu-IN"
+  | "pa-IN"
+  | "od-IN";
 
 export const SARVAM_BASE_URL = "https://api.sarvam.ai";
 

@@ -13,9 +13,19 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 | Route | For | What is on it |
 |---|---|---|
 | `/` | New families | The idea, and a real call card |
-| `/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
-| `/call/amma` | The elder | One rotary dial, in her language |
-| `/radio` | Everyone | The Sunday bulletin |
+| `/en/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
+| `/te/call/amma` | The elder | One rotary dial, in her language |
+| `/en/radio` | Everyone | The Sunday bulletin |
+
+Swap `en` for `hi`, `te`, `ta` or `kn`, or use the language menu in the header.
+
+## Languages
+
+One family can use several at once. An elder speaks her own language to the operator; each family member chooses the language they read in. Amma's Telugu stays on the card in Telugu, with the reader's language beneath it.
+
+- **The operator can speak** the eleven languages that Sarvam's speech to text, text to speech, Mayura and Voice Agents all cover: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English.
+- **The interface is written in** English, Hindi, Telugu, Tamil and Kannada (`lib/i18n/strings`). English is the master file and its shape is type-checked against the others, so a missing line fails the build.
+- Tamil and Kannada have not yet been read by a native speaker.
 
 Colour, type, motifs and motion are written down in [docs/design-system.md](docs/design-system.md). Motion has one job: to show two people being connected.
 
@@ -52,7 +62,7 @@ The dashboard counts real calls between people, not minutes spent with the AI.
 
 The models listen and extract. Code makes every decision that could go wrong.
 
-- **Call times** are checked in code (not in the past, inside waking hours, within a week) and read back to the elder before anything is saved: `lib/rules/callTime.ts`.
+- **Call times** are checked in code (not in the past, inside waking hours, within a week) and read back to the elder in her language before anything is saved: `lib/rules/callTime.ts`.
 - **Urgency** acts on fixed probability thresholds, with a plain keyword check for emergencies underneath in case the model misses one: `lib/rules/urgency.ts`.
 - **Safety.** The operator never asks for an OTP, PIN, bank detail or money, says so, and every operator line in testing is checked against that list: `lib/rules/safety.ts`. No voice cloning.
 
@@ -82,6 +92,7 @@ components/    brand marks, voice note, call card, pop-ups and other shared piec
 docs/          the design system
 lib/sarvam/    one small client per Sarvam product, all metered by the ledger
 lib/rules/     call time, urgency and safety rules
+lib/i18n/      languages and interface text
 lib/domain/    the shapes every screen reads
 lib/fixtures/  a made-up family for design and demo
 lib/text/      sentence-aware splitting for API character limits

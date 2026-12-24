@@ -18,14 +18,16 @@ export function VoiceNote({
   seed,
   durationSec,
   src,
-  label,
+  playLabel,
+  pauseLabel,
   tone = "light",
 }: {
   seed: number;
   durationSec: number;
   src?: string;
-  /** Who is speaking, for screen readers. */
-  label: string;
+  /** Button names for screen readers, in the reader's language. */
+  playLabel: string;
+  pauseLabel: string;
   tone?: "light" | "dark";
 }) {
   const [playing, setPlaying] = useState(false);
@@ -85,7 +87,7 @@ export function VoiceNote({
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? `Pause ${label}` : `Play ${label}`}
+        aria-label={playing ? pauseLabel : playLabel}
         aria-pressed={playing}
         className={`relative flex size-13 shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-105 active:scale-95 ${dark ? "bg-marigold text-ink" : "bg-kumkum text-white shadow-[0_8px_20px_-8px_rgb(191_53_32/0.8)]"}`}
       >

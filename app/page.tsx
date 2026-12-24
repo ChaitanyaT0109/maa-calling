@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Cord } from "@/components/brand/Cord";
 import { DialMark } from "@/components/brand/DialMark";
 import { Avatar } from "@/components/family/Avatar";
@@ -15,6 +16,7 @@ import {
   SparkIcon,
 } from "@/components/ui/Icons";
 import { family, memberById } from "@/lib/fixtures/family";
+import { OPERATOR_LANGUAGES, UI_LANGS, languageInfo } from "@/lib/i18n";
 
 const stats = [
   {
@@ -117,14 +119,31 @@ export default function Home() {
                 className="mt-9 flex animate-rise flex-col gap-3 sm:flex-row"
                 style={{ animationDelay: "240ms" }}
               >
-                <ButtonLink href="/family" variant="call" size="xl">
+                <ButtonLink href="/en/family" variant="call" size="xl">
                   <PhoneIcon size={22} />
                   Open the family page
                 </ButtonLink>
-                <ButtonLink href="/call/amma" variant="outline" size="xl">
+                <ButtonLink href="/te/call/amma" variant="outline" size="xl">
                   See Amma&apos;s side
                 </ButtonLink>
               </div>
+
+              <p
+                className="mt-6 flex animate-rise flex-wrap items-center gap-x-2 gap-y-2 text-sm text-ink-faint"
+                style={{ animationDelay: "280ms" }}
+              >
+                <span>Read it in</span>
+                {UI_LANGS.map((code) => (
+                  <Link
+                    key={code}
+                    href={`/${code}/family`}
+                    lang={code}
+                    className="rounded-full border border-line bg-card/70 px-3 py-1 font-medium !leading-normal text-ink transition-colors hover:border-marigold hover:bg-marigold-tint"
+                  >
+                    {languageInfo(code).nativeName}
+                  </Link>
+                ))}
+              </p>
 
               {/* The one idea, drawn: two people and the cord between them. */}
               <div
@@ -134,7 +153,7 @@ export default function Home() {
                 <div className="flex flex-col items-center gap-1.5">
                   <Avatar member={amma} size="md" />
                   <span className="text-xs font-medium text-ink-faint">
-                    {amma.place}
+                    {amma.place.en}
                   </span>
                 </div>
                 <div className="mb-5 min-w-0 flex-1">
@@ -143,7 +162,7 @@ export default function Home() {
                 <div className="flex flex-col items-center gap-1.5">
                   <Avatar member={family.you} size="md" />
                   <span className="text-xs font-medium text-ink-faint">
-                    {family.you.place}
+                    {family.you.place.en}
                   </span>
                 </div>
               </div>
@@ -161,6 +180,7 @@ export default function Home() {
                 word={word}
                 from={amma}
                 you={family.you}
+                lang="en"
                 interactive={false}
                 className="-rotate-1 shadow-lift transition-transform duration-500 hover:rotate-0"
               />
@@ -230,6 +250,61 @@ export default function Home() {
               </li>
             ))}
           </ol>
+        </section>
+
+        {/* Languages */}
+        <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 lg:pb-28">
+          <div className="reveal grain rounded-[2.5rem] border border-line bg-card p-8 shadow-card sm:p-12">
+            <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-marigold-deep">
+                  One family, many languages
+                </p>
+                <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
+                  She speaks hers. You read yours.
+                </h2>
+                <p className="mt-6 max-w-lg text-lg leading-8 text-ink-soft">
+                  Amma leaves word in Telugu. You read it in English, your
+                  cousin in Hindi, an aunt in Tamil, each beside her own words
+                  in her own script. Every person picks a language once, and
+                  the family stays one conversation.
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-faint">
+                  The operator speaks
+                </p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {OPERATOR_LANGUAGES.map((language) => (
+                    <li
+                      key={language.code}
+                      lang={language.tag}
+                      title={language.name}
+                      className="rounded-full bg-leaf-tint px-4 py-2 font-display text-lg font-medium !leading-normal text-leaf"
+                    >
+                      {language.nativeName}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-6 text-xs font-semibold uppercase tracking-[0.18em] text-ink-faint">
+                  The family page reads in
+                </p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {UI_LANGS.map((code) => (
+                    <li key={code}>
+                      <Link
+                        href={`/${code}/family`}
+                        lang={code}
+                        className="inline-block rounded-full bg-marigold-tint px-4 py-2 font-display text-lg font-medium !leading-normal text-marigold-deep transition-transform duration-200 hover:-translate-y-0.5"
+                      >
+                        {languageInfo(code).nativeName}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Then and now */}
@@ -326,7 +401,7 @@ export default function Home() {
         {/* Radio */}
         <section className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 pb-20 sm:px-8 lg:grid-cols-2 lg:pb-28">
           <div className="reveal order-2 lg:order-1">
-            <RadioCard bulletin={family.bulletin} />
+            <RadioCard bulletin={family.bulletin} lang="en" />
           </div>
           <div className="reveal order-1 lg:order-2">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-marigold-deep">
@@ -341,7 +416,7 @@ export default function Home() {
               family, read with feeling, in Telugu for Ammamma and in English
               for the cousins abroad.
             </p>
-            <ButtonLink href="/radio" variant="solid" size="lg" className="mt-8">
+            <ButtonLink href="/en/radio" variant="solid" size="lg" className="mt-8">
               <RadioIcon size={20} />
               Tune in
             </ButtonLink>
@@ -360,7 +435,7 @@ export default function Home() {
             <p className="mx-auto mt-5 max-w-md text-lg leading-8 text-ink-soft">
               She has been meaning to ask how you are.
             </p>
-            <ButtonLink href="/family" variant="call" size="xl" className="mt-9">
+            <ButtonLink href="/en/family" variant="call" size="xl" className="mt-9">
               <PhoneIcon size={22} />
               Open the family page
             </ButtonLink>

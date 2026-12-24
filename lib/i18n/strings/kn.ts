@@ -1,0 +1,117 @@
+import type { Strings } from "../index";
+
+/**
+ * Interface text, Kannada.
+ * Written carefully but not yet read by a native speaker; see docs/design-system.md.
+ * Names are kept in their plain form (no case endings joined to them), so any
+ * family's names fit without awkward joins.
+ */
+export const kn: Strings = {
+  nav: {
+    family: "ಕುಟುಂಬ ಪುಟ",
+    familyShort: "ಕುಟುಂಬ",
+    elderPhone: (name) => `${name} ಫೋನ್`,
+    radio: "ರೇಡಿಯೋ",
+    language: "ಭಾಷೆ",
+  },
+  languages: {
+    en: "ಇಂಗ್ಲಿಷ್",
+    hi: "ಹಿಂದಿ",
+    te: "ತೆಲುಗು",
+    ta: "ತಮಿಳು",
+    kn: "ಕನ್ನಡ",
+  },
+  common: {
+    you: "ನೀವು",
+    from: (when, place) => `${when}, ${place}`,
+    close: "ಮುಚ್ಚಿ",
+    done: "ಸರಿ",
+  },
+  family: {
+    eyebrow: "ಕುಟುಂಬ ಪುಟ",
+    greeting: (name) => `ಶುಭ ಸಂಜೆ, ${name}.`,
+    leftWord: (name) => `${name} ಇಂದು ಬೆಳಿಗ್ಗೆ ನಿಮಗಾಗಿ ಒಂದು ಮಾತು ಹೇಳಿದ್ದಾರೆ.`,
+    earlier: "ಮನೆಯಿಂದ ಮೊದಲು ಬಂದ ಮಾತುಗಳು",
+    heard: "ಕೇಳಿದ್ದೀರಿ",
+    weekTitle: "ಈ ವಾರ, ನಮ್ಮವರ ನಡುವೆ",
+    realCalls: "ನಿಜವಾದ ಕರೆಗಳು",
+    minutesTogether: "ನಿಮಿಷ ಜೊತೆಯಲ್ಲಿ",
+    streak: (weeks) => `ಸತತ ${weeks} ವಾರ ಮನೆಗೆ ಕರೆ ಮಾಡಿದ್ದೀರಿ.`,
+    notCounted: "ಆಪರೇಟರ್ ಜೊತೆ ಮಾತಾಡಿದ ಸಮಯವನ್ನು ಇಲ್ಲಿ ಎಂದಿಗೂ ಲೆಕ್ಕಿಸುವುದಿಲ್ಲ.",
+    ringTitle: "ನಿಮ್ಮ ಕುಟುಂಬ",
+    spoke: (days) =>
+      days === 0
+        ? "ಇಂದು ಮಾತಾಡಿದ್ದೀರಿ"
+        : days === 1
+          ? "ನಿನ್ನೆ ಮಾತಾಡಿದ್ದೀರಿ"
+          : `${days} ದಿನಗಳ ಹಿಂದೆ ಮಾತಾಡಿದ್ದೀರಿ`,
+    warmth: {
+      close: "ಹತ್ತಿರ",
+      due: "ಕರೆ ಮಾಡುವ ಸಮಯ",
+      long: "ತುಂಬಾ ದಿನ ಆಯಿತು",
+    },
+    promisedTitle: "ನೀವು ಮಾತು ಕೊಟ್ಟ ಕರೆಗಳು",
+  },
+  card: {
+    eyebrow: "ಮನೆಯಿಂದ ಮಾತು",
+    askTitle: "ಕರೆ ಮಾಡಿದಾಗ ಇವನ್ನು ಕೇಳಿ",
+    remembered: "ನೆನಪಿಟ್ಟದ್ದು",
+    freeAt: "ಬಿಡುವಿನ ಸಮಯ",
+    call: (name) => `${name} ಅವರಿಗೆ ಕರೆ ಮಾಡಿ`,
+    reply: "ಮಾತು ಕಳುಹಿಸಿ",
+    mood: "ಮನಸ್ಥಿತಿ",
+    urgent: "ತುರ್ತು",
+    urgentHelp:
+      "ಕುಟುಂಬ ಈಗಲೇ ಏನಾದರೂ ಮಾಡಬೇಕೇ ಎಂಬುದಕ್ಕೆ Sarvam Prism ಕೊಟ್ಟ ಸಂಭವನೀಯತೆ. 70% ಅಥವಾ ಹೆಚ್ಚಿದ್ದರೆ ನಿಯಮಗಳು ತಕ್ಷಣ ನಿಮಗೆ ತಿಳಿಸುತ್ತವೆ.",
+    credit: "Saaras ಕೇಳಿತು, 105B ಓದಿತು",
+    play: (name) => `${name} ಮಾತು ಕೇಳಿ`,
+    pause: (name) => `${name} ಮಾತು ನಿಲ್ಲಿಸಿ`,
+  },
+  connect: {
+    eyebrow: "ಟ್ರಂಕ್ ಕಾಲ್ ಬುಕಿಂಗ್",
+    finding: (name, place) => `${place}: ${name} ಲೈನ್ ಹುಡುಕುತ್ತಿದ್ದೇವೆ`,
+    joining: (from, to) => `${from} ಮತ್ತು ${to} ಜೋಡಿಸುತ್ತಿದ್ದೇವೆ`,
+    open: "ಲೈನ್ ಸೇರಿದೆ.",
+    ringing: (name) => `${name} ಫೋನ್ ರಿಂಗ್ ಆಗುತ್ತಿದೆ`,
+    wait: "ಒಂದು ಕ್ಷಣ. ಆಪರೇಟರ್ ನಿಮ್ಮ ಲೈನ್ ಜೋಡಿಸುತ್ತಿದ್ದಾರೆ.",
+    ask: "ಇವನ್ನು ಕೇಳಿ",
+    ring: (name) => `ಈಗಲೇ ${name} ಅವರಿಗೆ ಕರೆ ಮಾಡಿ`,
+    stepped: "ಟ್ರಂಕ್ ಕಾಲ್ ಲೈನ್‌ನಿಂದ ಸರಿದಿದೆ. ಈ ಕರೆ ನಿಮ್ಮಿಬ್ಬರದ್ದು ಮಾತ್ರ.",
+    markDone: "ಮಾತಾಡಿದೆವು. ಮುಗಿಯಿತು",
+  },
+  reply: {
+    eyebrow: "ಮನೆಗೆ ಮಾತು ಕಳುಹಿಸಿ",
+    title: (name) => `${name} ಏನು ಕೇಳಬೇಕು?`,
+    hint: (language) =>
+      `ನೀವು ಮಾತಾಡುವ ಹಾಗೆಯೇ ಬರೆಯಿರಿ. ಮುಂದಿನ ಕರೆಯಲ್ಲಿ ಆಪರೇಟರ್ ಇದನ್ನು ದಿನನಿತ್ಯದ ${language} ಭಾಷೆಯಲ್ಲಿ ಓದಿ ಹೇಳುತ್ತಾರೆ.`,
+    label: (name) => `${name}: ನಿಮ್ಮ ಮಾತು`,
+    placeholder: (name) => `${name}, ಪರೀಕ್ಷೆ ಚೆನ್ನಾಗಿ ಆಯಿತು. ಭಾನುವಾರ ಸಂಜೆ ಕರೆ ಮಾಡುತ್ತೇನೆ.`,
+    send: "ಮನೆಗೆ ಕಳುಹಿಸಿ",
+    carrying: (place) => `ನಿಮ್ಮ ಮಾತು ${place} ಕಡೆಗೆ ಹೋಗುತ್ತಿದೆ`,
+    sent: "ನಿಮ್ಮ ಮಾತು ದಾರಿಯಲ್ಲಿದೆ.",
+    willHear: (name, language) =>
+      `${name} ಮುಂದಿನ ಕರೆಯಲ್ಲಿ ಇದನ್ನು ${language} ಭಾಷೆಯಲ್ಲಿ ಕೇಳುತ್ತಾರೆ.`,
+  },
+  radio: {
+    eyebrow: "ಪ್ರತಿ ಭಾನುವಾರ",
+    title: "ಮನೆ ರೇಡಿಯೋ",
+    cardEyebrow: "ಭಾನುವಾರದ ಮನೆ ರೇಡಿಯೋ",
+    intro:
+      "ವಾರದ ಮನೆಯ ಸುದ್ದಿ, ತೊಂಬತ್ತು ಸೆಕೆಂಡುಗಳಲ್ಲಿ. ಎಲ್ಲರೂ ಹೇಳಿದ್ದರಿಂದ ಬರೆದು, ಭಾವದಿಂದ ಓದಿದ್ದು. ಭಾನುವಾರ ಆಪರೇಟರ್ ಇದನ್ನು ಹಿರಿಯರಿಗೆ ಕೇಳಿಸುತ್ತಾರೆ; ಉಳಿದವರು ಇಲ್ಲಿ ಕೇಳಬಹುದು.",
+    tagsNote:
+      "\"happy\", \"whisper\" ಮುಂತಾದ ಚಿಕ್ಕ ಟ್ಯಾಗ್‌ಗಳು ಧ್ವನಿಗೆ ಸೂಚನೆಗಳು. ಅವನ್ನು ಓದುವುದಿಲ್ಲ, ಅಭಿನಯಿಸುತ್ತಾರೆ.",
+    play: "ಬುಲೆಟಿನ್ ಕೇಳಿ",
+    pause: "ಬುಲೆಟಿನ್ ನಿಲ್ಲಿಸಿ",
+    listenIn: "ಈ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಿ",
+  },
+  elder: {
+    greeting: (name) => `ನಮಸ್ಕಾರ, ${name}`,
+    press: "ಆಪರೇಟರ್ ಜೊತೆ ಮಾತಾಡಿ",
+    pressHint: "ಒಮ್ಮೆ ಒತ್ತಿ. ನಿಮ್ಮ ಮಾತು ನಿಮ್ಮ ಮಕ್ಕಳಿಗೆ ನಿಮ್ಮ ಧ್ವನಿಯಲ್ಲೇ ತಲುಪುತ್ತದೆ.",
+    dialling: "ಜೋಡಿಸುತ್ತಿದ್ದೇನೆ…",
+    listening: "ಹೇಳಿ, ಕೇಳುತ್ತಿದ್ದೇನೆ",
+    listeningHint: "ಮಾತು ಮುಗಿದ ಮೇಲೆ ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿ.",
+    hangUp: "ಕರೆ ಮುಗಿಸಿ",
+    safety: "ಆಪರೇಟರ್ ಎಂದಿಗೂ OTP, ಪಿನ್ ನಂಬರ್, ಹಣ ಕೇಳುವುದಿಲ್ಲ.",
+  },
+};
