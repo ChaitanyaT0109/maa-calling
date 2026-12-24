@@ -6,7 +6,18 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
-> Status: day 1 of 5. The Sarvam clients, the credit ledger, the rules and their tests are in place. The operator, the call card and the weekly bulletin are being built this week. This README is updated every day.
+> Status: day 1 of 5. The Sarvam clients, the credit ledger, the rules and their tests are in place, and all four screens are designed and running on a made-up family (`lib/fixtures/family.ts`). The live operator and the call pipeline are being wired in this week. This README is updated every day.
+
+## Screens
+
+| Route | For | What is on it |
+|---|---|---|
+| `/` | New families | The idea, and a real call card |
+| `/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
+| `/call/amma` | The elder | One rotary dial, in her language |
+| `/radio` | Everyone | The Sunday bulletin |
+
+Colour, type, motifs and motion are written down in [docs/design-system.md](docs/design-system.md). Motion has one job: to show two people being connected.
 
 ## Why
 
@@ -66,8 +77,13 @@ To use the real APIs, put your key in `.env.local` as `SARVAM_API_KEY` and set `
 ## Layout
 
 ```
+app/           the four screens
+components/    brand marks, voice note, call card, pop-ups and other shared pieces
+docs/          the design system
 lib/sarvam/    one small client per Sarvam product, all metered by the ledger
 lib/rules/     call time, urgency and safety rules
+lib/domain/    the shapes every screen reads
+lib/fixtures/  a made-up family for design and demo
 lib/text/      sentence-aware splitting for API character limits
 prompts/       every prompt and setting used inside Indus
 scripts/       smoke test
