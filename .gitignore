@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# trunk call
+/.ledger/
+/.cache/
+!.env.example
+/.claude/
