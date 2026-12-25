@@ -53,7 +53,7 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 Day 1 of 5 (25 Dec). The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
 
-A family of your own (sign-in, a one-minute set-up, one single-use link for her, and adding more people) is built and tested, and is switched on per hosted copy. Visitors use a sample family (`lib/fixtures/family.ts`), each on a private line. The operator who talks back exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line.
+A family of your own is live too: a one-minute set-up, one single-use link for her, and adding more people. Anyone who only wants to look uses a sample family (`lib/fixtures/family.ts`), each visitor on a private line. The operator who talks back exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line.
 
 Every claim here was checked by hand or by a script on the day it was written. The dated notes are in [docs/checks.md](docs/checks.md). This README is updated every day.
 
@@ -130,7 +130,7 @@ What is live today, and what is not:
 | A phone number she can ring from any phone | Not yet |
 | The Sunday bulletin, heard | Live as a sample: a bulletin for the made-up family plays in five languages, performed by Sarvam's latest text-to-speech model |
 | The Sunday bulletin, written from the week's real messages | Not yet |
-| A family of your own | Built and tested: sign-in, a one-minute set-up, and one single-use link for her (`/start`). The hosted copy switches it on once its new database tables are added; until then that page says so, and everyone uses the sample family |
+| A family of your own | Live: a one-minute set-up at `/start`, one single-use link for her, and adding more people. On the hosted copy a family starts on the device it is set up on; Google sign-in is built and waits for its keys there |
 
 The dashboard counts real calls between people, not minutes spent with the AI.
 

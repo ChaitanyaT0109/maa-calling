@@ -22,7 +22,7 @@
 ## What is live, and what is not
 
 - Live: her dial, the call card, counting real calls, typed and spoken replies she hears, the sample Sunday bulletin, four tabs, ten Indian languages for her and five for the family.
-- Built and tested, switched on per hosted copy: a family of your own, with sign-in, a one-minute set-up and a single-use link for her.
+- Live: a family of your own, with a one-minute set-up, a single-use link for her, and adding more people. Google sign-in is built and waits for its keys on the hosted copy; until then a family starts on the device it is set up on.
 - Not yet: an operator who talks back on the site, a phone number she can ring, a bulletin written from a family's real week.
 
 ## Source

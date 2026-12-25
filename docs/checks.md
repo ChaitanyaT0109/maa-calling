@@ -2,6 +2,19 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 25 Dec 2026, night: a real family on the hosted copy
+
+The new tables were added to the hosted database, and a test family was taken through the live site in a focused headless Chrome, with two more devices standing in for her phone and a sister's.
+
+- Set-up at `/start`, then her link. Her name was written in Telugu by Mayura as it was typed.
+- Her phone opened her newest link and landed on her dial in Telugu. The sister's link opened the family pages in Telugu.
+- The sister could read the family but could not make a link or add anyone (403). Her phone and a stranger could not either. The sister's phone could not mark a reply as heard (404).
+- She left word; the card arrived on the open family page by itself. Word was sent back; the page went from "On its way to Amma's screen" to "Amma heard this at 9:45 PM" by itself when she pressed Listen.
+- A real family's pages came back in 0.3 to 0.9 seconds.
+- The sample family's one-minute guide was run again afterwards and passed end to end, now with the heard time shown.
+
+Google sign-in has not been tried against Google yet: the hosted copy has no keys for it, so a family there starts on the device it is set up on.
+
 ## 25 Dec 2026, evening: tabs, whose phone, and when she heard it
 
 Checked in a focused headless Chrome on a local copy (file store, mock mode), then on the hosted copy.
