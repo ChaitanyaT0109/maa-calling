@@ -13,6 +13,6 @@ export async function POST(_request: Request, context: RouteContext<"/api/replie
   if (!reply || (who.kind === "member" && reply.toId !== who.member.id)) {
     return new Response("Not found", { status: 404 });
   }
-  const done = await store.markReplyHeard(line, id);
+  const done = await store.markReplyHeard(line, id, new Date());
   return done ? Response.json({ heard: true }) : new Response("Not found", { status: 404 });
 }

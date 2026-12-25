@@ -14,13 +14,16 @@
 import { NextResponse } from "next/server";
 import { deviceLabel, startSession, whoIs } from "@/lib/auth/session";
 import { hashToken, isToken } from "@/lib/auth/tokens";
+import { isUiLang } from "@/lib/i18n";
 import { getPeople } from "@/lib/people";
 import { inviteProblem, type MemberRecord } from "@/lib/people/shared";
 import { isVisitorLine, LINE_COOKIE } from "@/lib/store/line";
 import { lineCookie } from "@/lib/store/session";
 
 function homeOf(member: MemberRecord): string {
-  return member.role === "elder" ? `/${member.lang}/call/${member.id}` : "/en/family";
+  if (member.role === "elder") return `/${member.lang}/call/${member.id}`;
+  // Family read the pages in their own language where the pages are written in it.
+  return `/${isUiLang(member.lang) ? member.lang : "en"}/family`;
 }
 
 function sendTo(path: string, request: Request) {

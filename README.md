@@ -46,6 +46,8 @@ The guide can be closed at any point, and every screen works without it. The pag
 | `/en/call/amma` | The elder | One rotary dial. It opens in English and can be put in her language |
 | `/en/radio` | Everyone | The Sunday bulletin, read aloud in five languages (a sample for now) |
 | `/start` | Someone setting their family up | Three steps: sign in, add her, send her link |
+| `/en/family/people` | The family | Everyone in the family, whose link is still unopened, and Add someone |
+| `/en/family/calls` | The family | The week's count, who is due a call, and every real call |
 
 The app opens in English. Swap `en` for `hi`, `te`, `ta` or `kn`, or use the language menu in the header. The elder's screen also takes `ml`, `mr`, `bn`, `gu`, `pa` and `od`.
 
@@ -133,6 +135,7 @@ The family page checks for new word every few seconds. When one arrives, the car
 | `POST /auth/signout` | Signs this browser out |
 | `POST /api/family` | Makes the family, seats you as its organiser, adds her and returns her link once |
 | `POST /api/invites` | A fresh link for someone in the family; the one before it stops working |
+| `POST /api/members` | Adds another elder or another reader to a family (organiser only, 12 people at most) and returns their link once |
 | `POST /api/name` | Writes a name typed in English letters in her script ("Amma" becomes "అమ్మ") |
 | `GET /api/me` | Whether this browser is signed in, for the header |
 
@@ -172,6 +175,14 @@ The models listen and extract. Code makes every decision that could go wrong.
 Every Sarvam call goes through a ledger (`lib/sarvam/ledger.ts`) that estimates the cost first and refuses the call if it would pass the day's cap or take the balance below a reserve floor. Speech is cached, so a line is paid for once. Mock mode runs the whole app on fixtures for free.
 
 On a hosted copy there are many servers and no disk, so the ledger is a table in Supabase and every server checks the same totals (`lib/sarvam/meter.ts`). If the ledger cannot be read, the call is not made. If a charge cannot be written down, that server stops spending.
+
+## Getting around
+
+The family side has four tabs: **Today** (her latest word, the call button, your word back and the moment she heard it), **Family** (everyone, and whose link is still unopened), **Calls** (the count, who is due, every real call) and **Radio**. On a phone they sit in a bar at the foot of the screen; from tablet width up they move into the header. Her side has no tabs: it is one dial.
+
+The sample family is two phones in one browser. A strip at the top, "Whose phone? Karthik's / Amma's", hands you the other one, so one person with one device and no microphone can speak as her, read as the family, answer, and hear the answer as her. A real family never sees that strip: her phone is only her dial, and the family's phones only the family pages.
+
+When the family sends word back, Today shows it as on its way to her screen, and changes by itself to "Amma heard this at 7:41 PM" when she presses Listen.
 
 ## Private lines
 
@@ -231,7 +242,8 @@ lib/sarvam/    one small client per Sarvam product, all metered by the ledger
 lib/pipeline/  from a voice clip to a call card
 lib/auth/      sessions, invite tokens, Google sign-in, and who may do what
 lib/people/    families, their people, links and signed-in devices, in files or in Supabase
-lib/family/    a real family in the shape the screens read; setting one up
+lib/family/    a real family in the shape the screens read; setting one up; where each person stands with their link
+lib/nav/       the four tabs, and which one a page belongs to
 lib/store/     what the family has: words, calls and replies, in files or in Supabase
 lib/supabase/  a small client for Supabase's database and storage
 supabase/      the database setup

@@ -2,8 +2,8 @@
  * What both stores have in common: the shapes they keep, and how what is
  * stored on a line is laid over the sample family.
  */
-import type { FamilySnapshot, Word } from "../domain/types";
-import { daysApart, receivedLabel } from "../domain/when";
+import type { CallEntry, FamilySnapshot, SentReply, Word } from "../domain/types";
+import { daysApart, istMoment, receivedLabel } from "../domain/when";
 import { family } from "../fixtures/family";
 import type { WordRecord } from "../pipeline/wordCard";
 
@@ -23,6 +23,10 @@ export interface ReplyRecord {
   spoken: string;
   at: string;
   delivered: boolean;
+  /** Who in the family wrote it. Older replies have none. */
+  fromId?: string;
+  /** When she pressed Listen. Older replies, and tables without the column, have none. */
+  heardAt?: string;
 }
 
 /** A reply waiting for an elder, with whether Bulbul's reading of it is kept. */
@@ -57,7 +61,7 @@ export interface Store {
   /** Keeps a reply and, when there is one, Bulbul's reading of it (a WAV clip). */
   addReply(
     line: string,
-    input: { toId: string; text: string; spoken: string; at?: Date },
+    input: { toId: string; text: string; spoken: string; fromId?: string; at?: Date },
     voice?: Uint8Array,
   ): Promise<ReplyRecord>;
   /** Replies an elder has not heard yet on this line, oldest first. */
@@ -68,12 +72,18 @@ export interface Store {
   findReply(line: string | null, id: string): Promise<ReplyRecord | null>;
   /** Keeps a reading for a reply that had none, so the next listen is instant. */
   saveReplyVoice(line: string, id: string, voice: Uint8Array): Promise<void>;
-  /** Marks a reply as heard. False when this line has no such reply. */
-  markReplyHeard(line: string | null, id: string): Promise<boolean>;
+  /** Which of these replies on this line she has heard, for a page that is waiting to say so. */
+  heardAmong(line: string | null, ids: string[]): Promise<string[]>;
+  /** Marks a reply as heard, and when. False when this line has no such reply. */
+  markReplyHeard(line: string | null, id: string, at?: Date): Promise<boolean>;
 }
 
 /** How many unheard replies an elder's screen shows at once. */
 export const REPLIES_SHOWN = 3;
+/** How many of the family's own replies their pages show. */
+export const REPLIES_KEPT = 5;
+/** How many calls the Calls tab lists. */
+export const CALLS_LISTED = 12;
 
 const WEEK_DAYS = 7;
 export const EMPTY: FamilyData = { words: [], calls: [], replies: [] };
@@ -93,7 +103,13 @@ export function newCall(input: { withId: string; minutes: number; at?: Date }): 
   };
 }
 
-export function newReply(input: { toId: string; text: string; spoken: string; at?: Date }): ReplyRecord {
+export function newReply(input: {
+  toId: string;
+  text: string;
+  spoken: string;
+  fromId?: string;
+  at?: Date;
+}): ReplyRecord {
   const at = input.at ?? new Date();
   return {
     id: `r-${input.toId}-${stamp(at)}`,
@@ -102,6 +118,21 @@ export function newReply(input: { toId: string; text: string; spoken: string; at
     spoken: input.spoken,
     at: at.toISOString(),
     delivered: false,
+    ...(input.fromId ? { fromId: input.fromId } : {}),
+  };
+}
+
+/** A stored reply as the family's pages read it. */
+export function toSentReply(record: ReplyRecord): SentReply {
+  return {
+    id: record.id,
+    toId: record.toId,
+    text: record.text,
+    spoken: record.spoken,
+    at: record.at,
+    heard: record.delivered,
+    ...(record.fromId ? { fromId: record.fromId } : {}),
+    ...(record.heardAt ? { heardAt: record.heardAt } : {}),
   };
 }
 
@@ -137,10 +168,23 @@ export function buildSnapshot(data: FamilyData, now: Date, base: FamilySnapshot 
     };
   });
 
+  const newestFirst = <T extends { at: string }>(items: T[]) => [...items].sort((a, b) => b.at.localeCompare(a.at));
+  const own: CallEntry[] = newestFirst(data.calls).map(({ id, withId, minutes, at }) => ({ id, withId, minutes, at }));
+  // The sample family's calls are kept as days ago, and become moments here.
+  const seeded: CallEntry[] = (base.pastCalls ?? []).map((call) => ({
+    id: call.id,
+    withId: call.withId,
+    minutes: call.minutes,
+    at: istMoment(now, call.daysAgo, call.time).toISOString(),
+  }));
+  const frame = { ...base };
+  delete frame.pastCalls;
   return {
-    ...base,
+    ...frame,
     words: [...fresh, ...base.words],
     bonds,
+    calls: [...own, ...seeded, ...base.calls].slice(0, CALLS_LISTED),
+    replies: [...newestFirst(data.replies).slice(0, REPLIES_KEPT).map(toSentReply), ...base.replies],
     week: {
       ...base.week,
       realCalls: base.week.realCalls + recent.length,

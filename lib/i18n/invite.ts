@@ -25,3 +25,18 @@ export const INVITE_LINE: Record<SpeechLang, string> = {
 export function inviteMessage(name: string, lang: SpeechLang, link: string): string {
   return `${name}, ${INVITE_LINE[lang]}\n${link}`;
 }
+
+/** What goes out with a link for someone who reads the family pages, in their reading language. */
+export const JOIN_LINE: Record<"en" | "hi" | "te" | "ta" | "kn", string> = {
+  en: "Open this link to join our family on Maa Calling. You will see word from home and can answer it.",
+  hi: "हमारे परिवार से जुड़ने के लिए यह लिंक खोलिए। घर की बात यहाँ दिखेगी, और आप जवाब भेज सकते हैं।",
+  te: "మన కుటుంబంలో చేరడానికి ఈ లింక్ తెరవండి. ఇంటి మాట ఇక్కడ కనిపిస్తుంది, మీరు జవాబు పంపవచ్చు.",
+  ta: "நம் குடும்பத்தில் சேர இந்த இணைப்பைத் திறக்கவும். வீட்டுச் செய்தி இங்கே தெரியும், நீங்கள் பதில் அனுப்பலாம்.",
+  kn: "ನಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಸೇರಲು ಈ ಲಿಂಕ್ ತೆರೆಯಿರಿ. ಮನೆಯ ಮಾತು ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ, ನೀವು ಉತ್ತರ ಕಳುಹಿಸಬಹುದು.",
+};
+
+/** The message for a family member: their name, the line, then the link on its own line. */
+export function joinMessage(name: string, lang: string, link: string): string {
+  const line = JOIN_LINE[(lang in JOIN_LINE ? lang : "en") as keyof typeof JOIN_LINE];
+  return `${name}: ${line}\n${link}`;
+}

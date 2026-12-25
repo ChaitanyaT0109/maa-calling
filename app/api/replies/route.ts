@@ -72,7 +72,9 @@ export async function POST(request: Request) {
       console.error("Reply could not be read aloud yet:", error);
     }
 
-    const reply = await getStore().addReply(line, { toId: to.id, text, spoken }, voice);
+    // Who wrote it is kept, so a family of several can see whose word went back.
+    const fromId = who.kind === "member" ? who.member.id : family.you.id;
+    const reply = await getStore().addReply(line, { toId: to.id, text, spoken, fromId }, voice);
     return Response.json({ reply, hasVoice: voice !== undefined });
   } catch (error) {
     if (error instanceof BudgetError) {

@@ -21,7 +21,10 @@ export function announce(text: string): void {
 export function LiveWords({
   latestId,
   arrived,
+  waiting = [],
 }: {
+  /** Replies this page shows as still on their way to her. */
+  waiting?: string[];
   /** The newest word this page already shows. */
   latestId: string | null;
   /** "Amma just left word.", keyed by who it is from. */
@@ -29,6 +32,7 @@ export function LiveWords({
 }) {
   const router = useRouter();
   const known = useRef(latestId);
+  const waitingKey = waiting.join(",");
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -40,12 +44,17 @@ export function LiveWords({
     const check = async () => {
       if (document.hidden) return;
       try {
-        const response = await fetch("/api/words", { cache: "no-store" });
+        const asking = waitingKey ? `?heard=${waitingKey}` : "";
+        const response = await fetch(`/api/words${asking}`, { cache: "no-store" });
         if (!response.ok) return;
-        const { latest } = (await response.json()) as {
+        const { latest, heard } = (await response.json()) as {
           latest: { id: string; fromId: string } | null;
+          heard?: string[];
         };
-        if (stopped || !latest || latest.id === known.current) return;
+        if (stopped) return;
+        // She has pressed Listen: the page now says so, with the time.
+        if (heard && heard.length > 0) router.refresh();
+        if (!latest || latest.id === known.current) return;
         known.current = latest.id;
         setNote(arrived[latest.fromId] ?? null);
         router.refresh();
@@ -61,7 +70,7 @@ export function LiveWords({
       window.clearInterval(timer);
       window.removeEventListener(NOTE_EVENT, onNote);
     };
-  }, [arrived, router]);
+  }, [arrived, router, waitingKey]);
 
   useEffect(() => {
     if (!note) return;

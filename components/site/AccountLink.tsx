@@ -1,58 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-
-interface Me {
-  kind: "visitor" | "account" | "member";
-  name?: string;
-  families: boolean;
-  canSignOut?: boolean;
-}
+import { useMe } from "@/lib/me";
 
 /**
- * The corner of the header that knows who you are. It asks after the page
- * has loaded, so every page can stay the same for everyone and be served
- * from the cache. It shows nothing until there is something true to show.
+ * The corner of the header that knows who you are. A visitor is offered
+ * "Sign in", on every screen size; someone signed in sees their name. It
+ * stays empty where families of one's own are not switched on yet, so it
+ * never leads to a closed door.
  */
-export function AccountLink() {
-  const [me, setMe] = useState<Me | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/me", { cache: "no-store" })
-      .then((response) => (response.ok ? (response.json() as Promise<Me>) : null))
-      .then((answer) => {
-        if (alive && answer) setMe(answer);
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, []);
-
+export function AccountLink({ signIn = "Sign in" }: { signIn?: string }) {
+  const me = useMe();
   if (!me || !me.families) return null;
 
   if (me.kind === "visitor") {
     return (
       <Link
         href="/start"
-        className="hidden whitespace-nowrap rounded-full bg-ink px-4 py-2 text-sm font-semibold text-paper transition-colors hover:bg-[#3a2f27] sm:inline-flex"
+        className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-ink px-4 text-sm font-semibold text-paper transition-colors hover:bg-[#3a2f27]"
       >
-        Set up your family
+        {signIn}
       </Link>
     );
   }
 
   return (
-    <form action="/auth/signout" method="post" className="hidden items-center gap-2 sm:flex">
-      <Link href="/start" className="whitespace-nowrap text-sm font-semibold text-ink-soft hover:text-ink">
+    <form action="/auth/signout" method="post" className="flex items-center gap-2">
+      <Link
+        href="/start"
+        className="inline-flex h-10 max-w-28 items-center truncate whitespace-nowrap text-sm font-semibold text-ink-soft hover:text-ink sm:max-w-none"
+      >
         {me.name}
       </Link>
       {me.canSignOut ? (
         <button
           type="submit"
-          className="whitespace-nowrap rounded-full border-[1.5px] border-ink/20 px-3 py-1.5 text-sm font-semibold text-ink-soft transition-colors hover:border-ink/45 hover:text-ink"
+          className="hidden whitespace-nowrap rounded-full border-[1.5px] border-ink/20 px-3 py-1.5 text-sm font-semibold text-ink-soft transition-colors hover:border-ink/45 hover:text-ink sm:inline-flex"
         >
           Sign out
         </button>

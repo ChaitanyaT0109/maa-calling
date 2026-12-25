@@ -106,6 +106,44 @@ export interface Bulletin {
   voice?: Partial<Record<keyof Localized, BulletinClip[]>>;
 }
 
+/** One real call between two people, as the Calls tab lists it. */
+export interface CallEntry {
+  id: string;
+  withId: string;
+  minutes: number;
+  /** ISO time the call was marked. */
+  at: string;
+}
+
+/**
+ * A sample call, kept as "so many days ago, at this time", so the sample
+ * family's week is always this week.
+ */
+export interface PastCall {
+  id: string;
+  withId: string;
+  minutes: number;
+  daysAgo: number;
+  /** Clock time in India, as "20:10". */
+  time: string;
+}
+
+/** Word the family sent back to an elder, and whether she has heard it. */
+export interface SentReply {
+  id: string;
+  toId: string;
+  /** Who in the family wrote it, when that was kept. */
+  fromId?: string;
+  text: string;
+  /** The same in her language, as the operator read it to her. */
+  spoken: string;
+  /** ISO time it was sent. */
+  at: string;
+  heard: boolean;
+  /** ISO time she pressed Listen, when that was kept. */
+  heardAt?: string;
+}
+
 export interface FamilySnapshot {
   you: Member;
   members: Member[];
@@ -114,4 +152,10 @@ export interface FamilySnapshot {
   booked: BookedCall[];
   bulletin: Bulletin;
   week: { realCalls: number; minutesTogether: number; streakWeeks: number };
+  /** Real calls, newest first. */
+  calls: CallEntry[];
+  /** Word the family has sent back, newest first. */
+  replies: SentReply[];
+  /** Only the sample family has these; a snapshot turns them into calls. */
+  pastCalls?: PastCall[];
 }

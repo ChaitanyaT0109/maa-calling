@@ -124,3 +124,40 @@ export function SparkIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function PeopleIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="9" cy="8.5" r="3.2" />
+      <path d="M3.2 19.5c.4-3.4 2.7-5.4 5.8-5.4s5.4 2 5.8 5.4" />
+      <path d="M15.6 5.6a3 3 0 0 1 0 5.8M17.6 14.4c1.9.7 3 2.4 3.3 5.1" />
+    </Icon>
+  );
+}
+
+export function PlusIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </Icon>
+  );
+}
+
+export function CopyIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="2.2" />
+      <path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3" />
+    </Icon>
+  );
+}
+
+/** A phone in the hand: someone's device has joined. */
+export function DeviceIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="6.5" y="2.8" width="11" height="18.4" rx="2.4" />
+      <path d="M9.6 12.2l1.8 1.8 3.2-3.6" />
+    </Icon>
+  );
+}

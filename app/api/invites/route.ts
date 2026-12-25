@@ -9,6 +9,7 @@
 import { sameOrigin, whoIs } from "@/lib/auth/session";
 import { may } from "@/lib/auth/who";
 import { newPersonalLink, originOf } from "@/lib/family/invite";
+import { inviteMessage, joinMessage } from "@/lib/i18n/invite";
 import { getPeople } from "@/lib/people";
 
 export async function POST(request: Request) {
@@ -30,5 +31,13 @@ export async function POST(request: Request) {
 
   if (body.fresh === true) await people.endSessionsOf(who.family.id, member.id);
   const link = await newPersonalLink(people, who.family.id, member.id, originOf(request));
-  return Response.json({ link, member: { id: member.id, name: member.name, lang: member.lang } });
+  return Response.json({
+    link,
+    member: { id: member.id, name: member.name, lang: member.lang },
+    // What to send with it: for an elder in her language, for a reader in theirs.
+    message:
+      member.role === "elder"
+        ? inviteMessage(member.nameNative ?? member.name, member.lang, link)
+        : joinMessage(member.name, member.lang, link),
+  });
 }

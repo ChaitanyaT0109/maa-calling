@@ -107,8 +107,13 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const who = await whoIs();
   if (!may(who, "read-family")) return problem(403, "not_allowed");
-  return Response.json({ latest: await getStore().latest(await lineFor(who)) });
+  const store = getStore();
+  const line = await lineFor(who);
+  // A page showing word that is still on its way to her also asks whether she has heard it.
+  const waiting = (new URL(request.url).searchParams.get("heard") ?? "").split(",").filter(Boolean).slice(0, 5);
+  const [latest, heard] = await Promise.all([store.latest(line), store.heardAmong(line, waiting)]);
+  return Response.json({ latest, heard });
 }

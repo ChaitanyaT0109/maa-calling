@@ -113,3 +113,30 @@ export function comingDays(now: Date): { offset: number; label: string }[] {
     return { offset, label };
   });
 }
+
+/** The moment it was `time` on the clock in India, `daysAgo` days before now. */
+export function istMoment(now: Date, daysAgo: number, time: string): Date {
+  const [hours, minutes] = time.split(":").map(Number);
+  const today = new Date(now.getTime() + IST_OFFSET_MS);
+  return new Date(
+    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - daysAgo, hours, minutes) -
+      IST_OFFSET_MS,
+  );
+}
+
+/** The time on the clock in India, as "7:41 PM". */
+export function clockTime(at: Date): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Kolkata",
+  })
+    .format(at)
+    .replace(/\s?(am|pm)$/i, (_, half: string) => ` ${half.toUpperCase()}`);
+}
+
+/** A day as "25 Dec", in the reader's language and on the calendar in India. */
+export function dayLabel(at: Date, lang: UiLang): string {
+  return new Intl.DateTimeFormat(LOCALES[lang], { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(at);
+}

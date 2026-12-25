@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Cord } from "@/components/brand/Cord";
 import { Avatar } from "@/components/family/Avatar";
@@ -50,6 +51,7 @@ function Reply({
   lang,
   into,
 }: ReplyProps & { titleId: string }) {
+  const router = useRouter();
   const [phase, setPhase] = useState<Phase>("writing");
   const [text, setText] = useState("");
   const [spoken, setSpoken] = useState("");
@@ -89,6 +91,8 @@ function Reply({
       setSpoken(reply.spoken);
       setPhase("sent");
       reportToTour("reply-sent");
+      // The page behind now shows this word as on its way to her.
+      router.refresh();
     } catch {
       if (!open.current) return;
       setFailed(true);

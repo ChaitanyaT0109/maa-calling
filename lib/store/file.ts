@@ -122,7 +122,7 @@ export class FileStore implements Store {
 
   async addReply(
     line: string,
-    input: { toId: string; text: string; spoken: string; at?: Date },
+    input: { toId: string; text: string; spoken: string; fromId?: string; at?: Date },
     voice?: Uint8Array,
   ): Promise<ReplyRecord> {
     const record = newReply(input);
@@ -175,11 +175,20 @@ export class FileStore implements Store {
     await fs.writeFile(file, voice);
   }
 
-  async markReplyHeard(line: string | null, id: string): Promise<boolean> {
+  async heardAmong(line: string | null, ids: string[]): Promise<string[]> {
+    if (line === null || ids.length === 0) return [];
+    return (await this.line(line)).replies
+      .filter((reply) => reply.delivered && ids.includes(reply.id))
+      .map((reply) => reply.id);
+  }
+
+  async markReplyHeard(line: string | null, id: string, at: Date = new Date()): Promise<boolean> {
     if (line === null) return false;
     return this.change(line, (data) => {
       const reply = data.replies.find((item) => item.id === id);
       if (!reply) return false;
+      // The first time she hears it is the time that is kept.
+      if (!reply.delivered) reply.heardAt = at.toISOString();
       reply.delivered = true;
       return true;
     });

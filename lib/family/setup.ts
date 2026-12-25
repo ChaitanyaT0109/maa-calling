@@ -78,3 +78,63 @@ export function readSetup(body: unknown): { ok: true; input: SetupInput } | { ok
     },
   };
 }
+
+/** How someone of the organiser's own generation, or younger, is related to them. */
+export const PEER = {
+  sister: "female",
+  brother: "male",
+  wife: "female",
+  husband: "male",
+  daughter: "female",
+  son: "male",
+  cousin: undefined,
+  other: undefined,
+} as const;
+export type Peer = keyof typeof PEER;
+
+/** Someone added to a family after it was set up. */
+export interface PersonInput {
+  /** An elder speaks to the operator. Family reads the cards and calls. */
+  role: "elder" | "family";
+  name: string;
+  nameNative?: string;
+  kin?: string;
+  gender?: "male" | "female";
+  lang: SpeechLang;
+  place?: string;
+  phone?: string;
+}
+
+/** The tidied person, or the name of the first thing that is wrong. */
+export function readPerson(body: unknown): { ok: true; input: PersonInput } | { ok: false; problem: string } {
+  const data = (body ?? {}) as Record<string, unknown>;
+  const role = String(data.role ?? "");
+  if (role !== "elder" && role !== "family") return { ok: false, problem: "role" };
+  const name = clean(data.name, 40);
+  if (name.length < 1) return { ok: false, problem: "name" };
+  const kin = String(data.kin ?? "other");
+  const kinds: Record<string, "male" | "female" | undefined> = role === "elder" ? KIN : PEER;
+  if (!(kin in kinds)) return { ok: false, problem: "kin" };
+  const lang = String(data.lang ?? "");
+  // An elder is spoken to in any of the eleven; family read the pages, which are written in five.
+  if (role === "elder" ? !isSpeechLang(lang) : !isUiLang(lang)) return { ok: false, problem: "language" };
+  const rawPhone = clean(data.phone, 20);
+  const phone = tidyPhone(rawPhone);
+  if (rawPhone !== "" && !phone) return { ok: false, problem: "phone" };
+  return {
+    ok: true,
+    input: {
+      role,
+      name,
+      nameNative: clean(data.nameNative, 40) || undefined,
+      kin: kin === "other" ? undefined : kin,
+      gender: kinds[kin],
+      lang: lang as SpeechLang,
+      place: clean(data.place, 40) || undefined,
+      phone,
+    },
+  };
+}
+
+/** A family is a handful of people. This also stops one account filling the database. */
+export const MOST_PEOPLE = 12;

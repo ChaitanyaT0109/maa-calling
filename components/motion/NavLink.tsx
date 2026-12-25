@@ -19,13 +19,16 @@ export function NavLink({
   href,
   children,
   onDark = false,
+  exact = false,
 }: {
   href: string;
   children: ReactNode;
   onDark?: boolean;
+  /** Mark it only on its own page, not on pages beneath it. */
+  exact?: boolean;
 }) {
   const pathname = usePathname();
-  const active = pathname === href || pathname.startsWith(`${href}/`);
+  const active = pathname === href || (!exact && pathname.startsWith(`${href}/`));
   const idle = onDark
     ? "text-paper/75 hover:text-paper"
     : "text-ink-soft hover:text-ink";

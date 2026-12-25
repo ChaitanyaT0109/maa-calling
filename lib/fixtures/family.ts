@@ -414,6 +414,15 @@ export const family: FamilySnapshot = {
     ],
   },
   week: { realCalls: 3, minutesTogether: 47, streakWeeks: 5 },
+  calls: [],
+  replies: [],
+  // These agree with the week above (three calls, 47 minutes) and with each bond's "days since".
+  pastCalls: [
+    { id: "c-sample-1", withId: "amma", minutes: 15, daysAgo: 2, time: "20:10" },
+    { id: "c-sample-2", withId: "nanna", minutes: 20, daysAgo: 4, time: "21:02" },
+    { id: "c-sample-3", withId: "amma", minutes: 12, daysAgo: 6, time: "19:45" },
+    { id: "c-sample-4", withId: "ammamma", minutes: 25, daysAgo: 19, time: "11:30" },
+  ],
 };
 
 export function memberById(id: string): Member {

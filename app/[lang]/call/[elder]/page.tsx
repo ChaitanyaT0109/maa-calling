@@ -7,6 +7,7 @@ import { OperatorDial } from "@/components/elder/OperatorDial";
 import { DialLoader } from "@/components/motion/DialLoader";
 import { TourGuide } from "@/components/tour/TourGuide";
 import { LanguageMenu } from "@/components/site/LanguageMenu";
+import { SidesSwitch } from "@/components/site/SidesSwitch";
 import { ShieldIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
 import { whoIs } from "@/lib/auth/session";
@@ -97,6 +98,12 @@ async function ElderCall({
         <LanguageMenu current={lang} label={t.language} speaking />
       </header>
 
+      {/* The sample family is two phones in one browser; a real elder's phone is only her dial. */}
+      {sample ? (
+        <div className="mx-auto flex w-full max-w-3xl justify-center px-5 sm:px-8">
+          <SidesSwitch lang={isUiLang(lang) ? lang : "en"} you={you} elder={elder} side="elder" />
+        </div>
+      ) : null}
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-6 sm:px-8">
         <p className="mb-8 animate-rise font-display text-2xl text-ink-soft sm:text-3xl">
           {t.greeting(herName)}

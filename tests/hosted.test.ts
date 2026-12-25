@@ -71,7 +71,8 @@ describe("the store in Supabase", () => {
     await store.snapshot("ours", NOW);
     await store.latest("ours");
 
-    expect(seen).toHaveLength(3);
+    // Words, calls and the family's own replies for the page, then the newest word.
+    expect(seen).toHaveLength(4);
     for (const call of seen) {
       expect(call.headers.apikey).toBe("test-key");
       expect(call.headers.authorization).toBe("Bearer test-key");
@@ -179,10 +180,10 @@ describe("replies in Supabase", () => {
     // Nothing was signed and nothing was changed for the stranger.
     expect(seen.filter((call) => call.method !== "GET")).toEqual([]);
 
-    expect(await store.markReplyHeard("ours", "r-1")).toBe(true);
+    expect(await store.markReplyHeard("ours", "r-1", NOW)).toBe(true);
     const change = seen.find((call) => call.method === "PATCH");
     expect(change?.path).toBe("/rest/v1/replies?id=eq.r-1&line=eq.ours");
-    expect(change?.body).toEqual({ delivered: true });
+    expect(change?.body).toEqual({ delivered: true, heard_at: NOW.toISOString() });
   });
 });
 

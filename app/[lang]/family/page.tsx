@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { QuietPhone } from "@/components/art/QuietPhone";
 import { Avatar } from "@/components/family/Avatar";
 import { CallCard } from "@/components/family/CallCard";
-import { CountUp } from "@/components/family/CountUp";
 import { FamilyRing } from "@/components/family/FamilyRing";
 import { LiveWords } from "@/components/family/LiveWords";
-import { RadioCard } from "@/components/family/RadioCard";
+import { WeekBlock } from "@/components/family/WeekBlock";
+import { WordBack } from "@/components/family/WordBack";
 import { DialLoader } from "@/components/motion/DialLoader";
+import { SidesSwitch } from "@/components/site/SidesSwitch";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { TourGuide } from "@/components/tour/TourGuide";
 import { ButtonLink } from "@/components/ui/Button";
-import { CheckIcon, ClockIcon, RadioIcon } from "@/components/ui/Icons";
+import { CheckIcon } from "@/components/ui/Icons";
 import { VoiceNote } from "@/components/voice/VoiceNote";
 import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
 import { periodNow } from "@/lib/domain/when";
@@ -28,7 +29,7 @@ import { getStore } from "@/lib/store";
 /** A word counts as just arrived for this long after it comes in. */
 const FRESH_FOR_MS = 2 * 60 * 1000;
 
-export const metadata: Metadata = { title: "Family page" };
+export const metadata: Metadata = { title: "Today" };
 
 export default function FamilyPage({ params }: PageProps<"/[lang]/family">) {
   return (
@@ -67,22 +68,32 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
   const arrived = Object.fromEntries(
     view.elders.map((elder) => [elder.id, t.family.arrived(nameIn(elder, lang))]),
   );
+  // The newest word the family sent back, and whether she has heard it yet.
+  const [sent] = family.replies;
+  const sentBy = sent?.fromId ? view.byId(sent.fromId) : undefined;
+  const wordBack = sent
+    ? {
+        reply: sent,
+        to: memberById(sent.toId),
+        from: sentBy,
+        mine: !sent.fromId || sent.fromId === family.you.id,
+        lang,
+      }
+    : null;
+  const waiting = family.replies.filter((reply) => !reply.heard).map((reply) => reply.id);
 
   return (
     <>
-      <SiteHeader lang={lang} elder={view.elders[0]} sample={view.sample} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
-        {canSetUp ? (
-          <p className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-line bg-card px-4 py-3 text-[0.95rem] text-ink-soft shadow-card">
-            <span>{t.family.sampleNote}</span>
-            <Link href="/start" className="font-semibold text-kumkum-deep underline-offset-4 hover:underline">
-              {t.family.setUpOwn}
-            </Link>
-          </p>
+      <SiteHeader lang={lang} elder={view.elders[0]} sample={view.sample} tabs />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+        {view.sample && view.elders[0] ? (
+          <div className="mb-8">
+            <SidesSwitch lang={lang} you={family.you} elder={view.elders[0]} side="family" setUp={canSetUp} />
+          </div>
         ) : null}
         <header className="animate-rise">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-marigold-deep">
-            {t.family.eyebrow}
+            {t.nav.today}
           </p>
           <h1 className="mt-3 font-display text-4xl font-semibold !leading-tight tracking-tight sm:text-5xl">
             {t.family.greeting(nameIn(family.you, lang), periodNow(now))}
@@ -112,7 +123,10 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
               </div>
             ) : (
               <section className="animate-rise rounded-card border border-dashed border-line bg-card p-8 text-center shadow-card sm:p-12">
-                <Avatar member={latestFrom} size="lg" label={nameIn(latestFrom, lang)} />
+                <QuietPhone className="mx-auto" />
+                <div className="mt-4 flex justify-center">
+                  <Avatar member={latestFrom} size="md" label={nameIn(latestFrom, lang)} />
+                </div>
                 <h2 className="mt-5 font-display text-2xl font-semibold !leading-snug tracking-tight sm:text-3xl">
                   {t.family.noWordTitle}
                 </h2>
@@ -120,12 +134,15 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
                   {t.family.noWordBody(nameIn(latestFrom, lang))}
                 </p>
                 <div className="mt-7 flex justify-center">
-                  <ButtonLink href="/start" variant="solid" size="lg">
+                  <ButtonLink href={`/${lang}/family/people`} variant="solid" size="lg">
                     {t.family.people}
                   </ButtonLink>
                 </div>
               </section>
             )}
+
+            {/* On a phone this sits under her card; on a laptop it moves to the side column. */}
+            {wordBack ? <WordBack {...wordBack} className="animate-rise lg:hidden" /> : null}
 
             {earlier.length > 0 ? (
             <section aria-labelledby="earlier">
@@ -193,47 +210,9 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
           </div>
 
           <aside className="space-y-6">
-            {/* The one deep green block on this page: the week, in real calls. */}
-            <section
-              className="grain animate-rise rounded-card bg-leaf p-6 text-paper shadow-card"
-              style={{ animationDelay: "140ms" }}
-              aria-labelledby="week"
-            >
-              <h2
-                id="week"
-                className="text-xs font-semibold uppercase tracking-[0.2em] text-marigold"
-              >
-                {t.family.weekTitle}
-              </h2>
-              <div className="mt-4 flex items-end gap-6">
-                <p>
-                  <CountUp
-                    value={family.week.realCalls}
-                    className="font-display text-6xl font-semibold !leading-none text-marigold"
-                  />
-                  <span className="mt-1 block text-sm text-paper/80">
-                    {t.family.realCalls}
-                  </span>
-                </p>
-                <p>
-                  <CountUp
-                    value={family.week.minutesTogether}
-                    className="font-display text-6xl font-semibold !leading-none"
-                  />
-                  <span className="mt-1 block text-sm text-paper/80">
-                    {t.family.minutesTogether}
-                  </span>
-                </p>
-              </div>
-              {family.week.streakWeeks > 0 ? (
-                <p className="mt-4 rounded-xl bg-marigold px-3.5 py-2.5 text-sm font-semibold text-ink">
-                  {t.family.streak(family.week.streakWeeks)}
-                </p>
-              ) : null}
-              <p className="mt-3 text-xs leading-5 text-paper/70">
-                {t.family.notCounted}
-              </p>
-            </section>
+            <WeekBlock week={family.week} lang={lang} />
+
+            {wordBack ? <WordBack {...wordBack} className="hidden animate-rise lg:block" /> : null}
 
             <section
               className="animate-rise rounded-card border border-line bg-card p-6 shadow-card"
@@ -254,62 +233,10 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
                 />
               </div>
             </section>
-
-            {family.booked.length > 0 ? (
-            <section
-              className="animate-rise rounded-card border border-line bg-card p-6 shadow-card"
-              style={{ animationDelay: "260ms" }}
-              aria-labelledby="booked"
-            >
-              <h2
-                id="booked"
-                className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint"
-              >
-                {t.family.promisedTitle}
-              </h2>
-              <ul className="mt-4 space-y-4">
-                {family.booked.map((call) => {
-                  const withMember = memberById(call.withId);
-                  return (
-                    <li key={call.id} className="flex gap-3.5">
-                      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-marigold-tint text-marigold-deep">
-                        <ClockIcon size={20} />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-semibold">
-                          {nameIn(withMember, lang)}
-                        </p>
-                        <p className="text-sm text-ink-soft">{call.when[lang]}</p>
-                        <p className="mt-1 font-display text-[0.95rem] italic text-ink-soft">
-                          {call.plan[lang]}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-            ) : null}
-
-            {/* The bulletin is the sample family's, so it stays with them for now. */}
-            {view.sample ? (
-            <div className="animate-rise" style={{ animationDelay: "320ms" }}>
-              <RadioCard bulletin={family.bulletin} lang={lang} />
-              <p className="mt-3 text-right">
-                <Link
-                  href={`/${lang}/radio`}
-                  className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold text-leaf transition-colors hover:bg-leaf-tint"
-                >
-                  <RadioIcon size={18} />
-                  {t.radio.title}
-                </Link>
-              </p>
-            </div>
-            ) : null}
           </aside>
         </div>
       </main>
-      <LiveWords latestId={newestArrival} arrived={arrived} />
+      <LiveWords latestId={newestArrival} arrived={arrived} waiting={waiting} />
       {view.sample ? (
         <TourGuide
           page="family"

@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RadioCard } from "@/components/family/RadioCard";
 import { DialLoader } from "@/components/motion/DialLoader";
+import { SidesSwitch } from "@/components/site/SidesSwitch";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { family } from "@/lib/fixtures/family";
+import { elders, family } from "@/lib/fixtures/family";
 import { getStrings, isUiLang } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Sunday family radio" };
@@ -25,8 +26,11 @@ async function Radio({ params }: Pick<PageProps<"/[lang]/radio">, "params">) {
 
   return (
     <>
-      <SiteHeader lang={lang} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
+      <SiteHeader lang={lang} tabs />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-20 pt-8 sm:px-8 sm:pt-12">
+        <div className="mb-8">
+          <SidesSwitch lang={lang} you={family.you} elder={elders[0]} side="family" />
+        </div>
         <header className="animate-rise">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-marigold-deep">
             {t.radio.eyebrow}

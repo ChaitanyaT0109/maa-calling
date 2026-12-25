@@ -121,6 +121,9 @@ Motion has one job: to show two people being connected. If an animation does not
 | Radio playing | The needle moves along the tuning band; the spoken line lights up | Tuning in |
 | Setting her up | Her name writes itself in her own script, beside her dial, a moment after it is typed in English letters | You see what she will see |
 | Her link is ready | An envelope travels the cord to her avatar, which lights as it lands | The link is on its way to one person |
+| Changing tabs on a phone | The marigold marker slides from the tab you left to the one you opened | You moved, and where to |
+| She has heard your word | The card turns from marigold to leaf green and its tick draws itself | The loop closed, at this time |
+| Nothing has happened yet | A telephone at rest; now and then its receiver stirs | The line is quiet, not broken |
 | Family ring | Bars fill; a pulse on anyone overdue | Who needs a call |
 
 Rules:
@@ -138,6 +141,8 @@ Rules:
 | `/[lang]/call/[elder]` | The elder | One dial |
 | `/[lang]/radio` | Everyone | This week's bulletin, in any of the five languages |
 | `/start` | Someone setting their family up | One question at a time: who you are, who to listen to, her link |
+| `/[lang]/family/people` | The family | People as cards in a grid: one, two or three across |
+| `/[lang]/family/calls` | The family | The count and every real call on the left, who is due on the right |
 
 The elder's screen is deliberately bare: one action, type at 36px and above, her language only, and the promise that the operator never asks for an OTP, a PIN or money.
 
@@ -153,6 +158,9 @@ The elder's screen is deliberately bare: one action, type at 36px and above, her
 `components/home` Walkthrough
 `components/tour` TourGuide (its steps live in `lib/tour/steps.ts`)
 `components/start` StartFlow (sign in, add her, her link)
+`components/site` TabBar (phone), SidesSwitch (sample family only)
+`components/family` WordBack, WeekBlock, PersonLink, AddSomeone, LinkOut
+`components/art` QuietPhone, the drawing for a screen where nothing has happened yet
 `components/site` also holds AccountLink, the corner of the header that knows who you are
 
 Screens read the shapes in `lib/domain/types.ts`. Today those come from `lib/fixtures/family.ts`, a made-up family; the live pipeline will supply the same shapes.
@@ -163,3 +171,15 @@ Screens read the shapes in `lib/domain/types.ts`. Today those come from `lib/fix
 - Say "the operator", never "the bot" or "the assistant".
 - Count "real calls" and "minutes together". Never count time with the AI.
 - Plain punctuation: no long dashes, no arrow characters.
+
+## Screen sizes
+
+It is a website, with nothing to install, laid out for three widths from one code base.
+
+| Width | What changes |
+|---|---|
+| Phone, under 640 px | One column. The family side's tabs are a bar at the foot of the screen, 60 px tall, above the phone's own home bar. The one-minute guide and short notes sit above it. |
+| Tablet, 640 to 1024 px | The tabs move into the header. People are two across. |
+| Laptop and larger, over 1024 px | Content is held to 1,152 px. Today and Calls have a side column; people are three across. |
+
+Her dial is one centred column at every width. Every new screen is checked at 375, 768, 1280 and 1920 px for sideways scroll before it is committed.

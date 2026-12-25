@@ -7,6 +7,7 @@ import { RadioCard } from "@/components/family/RadioCard";
 import { Walkthrough } from "@/components/home/Walkthrough";
 import { Opening } from "@/components/motion/Opening";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { SetUpDoor } from "@/components/home/SetUpDoor";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import {
@@ -142,6 +143,7 @@ export default function Home() {
                 >
                   Open the family page
                 </ButtonLink>
+                <SetUpDoor />
               </div>
 
               <p

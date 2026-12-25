@@ -8,11 +8,12 @@
 import { audioExtension } from "../audio/kind";
 import type { FamilySnapshot } from "../domain/types";
 import type { WordRecord } from "../pipeline/wordCard";
-import type { Supabase } from "../supabase/rest";
+import { SupabaseError, type Supabase } from "../supabase/rest";
 import {
   buildSnapshot,
   newCall,
   newReply,
+  REPLIES_KEPT,
   REPLIES_SHOWN,
   type CallRecord,
   type Clip,
@@ -53,6 +54,27 @@ interface ReplyRow {
   spoken: string;
   at: string;
   delivered: boolean;
+  /** These two came later (see supabase/schema.sql). A table without them still works. */
+  from_id?: string | null;
+  heard_at?: string | null;
+}
+
+function toReply(row: ReplyRow): ReplyRecord {
+  return {
+    id: row.id,
+    toId: row.to_id,
+    text: row.body,
+    spoken: row.spoken,
+    at: row.at,
+    delivered: row.delivered,
+    ...(row.from_id ? { fromId: row.from_id } : {}),
+    ...(row.heard_at ? { heardAt: row.heard_at } : {}),
+  };
+}
+
+/** True when the database has not been given the newer reply columns yet. */
+function olderTable(error: unknown): boolean {
+  return error instanceof SupabaseError && /PGRST204|42703|from_id|heard_at/.test(error.message);
 }
 
 export class SupabaseStore implements Store {
@@ -60,7 +82,7 @@ export class SupabaseStore implements Store {
 
   async snapshot(line: string | null, now: Date = new Date(), base?: FamilySnapshot): Promise<FamilySnapshot> {
     if (line === null) return buildSnapshot({ words: [], calls: [], replies: [] }, now, base);
-    const [words, calls] = await Promise.all([
+    const [words, calls, replies] = await Promise.all([
       this.db.select<{ record: WordRecord }>(
         "words",
         `select=record&line=${eq(line)}&order=arrived_at.desc&limit=${WORDS_SHOWN}`,
@@ -69,6 +91,8 @@ export class SupabaseStore implements Store {
         "calls",
         `select=id,with_id,minutes,at&line=${eq(line)}&order=at.desc&limit=${CALLS_READ}`,
       ),
+      // Every column there is, so a table with or without the newer ones reads the same way.
+      this.db.select<ReplyRow>("replies", `select=*&line=${eq(line)}&order=at.desc&limit=${REPLIES_KEPT}`),
     ]);
     return buildSnapshot(
       {
@@ -79,7 +103,7 @@ export class SupabaseStore implements Store {
           minutes: row.minutes,
           at: row.at,
         })),
-        replies: [],
+        replies: replies.map(toReply),
       },
       now,
       base,
@@ -151,13 +175,13 @@ export class SupabaseStore implements Store {
 
   async addReply(
     line: string,
-    input: { toId: string; text: string; spoken: string; at?: Date },
+    input: { toId: string; text: string; spoken: string; fromId?: string; at?: Date },
     voice?: Uint8Array,
   ): Promise<ReplyRecord> {
     const record = newReply(input);
     // The reading goes up first, as a word's clip does.
     if (voice) await this.db.upload(BUCKET, voicePath(line, record.id), voice, "audio/wav");
-    await this.db.insert("replies", {
+    const row = {
       id: record.id,
       line,
       to_id: record.toId,
@@ -165,7 +189,18 @@ export class SupabaseStore implements Store {
       spoken: record.spoken,
       at: record.at,
       delivered: record.delivered,
-    });
+    };
+    if (!record.fromId) {
+      await this.db.insert("replies", row);
+      return record;
+    }
+    try {
+      await this.db.insert("replies", { ...row, from_id: record.fromId });
+    } catch (error) {
+      if (!olderTable(error)) throw error;
+      // The reply matters more than who is noted as its writer.
+      await this.db.insert("replies", row);
+    }
     return record;
   }
 
@@ -177,12 +212,7 @@ export class SupabaseStore implements Store {
     );
     return Promise.all(
       rows.map(async (row) => ({
-        id: row.id,
-        toId: row.to_id,
-        text: row.body,
-        spoken: row.spoken,
-        at: row.at,
-        delivered: row.delivered,
+        ...toReply(row),
         // A link can be made only for a file that is there.
         hasVoice: (await this.db.sign(BUCKET, voicePath(line, row.id), 60)) !== null,
       })),
@@ -207,29 +237,40 @@ export class SupabaseStore implements Store {
       "replies",
       `select=id,to_id,body,spoken,at,delivered&id=${eq(id)}&line=${eq(line)}&limit=1`,
     );
-    if (!row) return null;
-    return {
-      id: row.id,
-      toId: row.to_id,
-      text: row.body,
-      spoken: row.spoken,
-      at: row.at,
-      delivered: row.delivered,
-    };
+    return row ? toReply(row) : null;
   }
 
   async saveReplyVoice(line: string, id: string, voice: Uint8Array): Promise<void> {
     await this.db.upload(BUCKET, voicePath(line, id), voice, "audio/wav");
   }
 
-  async markReplyHeard(line: string | null, id: string): Promise<boolean> {
-    if (line === null) return false;
-    const [row] = await this.db.select<{ id: string }>(
+  async heardAmong(line: string | null, ids: string[]): Promise<string[]> {
+    // Ids are made here (see newReply) and hold only letters, digits and hyphens; anything else is not asked about.
+    const asked = ids.filter((id) => /^[A-Za-z0-9-]{1,80}$/.test(id));
+    if (line === null || asked.length === 0) return [];
+    const rows = await this.db.select<{ id: string }>(
       "replies",
-      `select=id&id=${eq(id)}&line=${eq(line)}&limit=1`,
+      `select=id&line=${eq(line)}&id=in.(${asked.join(",")})&delivered=is.true`,
+    );
+    return rows.map((row) => row.id);
+  }
+
+  async markReplyHeard(line: string | null, id: string, at: Date = new Date()): Promise<boolean> {
+    if (line === null) return false;
+    const [row] = await this.db.select<{ id: string; delivered: boolean }>(
+      "replies",
+      `select=id,delivered&id=${eq(id)}&line=${eq(line)}&limit=1`,
     );
     if (!row) return false;
-    await this.db.update("replies", `id=${eq(id)}&line=${eq(line)}`, { delivered: true });
+    // The first time she hears it is the time that is kept.
+    if (row.delivered) return true;
+    const which = `id=${eq(id)}&line=${eq(line)}`;
+    try {
+      await this.db.update("replies", which, { delivered: true, heard_at: at.toISOString() });
+    } catch (error) {
+      if (!olderTable(error)) throw error;
+      await this.db.update("replies", which, { delivered: true });
+    }
     return true;
   }
 }

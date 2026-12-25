@@ -546,6 +546,74 @@ html[data-tour] .toast {
   animation: toast-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/*
+ * The family side's tabs, in a bar at the foot of a phone screen. The page
+ * leaves room for the bar, and the guide and short notes sit above it.
+ */
+.tabbar {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar-marker {
+  transition: transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (max-width: 39.99rem) {
+  html[data-tabs] body {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  html[data-tabs] .toast {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+  html[data-tabs] .tour-bar {
+    bottom: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+  html[data-tour][data-tabs] body {
+    padding-bottom: calc(17rem + env(safe-area-inset-bottom));
+  }
+  html[data-tour][data-tabs] .toast {
+    bottom: calc(17.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* She has heard it: the tick draws itself once. */
+.tick-draw {
+  stroke-dasharray: 16;
+  animation: tick-draw 0.7s ease-out 0.25s both;
+}
+@keyframes tick-draw {
+  from {
+    stroke-dashoffset: 16;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* A telephone at rest: now and then the receiver stirs, as if about to ring. */
+.quiet-ring {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: quiet-ring 5.5s ease-in-out infinite;
+}
+@keyframes quiet-ring {
+  0%,
+  72%,
+  100% {
+    transform: rotate(0);
+  }
+  77% {
+    transform: rotate(-5deg);
+  }
+  83% {
+    transform: rotate(5deg);
+  }
+  89% {
+    transform: rotate(-3deg);
+  }
+  95% {
+    transform: rotate(2deg);
+  }
+}
+
 /* A short note that rises from the bottom of the page. */
 .toast {
   position: fixed;
@@ -738,6 +806,13 @@ html[data-opened] .opening {
 @media (prefers-reduced-motion: reduce) {
   .opening {
     display: none;
+  }
+  .tabbar-marker {
+    transition: none;
+  }
+  .tick-draw,
+  .quiet-ring {
+    animation: none;
   }
   /* The envelope has arrived: nothing is left on the cord. */
   .env-fly {

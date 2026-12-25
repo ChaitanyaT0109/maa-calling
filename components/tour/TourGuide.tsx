@@ -139,7 +139,7 @@ export function TourGuide({
     <aside
       lang="en"
       aria-label="One-minute guide"
-      className="toast-in fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-5 sm:pb-5"
+      className="tour-bar toast-in fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-5 sm:pb-5"
     >
       <div className="relative mx-auto flex w-full max-w-3xl flex-col gap-2.5 rounded-3xl bg-ink px-4 py-3.5 text-paper shadow-lift sm:flex-row sm:items-center sm:gap-5 sm:px-5 sm:py-4 sm:pr-16">
         <div className="min-w-0 flex-1 pr-9 sm:pr-0">
