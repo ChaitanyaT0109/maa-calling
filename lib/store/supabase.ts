@@ -58,8 +58,8 @@ interface ReplyRow {
 export class SupabaseStore implements Store {
   constructor(private readonly db: Supabase) {}
 
-  async snapshot(line: string | null, now: Date = new Date()): Promise<FamilySnapshot> {
-    if (line === null) return buildSnapshot({ words: [], calls: [], replies: [] }, now);
+  async snapshot(line: string | null, now: Date = new Date(), base?: FamilySnapshot): Promise<FamilySnapshot> {
+    if (line === null) return buildSnapshot({ words: [], calls: [], replies: [] }, now, base);
     const [words, calls] = await Promise.all([
       this.db.select<{ record: WordRecord }>(
         "words",
@@ -82,6 +82,7 @@ export class SupabaseStore implements Store {
         replies: [],
       },
       now,
+      base,
     );
   }
 

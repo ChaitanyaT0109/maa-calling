@@ -7,18 +7,24 @@
  */
 import { serveClip } from "@/lib/audio/range";
 import { languageOf, readAloud } from "@/lib/pipeline/readAloud";
+import { lineFor, whoIs } from "@/lib/auth/session";
+import { may } from "@/lib/auth/who";
 import { getStore } from "@/lib/store";
-import { currentLine } from "@/lib/store/session";
 
 export async function GET(request: Request, context: RouteContext<"/api/replies/[id]/audio">) {
   const { id } = await context.params;
   const store = getStore();
-  const line = await currentLine();
+  const who = await whoIs();
+  if (!may(who, "hear-replies")) return new Response("Not found", { status: 404 });
+  const line = await lineFor(who);
+  const reply = await store.findReply(line, id);
+  // In a real family a reply is read only on the phone of the one it was sent to.
+  if (!reply || (who.kind === "member" && reply.toId !== who.member.id)) {
+    return new Response("Not found", { status: 404 });
+  }
 
   let clip = await store.replyVoice(line, id);
   if (!clip && line !== null) {
-    const reply = await store.findReply(line, id);
-    if (!reply) return new Response("Not found", { status: 404 });
     try {
       const voice = await readAloud(reply.spoken, languageOf(reply.spoken), `reply ${id}, read on listen`);
       await store.saveReplyVoice(line, id, voice);

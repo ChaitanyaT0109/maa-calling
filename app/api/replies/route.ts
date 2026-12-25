@@ -6,7 +6,9 @@
  *         language. Both are kept for her.
  *   GET   the replies an elder has not heard yet (?to=amma), for her screen.
  */
-import { family } from "@/lib/fixtures/family";
+import { lineFor, openLineFor, whoIs } from "@/lib/auth/session";
+import { may } from "@/lib/auth/who";
+import { familyFor } from "@/lib/family/resolve";
 import {
   isSpeechLang,
   isUiLang,
@@ -19,7 +21,6 @@ import { readAloud } from "@/lib/pipeline/readAloud";
 import { BudgetError } from "@/lib/sarvam/ledger";
 import { translate } from "@/lib/sarvam/translate";
 import { getStore } from "@/lib/store";
-import { currentLine, openLine } from "@/lib/store/session";
 
 const MAX_CHARS = 600;
 
@@ -30,6 +31,9 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "bad_request" }, { status: 400 });
   }
+  const who = await whoIs();
+  if (!may(who, "act-as-family")) return Response.json({ error: "not_allowed" }, { status: 403 });
+  const family = await familyFor(who);
   const to = family.members.find((member) => member.id === String(body.toId ?? ""));
   const text = String(body.text ?? "").trim();
   const lang = String(body.lang ?? "en");
@@ -45,7 +49,7 @@ export async function POST(request: Request) {
   const into = asked !== "" && isSpeechLang(asked) ? asked : speechLangFor(to.lang);
 
   try {
-    const line = await openLine();
+    const line = await openLineFor(who);
     const spoken = await translate({
       text,
       // The writer may mix languages; let Mayura work out which unless we know.
@@ -80,11 +84,15 @@ export async function POST(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const toId = new URL(request.url).searchParams.get("to") ?? "";
-  if (!family.members.some((member) => member.id === toId && member.role === "elder")) {
+  const who = await whoIs();
+  if (!may(who, "hear-replies")) return Response.json({ error: "not_allowed" }, { status: 403 });
+  const family = await familyFor(who);
+  // Her own device hears only what was sent to her, whatever the address says.
+  const toId = who.kind === "member" ? who.member.id : (new URL(request.url).searchParams.get("to") ?? "");
+  if (!family.elders.some((member) => member.id === toId)) {
     return Response.json({ error: "unknown_elder" }, { status: 400 });
   }
-  const waiting = await getStore().waitingReplies(await currentLine(), toId);
+  const waiting = await getStore().waitingReplies(await lineFor(who), toId);
   return Response.json({
     // Her screen needs her language's words, and nothing else about the reply.
     replies: waiting.map((reply) => ({

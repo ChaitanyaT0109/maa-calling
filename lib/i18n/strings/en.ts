@@ -46,6 +46,12 @@ export const en = {
     greeting: (name: string, period: Period) => `${HELLO[period]}, ${name}.`,
     leftWord: (name: string) => `${name} has left word for you.`,
     earlier: "Earlier word from home",
+    noWordTitle: "No word from home yet.",
+    noWordBody: (name: string) => `When ${name} presses the dial and speaks, the word lands here.`,
+    people: "Links and people",
+    sampleNote: "You are looking at the sample family.",
+    setUpOwn: "Set up your own",
+    neverSpoke: "No call counted yet",
     heard: "Heard",
     weekTitle: "This week, between people",
     realCalls: "real calls",
@@ -99,6 +105,8 @@ export const en = {
       "The operator has stepped off the line. This call is just the two of you.",
     sample:
       "Sample family: no number is dialled from here. Make the call on your own phone, then mark how long you talked.",
+    ownPhone:
+      "Call from your own phone, then mark here how long you talked.",
     markDone: "We spoke. Mark it done",
     howLong: "How long did you talk?",
     minutes: (n: number) => `${n} min`,

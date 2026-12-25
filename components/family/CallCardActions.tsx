@@ -15,11 +15,13 @@ export function CallCardActions({
   from,
   you,
   lang,
+  sample = true,
 }: {
   word: Word;
   from: Member;
   you: Member;
   lang: UiLang;
+  sample?: boolean;
 }) {
   const [open, setOpen] = useState<"connect" | "reply" | null>(null);
   const t = getStrings(lang);
@@ -47,6 +49,7 @@ export function CallCardActions({
         elder={from}
         word={word}
         lang={lang}
+        sample={sample}
       />
       <ReplyDialog
         open={open === "reply"}

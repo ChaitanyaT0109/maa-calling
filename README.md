@@ -45,6 +45,7 @@ The guide can be closed at any point, and every screen works without it. The pag
 | `/en/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
 | `/en/call/amma` | The elder | One rotary dial. It opens in English and can be put in her language |
 | `/en/radio` | Everyone | The Sunday bulletin, read aloud in five languages (a sample for now) |
+| `/start` | Someone setting their family up | Three steps: sign in, add her, send her link |
 
 The app opens in English. Swap `en` for `hi`, `te`, `ta` or `kn`, or use the language menu in the header. The elder's screen also takes `ml`, `mr`, `bn`, `gu`, `pa` and `od`.
 
@@ -99,7 +100,7 @@ What is live today, and what is not:
 | A phone number she can ring from any phone | Not yet |
 | The Sunday bulletin, heard | Live as a sample: a bulletin for the made-up family plays in five languages, performed by Sarvam's latest text-to-speech model |
 | The Sunday bulletin, written from the week's real messages | Not yet |
-| A family of your own | Not yet; everyone uses the sample family, each on a private line |
+| A family of your own | Built and tested: sign-in, a one-minute set-up, and one single-use link for her (`/start`). The hosted copy switches it on once its new database tables are added; until then that page says so, and everyone uses the sample family |
 
 The dashboard counts real calls between people, not minutes spent with the AI.
 
@@ -126,7 +127,14 @@ The family page checks for new word every few seconds. When one arrives, the car
 | `GET /api/replies?to=amma` | The replies she has not heard yet, for her screen |
 | `GET /api/replies/[id]/audio` | Bulbul's reading of a reply |
 | `POST /api/replies/[id]/heard` | Marks a reply as heard |
-| `GET /join/[code]` | Puts this browser on a shared family line (see below) |
+| `GET /join/[code]` | Opens an invite link: seats one device as one person, once. Any other code is a shared sample line (see below) |
+| `/start` | Set a family up: sign in, say who the operator should listen to, send her link |
+| `GET /auth/google`, `/auth/google/callback` | Sign-in for the person who sets a family up |
+| `POST /auth/signout` | Signs this browser out |
+| `POST /api/family` | Makes the family, seats you as its organiser, adds her and returns her link once |
+| `POST /api/invites` | A fresh link for someone in the family; the one before it stops working |
+| `POST /api/name` | Writes a name typed in English letters in her script ("Amma" becomes "అమ్మ") |
+| `GET /api/me` | Whether this browser is signed in, for the header |
 
 One thing learned while testing: for a parent's message, a model reading the whole sentence does better than line by line translation. Telugu elders call a child "nanna", which word for word means "father". 105B is told about pet names and keeps "Nanna," as she said it.
 
@@ -139,7 +147,7 @@ Six are used by features on the live site today. Each has one job, and none is t
 | Saaras v4 | Writes down what the elder said, in the script of the language she spoke, and works out which language that was on the English dial | `lib/sarvam/stt.ts`, `lib/pipeline/processWord.ts` |
 | Sarvam 105B | Turns her message into a call card as structured JSON: readings in five languages, things to ask, the call time | `lib/sarvam/chat.ts`, `lib/pipeline/wordCard.ts` |
 | Sarvam Prism | A probability that her message is urgent, and a score for her mood. Rules act on the numbers | `lib/sarvam/decisions.ts`, `lib/rules/urgency.ts` |
-| Mayura | Puts the family's reply into her everyday language; rewrites a reading that came back in the wrong script | `lib/sarvam/translate.ts`, `app/api/replies` |
+| Mayura | Puts the family's reply into her everyday language; rewrites a reading that came back in the wrong script; writes her name in her own script when a family is set up | `lib/sarvam/translate.ts`, `app/api/replies` |
 | Dictate | Turns a spoken reply into clean text before it is translated. Her own words never go through it: they stay as Saaras heard them | `lib/sarvam/dictate.ts`, `app/api/dictate` |
 | Bulbul | Reads the family's reply aloud to her, in a voice of her language. Performs the Sunday bulletin, with feelings such as "happy" or "whisper" written as directions to the voice | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts`, `scripts/bulletin.ts` |
 
@@ -169,7 +177,22 @@ On a hosted copy there are many servers and no disk, so the ledger is a table in
 
 The live demo is public, and it records voices. So every visitor gets a family line of their own the first time they leave word, kept in a cookie the page cannot read. Nobody sees or hears a stranger's message, a voice clip is handed over only to the line it was left on, and one line can leave only a few words in ten minutes.
 
-To share a line between two devices, open `/join/<code>` on both, with any code of your own. A phone can then be "Amma's phone" while a laptop shows the family page.
+To share a sample line between two devices, open `/join/<code>` on both, with any code of your own. A phone can then be "Amma's phone" while a laptop shows the family page.
+
+## A family of your own: sign-in and privacy
+
+A real family holds a mother's voice, so who gets in was decided before any screen was drawn.
+
+- **One person signs in, with Google.** Only `openid profile` is asked for: no email is requested, so none can be stored. What is kept is a one-way hash of Google's id for the account and a first name. The flow uses `state`, a `nonce` and PKCE (`lib/auth/google.ts`). Where the Google keys are not set, the set-up page offers "Start on this device" instead, and says that the device then holds the only way in.
+- **Everyone else gets a link, and elders never sign in.** Her link opens straight to her dial in her language. It seats one device, once, lasts 7 days, and a newer link cancels it. The secret in it is swapped for a session at once and the browser is sent to a clean address with no referrer. She will tap the same WhatsApp message every day, so a used link still opens her dial on the phone that used it.
+- **No password, no OTP, anywhere.** That is the product's own promise to elders, kept for everyone.
+- **Secrets are never stored.** A session and an invite are 128 random bits; the database holds only their SHA-256 hash (`lib/auth/tokens.ts`). Cookies are httpOnly, Secure and SameSite=Lax.
+- **Her phone can only speak and listen.** It cannot open the family pages, read anyone's words or manage anything, and only her phone can speak for her. Family can read and act. Only the organiser can make links. The rules are one function, `may()` in `lib/auth/who.ts`, with tests.
+- **A cookie cannot name a family.** A real family's line starts with `f-` and comes only from a session; a visitor's cookie that tries to use one is ignored.
+- **Requests that change something** must come from this site's own pages (`sameOrigin` in `lib/auth/session.ts`).
+- **A link that cannot be used says why** in plain words (`/link/used`, `expired`, `cancelled`, `unknown`), and reminds whoever opened it that nobody here asks for an OTP, a PIN or money.
+
+Checked on 25 Dec with three separate browsers on a local copy: her link let her phone in and sent a second phone to "already used"; her phone was refused the family pages, the family's words and every managing route; a stranger and a forged cookie saw nothing; a request from another site was refused. Not yet built: removing a device from a list, deleting a family, and the "ask to join" link for family groups.
 
 ## Run it
 
@@ -206,6 +229,9 @@ components/    brand marks, voice note, call card, pop-ups and other shared piec
 docs/          the design system
 lib/sarvam/    one small client per Sarvam product, all metered by the ledger
 lib/pipeline/  from a voice clip to a call card
+lib/auth/      sessions, invite tokens, Google sign-in, and who may do what
+lib/people/    families, their people, links and signed-in devices, in files or in Supabase
+lib/family/    a real family in the shape the screens read; setting one up
 lib/store/     what the family has: words, calls and replies, in files or in Supabase
 lib/supabase/  a small client for Supabase's database and storage
 supabase/      the database setup

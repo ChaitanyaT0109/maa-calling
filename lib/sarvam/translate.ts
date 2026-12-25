@@ -15,6 +15,38 @@ export const TRANSLATE_CHUNK_CHARS = 900;
 
 export type TranslateMode = SarvamAI.TranslateMode;
 
+/** Scripts a name can be written in. English is left as typed. */
+const NAME_LANGS: Lang[] = ["hi-IN", "te-IN", "ta-IN", "kn-IN", "ml-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN", "od-IN"];
+const MOCK_NAMES: Record<string, string> = { "te-IN": "అమ్మ", "hi-IN": "अम्मा", "ta-IN": "அம்மா", "kn-IN": "ಅಮ್ಮ" };
+
+/**
+ * A name typed in English letters, written in another script: "Amma" becomes
+ * "అమ్మ". It carries the sound across and does not translate the word.
+ */
+export async function inScript(input: { name: string; to: Lang; note?: string }): Promise<string> {
+  const name = input.name.trim();
+  if (name === "" || !NAME_LANGS.includes(input.to)) return name;
+  // Already in a script of its own: nothing to do.
+  if (!/[A-Za-z]/.test(name)) return name;
+  if (isMock()) return MOCK_NAMES[input.to] ?? name;
+  return metered<string>(
+    { product: "translate", model: "transliterate", estimate: translateCost(name.length), note: input.note },
+    async () => {
+      const response = await sarvam().text.transliterate({
+        input: name,
+        source_language_code: "en-IN",
+        target_language_code: input.to as never,
+      });
+      return {
+        result: response.transliterated_text.trim() || name,
+        units: name.length,
+        unit: "chars",
+        credits: translateCost(name.length),
+      };
+    },
+  );
+}
+
 export async function translate(input: {
   text: string;
   /** Leave out to let Mayura detect the source language. */

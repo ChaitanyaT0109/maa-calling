@@ -1,0 +1,27 @@
+/**
+ * The line that goes with her link on WhatsApp, in her own language. Her
+ * name is put in front of it and the link after it.
+ *
+ * Telugu and Hindi are the author's languages. The others are plain
+ * sentences written with care but not yet read by a native speaker.
+ */
+import type { SpeechLang } from "./languages";
+
+export const INVITE_LINE: Record<SpeechLang, string> = {
+  en: "Open this link, press the red dial and speak. Your words will reach me.",
+  hi: "यह लिंक खोलिए, लाल डायल दबाइए और बोलिए। आपकी बात मुझ तक पहुँच जाएगी।",
+  te: "ఈ లింక్ తెరిచి, ఎర్ర డయల్ నొక్కి మాట్లాడండి. మీ మాట నాకు చేరుతుంది.",
+  ta: "இந்த இணைப்பைத் திறந்து, சிவப்பு டயலை அழுத்திப் பேசுங்கள். உங்கள் வார்த்தை எனக்கு வந்து சேரும்.",
+  kn: "ಈ ಲಿಂಕ್ ತೆರೆದು, ಕೆಂಪು ಡಯಲ್ ಒತ್ತಿ ಮಾತಾಡಿ. ನಿಮ್ಮ ಮಾತು ನನಗೆ ತಲುಪುತ್ತದೆ.",
+  ml: "ഈ ലിങ്ക് തുറന്ന്, ചുവന്ന ഡയൽ അമർത്തി സംസാരിക്കൂ. നിങ്ങളുടെ വാക്കുകൾ എനിക്ക് കിട്ടും.",
+  mr: "ही लिंक उघडा, लाल डायल दाबा आणि बोला. तुमचे बोलणे माझ्यापर्यंत पोहोचेल.",
+  bn: "এই লিঙ্কটি খুলুন, লাল ডায়াল টিপে কথা বলুন। আপনার কথা আমার কাছে পৌঁছে যাবে।",
+  gu: "આ લિંક ખોલો, લાલ ડાયલ દબાવો અને બોલો. તમારી વાત મારા સુધી પહોંચી જશે.",
+  pa: "ਇਹ ਲਿੰਕ ਖੋਲ੍ਹੋ, ਲਾਲ ਡਾਇਲ ਦਬਾਓ ਅਤੇ ਬੋਲੋ। ਤੁਹਾਡੀ ਗੱਲ ਮੇਰੇ ਤੱਕ ਪਹੁੰਚ ਜਾਵੇਗੀ।",
+  od: "ଏହି ଲିଙ୍କ ଖୋଲନ୍ତୁ, ନାଲି ଡାଏଲ ଦବାଇ କଥା କୁହନ୍ତୁ। ଆପଣଙ୍କ କଥା ମୋ ପାଖରେ ପହଞ୍ଚିବ।",
+};
+
+/** The whole message: her name, the line, then the link on a line of its own. */
+export function inviteMessage(name: string, lang: SpeechLang, link: string): string {
+  return `${name}, ${INVITE_LINE[lang]}\n${link}`;
+}

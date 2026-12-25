@@ -66,8 +66,8 @@ export class FileStore implements Store {
     return path.join(this.dir, "audio", line, `${record.id}.${audioExtension(record.audioType ?? "")}`);
   }
 
-  async snapshot(line: string | null, now: Date = new Date()): Promise<FamilySnapshot> {
-    return buildSnapshot(await this.line(line), now);
+  async snapshot(line: string | null, now: Date = new Date(), base?: FamilySnapshot): Promise<FamilySnapshot> {
+    return buildSnapshot(await this.line(line), now, base);
   }
 
   async latest(line: string | null): Promise<{ id: string; fromId: string } | null> {

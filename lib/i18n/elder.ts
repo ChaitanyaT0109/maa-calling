@@ -42,7 +42,7 @@ type OtherLang = Exclude<SpeechLang, UiLang>;
 const OTHERS: Record<OtherLang, ElderStrings> = {
   ml: {
     language: "ഭാഷ",
-    greeting: () => "നമസ്കാരം",
+    greeting: (name) => (name ? `നമസ്കാരം, ${name}` : "നമസ്കാരം"),
     press: "ഓപ്പറേറ്ററോട് സംസാരിക്കൂ",
     pressHint: "ഒരിക്കൽ അമർത്തൂ. നിങ്ങളുടെ വാക്കുകൾ നിങ്ങളുടെ ശബ്ദത്തിൽ തന്നെ മക്കളിലേക്ക് എത്തും.",
     dialling: "ബന്ധിപ്പിക്കുന്നു…",
@@ -61,7 +61,7 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
   },
   mr: {
     language: "भाषा",
-    greeting: () => "नमस्कार",
+    greeting: (name) => (name ? `नमस्कार, ${name}` : "नमस्कार"),
     press: "ऑपरेटरशी बोला",
     pressHint: "एकदा दाबा. तुमचे शब्द तुमच्याच आवाजात मुलांपर्यंत पोहोचतील.",
     dialling: "जोडत आहे…",
@@ -80,7 +80,7 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
   },
   bn: {
     language: "ভাষা",
-    greeting: () => "নমস্কার",
+    greeting: (name) => (name ? `নমস্কার, ${name}` : "নমস্কার"),
     press: "অপারেটরের সঙ্গে কথা বলুন",
     pressHint: "একবার টিপুন। আপনার কথা আপনার নিজের গলায় ছেলেমেয়েদের কাছে পৌঁছবে।",
     dialling: "সংযোগ হচ্ছে…",
@@ -99,7 +99,7 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
   },
   gu: {
     language: "ભાષા",
-    greeting: () => "નમસ્તે",
+    greeting: (name) => (name ? `નમસ્તે, ${name}` : "નમસ્તે"),
     press: "ઓપરેટર સાથે વાત કરો",
     pressHint: "એક વાર દબાવો. તમારા શબ્દો તમારા પોતાના અવાજમાં બાળકો સુધી પહોંચશે.",
     dialling: "જોડાઈ રહ્યું છે…",
@@ -118,7 +118,7 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
   },
   pa: {
     language: "ਭਾਸ਼ਾ",
-    greeting: () => "ਨਮਸਕਾਰ ਜੀ",
+    greeting: (name) => (name ? `ਨਮਸਕਾਰ ਜੀ, ${name}` : "ਨਮਸਕਾਰ ਜੀ"),
     press: "ਆਪਰੇਟਰ ਨਾਲ ਗੱਲ ਕਰੋ",
     pressHint: "ਇੱਕ ਵਾਰ ਦਬਾਓ। ਤੁਹਾਡੇ ਬੋਲ ਤੁਹਾਡੀ ਆਪਣੀ ਆਵਾਜ਼ ਵਿੱਚ ਬੱਚਿਆਂ ਤੱਕ ਪਹੁੰਚਣਗੇ।",
     dialling: "ਜੋੜਿਆ ਜਾ ਰਿਹਾ ਹੈ…",
@@ -137,7 +137,7 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
   },
   od: {
     language: "ଭାଷା",
-    greeting: () => "ନମସ୍କାର",
+    greeting: (name) => (name ? `ନମସ୍କାର, ${name}` : "ନମସ୍କାର"),
     press: "ଅପରେଟରଙ୍କ ସହ କଥା ହୁଅନ୍ତୁ",
     pressHint: "ଥରେ ଦବାନ୍ତୁ। ଆପଣଙ୍କ କଥା ଆପଣଙ୍କ ନିଜ ସ୍ୱରରେ ପିଲାମାନଙ୍କ ପାଖରେ ପହଞ୍ଚିବ।",
     dialling: "ସଂଯୋଗ ହେଉଛି…",

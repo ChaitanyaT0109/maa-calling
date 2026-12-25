@@ -39,8 +39,12 @@ export interface FamilyData {
 }
 
 export interface Store {
-  /** Everything the family page shows, as of now. A null line is the sample family alone. */
-  snapshot(line: string | null, now?: Date): Promise<FamilySnapshot>;
+  /**
+   * Everything the family page shows, as of now. What is stored on the line
+   * is laid over `base`: the sample family unless a real family's own frame
+   * is given. A null line is the base alone.
+   */
+  snapshot(line: string | null, now?: Date, base?: FamilySnapshot): Promise<FamilySnapshot>;
   /** The newest word that came through the pipeline on this line, if any. */
   latest(line: string | null): Promise<{ id: string; fromId: string } | null>;
   /** How many words this line has left since a moment, to slow down a runaway sender. */
@@ -115,14 +119,14 @@ function toWord(record: WordRecord, now: Date): Word {
 }
 
 /** What is stored on a line, laid over the sample family. */
-export function buildSnapshot(data: FamilyData, now: Date): FamilySnapshot {
+export function buildSnapshot(data: FamilyData, now: Date, base: FamilySnapshot = family): FamilySnapshot {
   const fresh = [...data.words]
     .sort((a, b) => b.arrivedAt.localeCompare(a.arrivedAt))
     .map((record) => toWord(record, now));
 
   const recent = data.calls.filter((call) => daysApart(new Date(call.at), now) < WEEK_DAYS);
 
-  const bonds = family.bonds.map((bond) => {
+  const bonds = base.bonds.map((bond) => {
     const theirs = data.calls.filter((call) => call.withId === bond.memberId);
     if (theirs.length === 0) return bond;
     const latest = theirs.reduce((a, b) => (a.at > b.at ? a : b));
@@ -134,14 +138,14 @@ export function buildSnapshot(data: FamilyData, now: Date): FamilySnapshot {
   });
 
   return {
-    ...family,
-    words: [...fresh, ...family.words],
+    ...base,
+    words: [...fresh, ...base.words],
     bonds,
     week: {
-      ...family.week,
-      realCalls: family.week.realCalls + recent.length,
+      ...base.week,
+      realCalls: base.week.realCalls + recent.length,
       minutesTogether:
-        family.week.minutesTogether + recent.reduce((sum, call) => sum + call.minutes, 0),
+        base.week.minutesTogether + recent.reduce((sum, call) => sum + call.minutes, 0),
     },
   };
 }

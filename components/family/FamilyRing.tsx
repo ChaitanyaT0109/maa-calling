@@ -7,6 +7,10 @@ function warmth(
   daysSince: number,
   labels: Strings["family"]["warmth"],
 ): { label: string; bar: string; text: string; fill: number } {
+  // No call behind this bond yet: due one, with an empty bar.
+  if (daysSince < 0) {
+    return { label: labels.due, bar: "bg-marigold", text: "text-marigold-deep", fill: 0.06 };
+  }
   if (daysSince <= 3) {
     return { label: labels.close, bar: "bg-leaf-soft", text: "text-leaf", fill: 1 };
   }
@@ -63,7 +67,7 @@ export function FamilyRing({
                   </p>
                 </div>
                 <p className="text-sm text-ink-faint">
-                  {t.family.spoke(bond.daysSince)}
+                  {bond.daysSince < 0 ? t.family.neverSpoke : t.family.spoke(bond.daysSince)}
                 </p>
               </div>
             </div>

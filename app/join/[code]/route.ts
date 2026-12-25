@@ -1,21 +1,69 @@
 /**
- * Puts this browser on a named line, then goes home.
+ * Opens an invite link.
  *
- * Open /join/<code> on two devices and they share one family line: a phone
- * can be "Amma's phone" while a laptop shows the family page. Anyone who
- * knows the code can join, so pick one that is not easy to guess.
+ * A personal link seats one device as one person, once. It is swapped for a
+ * session at once and the browser is sent on to a clean address, so the
+ * secret does not sit in the address bar or travel on as a referrer.
+ *
+ * She will tap the same WhatsApp message every day, so a link that has been
+ * used still opens her dial on the phone that used it.
+ *
+ * Any other code is a sample line (see lib/store/line.ts): two devices that
+ * open it share one copy of the made-up family. It can never name a real one.
  */
 import { NextResponse } from "next/server";
-import { isLine, LINE_COOKIE } from "@/lib/store/line";
+import { deviceLabel, startSession, whoIs } from "@/lib/auth/session";
+import { hashToken, isToken } from "@/lib/auth/tokens";
+import { getPeople } from "@/lib/people";
+import { inviteProblem, type MemberRecord } from "@/lib/people/shared";
+import { isVisitorLine, LINE_COOKIE } from "@/lib/store/line";
 import { lineCookie } from "@/lib/store/session";
+
+function homeOf(member: MemberRecord): string {
+  return member.role === "elder" ? `/${member.lang}/call/${member.id}` : "/en/family";
+}
+
+function sendTo(path: string, request: Request) {
+  const response = NextResponse.redirect(new URL(path, request.url), 303);
+  response.headers.set("referrer-policy", "no-referrer");
+  response.headers.set("cache-control", "no-store");
+  return response;
+}
 
 export async function GET(request: Request, context: RouteContext<"/join/[code]">) {
   const { code } = await context.params;
   const line = code.toLowerCase();
-  if (!isLine(line)) {
-    return new Response("A line code is 3 to 32 letters, digits or hyphens.", { status: 400 });
+
+  if (isToken(code)) {
+    const people = getPeople();
+    const tokenHash = hashToken(code);
+    const invite = await people.invite(tokenHash);
+    const problem = inviteProblem(invite, new Date());
+
+    if (invite && invite.memberId && problem === "used") {
+      // The phone that used this link may open it again as often as it likes.
+      const who = await whoIs();
+      if (who.kind === "member" && who.member.id === invite.memberId) return sendTo(homeOf(who.member), request);
+    }
+    if (!invite || problem || invite.kind !== "personal" || !invite.memberId) {
+      return sendTo(`/link/${problem ?? "unknown"}`, request);
+    }
+
+    const taken = await people.useInvite(tokenHash);
+    const member = taken?.memberId ? await people.member(taken.memberId) : null;
+    if (!taken || !member) return sendTo("/link/used", request);
+
+    await startSession({
+      familyId: member.familyId,
+      memberId: member.id,
+      accountId: member.accountId,
+      device: deviceLabel(request.headers.get("user-agent")),
+    });
+    return sendTo(homeOf(member), request);
   }
-  const response = NextResponse.redirect(new URL("/", request.url));
+
+  if (!isVisitorLine(line)) return sendTo("/link/unknown", request);
+  const response = sendTo("/", request);
   response.cookies.set(LINE_COOKIE, line, lineCookie);
   return response;
 }

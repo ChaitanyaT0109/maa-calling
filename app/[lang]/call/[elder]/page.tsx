@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { FamilyReplies } from "@/components/elder/FamilyReplies";
@@ -9,8 +9,10 @@ import { TourGuide } from "@/components/tour/TourGuide";
 import { LanguageMenu } from "@/components/site/LanguageMenu";
 import { ShieldIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
+import { whoIs } from "@/lib/auth/session";
+import { familyFor } from "@/lib/family/resolve";
 import { elders, family } from "@/lib/fixtures/family";
-import { SPEECH_LANGS, isSpeechLang, isUiLang } from "@/lib/i18n";
+import { SPEECH_LANGS, isSpeechLang, isUiLang, speechLangFor } from "@/lib/i18n";
 import { elderStrings } from "@/lib/i18n/elder";
 
 export const metadata: Metadata = { title: "Talk to the operator" };
@@ -43,8 +45,31 @@ async function ElderCall({
   params,
 }: Pick<PageProps<"/[lang]/call/[elder]">, "params">) {
   const { lang, elder: elderId } = await params;
-  const elder = elders.find((member) => member.id === elderId);
-  if (!elder || !isSpeechLang(lang)) notFound();
+  if (!isSpeechLang(lang)) notFound();
+
+  // The sample family's dials are open to all and need no look at who is
+  // asking. Any other address is a real person's dial, and opens only on
+  // her own phone.
+  let elder = elders.find((member) => member.id === elderId);
+  let you = family.you;
+  const sample = elder !== undefined;
+  if (!elder) {
+    const who = await whoIs();
+    if (who.kind !== "member") notFound();
+    if (who.member.role !== "elder") redirect("/en/family");
+    if (who.member.id !== elderId) notFound();
+    const view = await familyFor(who);
+    elder = view.byId(elderId);
+    if (!elder) notFound();
+    you = view.you;
+  }
+  // Her name in the page's script: written out for the five reading
+  // languages, and in her own script when the page is in her language.
+  const herName = isUiLang(lang)
+    ? elder.name[lang]
+    : speechLangFor(elder.lang) === lang
+      ? elder.nativeName
+      : undefined;
 
   const t = elderStrings(lang);
   // Names are written in the five reading languages. In the others the
@@ -59,7 +84,7 @@ async function ElderCall({
     listeningHint: t.listeningHint,
     hangUp: t.hangUp,
     sending: t.sending,
-    sent: t.sent(reading ? nameIn(family.you, reading) : undefined),
+    sent: t.sent(reading ? nameIn(you, reading) : undefined),
     micBlocked: t.micBlocked,
     notHeard: t.notHeard,
     failed: t.failed,
@@ -74,7 +99,7 @@ async function ElderCall({
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-6 sm:px-8">
         <p className="mb-8 animate-rise font-display text-2xl text-ink-soft sm:text-3xl">
-          {t.greeting(reading ? elder.name[reading] : undefined)}
+          {t.greeting(herName)}
         </p>
         <FamilyReplies
           elderId={elder.id}
@@ -86,7 +111,7 @@ async function ElderCall({
         ) : null}
       </div>
 
-      <TourGuide page="elder" lang={lang} elderId={elder.id} elderName={elder.name.en} />
+      {sample ? <TourGuide page="elder" lang={lang} elderId={elder.id} elderName={elder.name.en} /> : null}
 
       <footer className="mx-auto w-full max-w-3xl px-5 pb-8 sm:px-8">
         <p className="flex items-center justify-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-center text-lg text-ink-soft shadow-card">

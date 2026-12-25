@@ -28,6 +28,10 @@ export interface Member {
   kin?: string;
   /** Used only so a translation of their words takes the right verb forms. */
   gender?: "male" | "female";
+  /** Their name in their own script, for people whose language the family pages are not written in. */
+  nativeName?: string;
+  /** Only so the Call button can ring them. Never sent to an elder's screen. */
+  phone?: string;
 }
 
 /** A message an elder left with the operator. */

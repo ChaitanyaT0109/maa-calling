@@ -468,6 +468,63 @@ dialog.modal[open]::backdrop {
 }
 
 /*
+ * Setting a family up. Her name writes itself in her own script as it is
+ * typed in English letters; then her link travels the cord to her, and her
+ * avatar lights as it lands.
+ */
+.name-write {
+  display: inline-block;
+  animation: name-write 0.9s steps(8, end) both;
+}
+@keyframes name-write {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.env-fly {
+  offset-path: path("M6 16 C 50 0, 90 32, 140 16 S 220 0, 262 16");
+  offset-rotate: 0deg;
+  animation: env-fly 3.6s ease-in-out infinite;
+}
+@keyframes env-fly {
+  0%,
+  12% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  72% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  82%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+.avatar-lit {
+  animation: avatar-lit 3.6s ease-out infinite;
+}
+@keyframes avatar-lit {
+  0%,
+  70% {
+    box-shadow: 0 0 0 0 rgb(242 163 27 / 0);
+  }
+  80% {
+    box-shadow: 0 0 0 8px rgb(242 163 27 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(242 163 27 / 0);
+  }
+}
+
+/*
  * The one-minute guide sits at the foot of the screen. While it is up, the
  * page leaves room for it and short notes rise above it.
  */
@@ -680,6 +737,10 @@ html[data-opened] .opening {
 
 @media (prefers-reduced-motion: reduce) {
   .opening {
+    display: none;
+  }
+  /* The envelope has arrived: nothing is left on the cord. */
+  .env-fly {
     display: none;
   }
   /* The walkthrough rests on scene two, with its step marked. */

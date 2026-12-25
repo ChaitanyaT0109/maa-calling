@@ -19,6 +19,7 @@ export function CallCard({
   lang,
   interactive = true,
   fresh = false,
+  sample = true,
   className = "",
 }: {
   word: Word;
@@ -30,6 +31,8 @@ export function CallCard({
   interactive?: boolean;
   /** It has only just arrived: drop in like a letter and stamp the postmark. */
   fresh?: boolean;
+  /** False for a real family, whose words about the call must not say "sample". */
+  sample?: boolean;
   className?: string;
 }) {
   const t = getStrings(lang);
@@ -142,7 +145,7 @@ export function CallCard({
       ) : null}
 
       {interactive ? (
-        <CallCardActions word={word} from={from} you={you} lang={lang} />
+        <CallCardActions word={word} from={from} you={you} lang={lang} sample={sample} />
       ) : null}
 
       <footer className="mt-6 flex flex-wrap items-center gap-2 border-t border-dashed border-line pt-4 text-xs text-ink-faint">

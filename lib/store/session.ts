@@ -3,7 +3,7 @@
  * cookie the page's own scripts cannot read.
  */
 import { cookies } from "next/headers";
-import { isLine, LINE_COOKIE, LINE_SECONDS, newLine } from "./line";
+import { isVisitorLine, LINE_COOKIE, LINE_SECONDS, newLine } from "./line";
 
 export const lineCookie = {
   httpOnly: true,
@@ -16,7 +16,7 @@ export const lineCookie = {
 /** The line this browser is on, or null if it has not left word or joined one yet. */
 export async function currentLine(): Promise<string | null> {
   const value = (await cookies()).get(LINE_COOKIE)?.value;
-  return isLine(value) ? value : null;
+  return isVisitorLine(value) ? value : null;
 }
 
 /**
@@ -26,7 +26,7 @@ export async function currentLine(): Promise<string | null> {
 export async function openLine(): Promise<string> {
   const jar = await cookies();
   const existing = jar.get(LINE_COOKIE)?.value;
-  if (isLine(existing)) return existing;
+  if (isVisitorLine(existing)) return existing;
   const line = newLine();
   jar.set(LINE_COOKIE, line, lineCookie);
   return line;

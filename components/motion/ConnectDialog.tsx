@@ -20,6 +20,8 @@ interface ConnectProps {
   elder: Member;
   word?: Word;
   lang: UiLang;
+  /** The made-up family has no number to dial, and says so. */
+  sample?: boolean;
 }
 
 /**
@@ -52,6 +54,7 @@ function Connecting({
   elder,
   word,
   lang,
+  sample = true,
 }: ConnectProps & { titleId: string }) {
   const [phase, setPhase] = useState<Phase>("finding");
   const [saving, setSaving] = useState(false);
@@ -190,7 +193,7 @@ function Connecting({
             {t.connect.stepped}
           </p>
           <p className="mx-auto mt-3 max-w-sm rounded-2xl bg-paper-deep/70 px-4 py-2.5 text-sm leading-6 text-ink-soft">
-            {t.connect.sample}
+            {sample ? t.connect.sample : t.connect.ownPhone}
           </p>
           <p className="mt-5 text-sm font-semibold text-ink">{t.connect.howLong}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2.5">

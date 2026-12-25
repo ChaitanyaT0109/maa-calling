@@ -21,3 +21,19 @@ export function isLine(value: unknown): value is string {
 export function newLine(): string {
   return crypto.randomUUID().replace(/-/g, "").slice(0, 16);
 }
+
+/**
+ * A real family's line begins with this, and a visitor's never may. A browser
+ * can set any cookie it likes, so the cookie that names a sample line must
+ * not be able to name a family: a family's line comes only from a session.
+ */
+export const FAMILY_PREFIX = "f-";
+
+export function newFamilyLine(): string {
+  return FAMILY_PREFIX + crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+}
+
+/** A line a visitor may sit on: any well-formed one that is not a family's. */
+export function isVisitorLine(value: unknown): value is string {
+  return isLine(value) && !value.startsWith(FAMILY_PREFIX);
+}

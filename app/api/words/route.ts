@@ -8,14 +8,15 @@
  */
 import { wavSeconds } from "@/lib/audio/wav";
 import { baseType } from "@/lib/audio/kind";
-import { family, memberById } from "@/lib/fixtures/family";
+import { lineFor, openLineFor, whoIs } from "@/lib/auth/session";
+import { may } from "@/lib/auth/who";
+import { familyFor } from "@/lib/family/resolve";
 import { isSpeechLang } from "@/lib/i18n";
 import { NothingHeardError, processWord } from "@/lib/pipeline/processWord";
 import { ExtractionError } from "@/lib/pipeline/wordCard";
 import { BudgetError } from "@/lib/sarvam/ledger";
 import { STT_REST_MAX_SECONDS } from "@/lib/sarvam/stt";
 import { getStore } from "@/lib/store";
-import { currentLine, openLine } from "@/lib/store/session";
 
 /** Hosts cap a request at about 4.5 MB; thirty seconds of speech is far under this. */
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -39,9 +40,15 @@ export async function POST(request: Request) {
     return problem(400, "bad_request", "Send the clip as multipart form data.");
   }
 
+  // In a real family only her own device can speak for her. In the sample
+  // family a visitor stands in for whichever elder the page names.
+  const who = await whoIs();
+  if (!may(who, "leave-word")) return problem(403, "not_allowed", "Only her own phone can leave word.");
+  const family = await familyFor(who);
+
   const audio = form.get("audio");
-  const fromId = String(form.get("from") ?? "");
-  const from = family.members.find((member) => member.id === fromId && member.role === "elder");
+  const fromId = who.kind === "member" ? who.member.id : String(form.get("from") ?? "");
+  const from = family.elders.find((member) => member.id === fromId);
   if (!(audio instanceof File) || audio.size === 0) {
     return problem(400, "no_audio", "The form needs an audio file.");
   }
@@ -69,7 +76,7 @@ export async function POST(request: Request) {
   }
 
   const store = getStore();
-  const line = await openLine();
+  const line = await openLineFor(who);
   if ((await store.wordsSince(line, new Date(Date.now() - WINDOW_MS))) >= WORDS_PER_WINDOW) {
     return problem(429, "slow_down", "That is a lot of messages. Try again in a few minutes.");
   }
@@ -82,7 +89,7 @@ export async function POST(request: Request) {
       mime,
       seconds,
       from,
-      to: memberById(String(form.get("to") ?? family.you.id)),
+      to: family.you,
       // English is where everyone starts, so that page does not assume the
       // language: Saaras works it out. A page in her own language trusts it.
       spoken: lang === "" ? undefined : lang === "en" ? "detect" : lang,
@@ -101,5 +108,7 @@ export async function POST(request: Request) {
 }
 
 export async function GET() {
-  return Response.json({ latest: await getStore().latest(await currentLine()) });
+  const who = await whoIs();
+  if (!may(who, "read-family")) return problem(403, "not_allowed");
+  return Response.json({ latest: await getStore().latest(await lineFor(who)) });
 }

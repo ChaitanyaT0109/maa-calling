@@ -119,6 +119,8 @@ Motion has one job: to show two people being connected. If an animation does not
 | Voice clip | A soft ring breathes on the play button; bars near the playhead dance | A voice is waiting; a voice is speaking |
 | Elder presses the dial | It turns 300 degrees and springs back, rings turn green, "I am listening". She presses again, the dial spins while her word is carried, then "Your word is on its way" | A real phone, and proof she was heard |
 | Radio playing | The needle moves along the tuning band; the spoken line lights up | Tuning in |
+| Setting her up | Her name writes itself in her own script, beside her dial, a moment after it is typed in English letters | You see what she will see |
+| Her link is ready | An envelope travels the cord to her avatar, which lights as it lands | The link is on its way to one person |
 | Family ring | Bars fill; a pulse on anyone overdue | Who needs a call |
 
 Rules:
@@ -135,6 +137,7 @@ Rules:
 | `/[lang]/family` | The one who should call | Her voice, and the red button |
 | `/[lang]/call/[elder]` | The elder | One dial |
 | `/[lang]/radio` | Everyone | This week's bulletin, in any of the five languages |
+| `/start` | Someone setting their family up | One question at a time: who you are, who to listen to, her link |
 
 The elder's screen is deliberately bare: one action, type at 36px and above, her language only, and the promise that the operator never asks for an OTP, a PIN or money.
 
@@ -149,6 +152,8 @@ The elder's screen is deliberately bare: one action, type at 36px and above, her
 `components/site` SiteHeader, LanguageMenu, SiteFooter
 `components/home` Walkthrough
 `components/tour` TourGuide (its steps live in `lib/tour/steps.ts`)
+`components/start` StartFlow (sign in, add her, her link)
+`components/site` also holds AccountLink, the corner of the header that knows who you are
 
 Screens read the shapes in `lib/domain/types.ts`. Today those come from `lib/fixtures/family.ts`, a made-up family; the live pipeline will supply the same shapes.
 

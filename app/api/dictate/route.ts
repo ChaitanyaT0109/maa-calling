@@ -8,7 +8,9 @@
  * The clip is not kept. Only the text comes back.
  */
 import { baseType } from "@/lib/audio/kind";
-import { family } from "@/lib/fixtures/family";
+import { whoIs } from "@/lib/auth/session";
+import { may } from "@/lib/auth/who";
+import { familyFor } from "@/lib/family/resolve";
 import { isUiLang, sarvamCode } from "@/lib/i18n";
 import { DICTATE_MAX_SECONDS, dictate } from "@/lib/sarvam/dictate";
 import { BudgetError } from "@/lib/sarvam/ledger";
@@ -27,6 +29,9 @@ export async function POST(request: Request) {
   } catch {
     return problem(400, "bad_request", "Send the clip as multipart form data.");
   }
+  const who = await whoIs();
+  if (!may(who, "act-as-family")) return problem(403, "not_allowed");
+  const family = await familyFor(who);
   const audio = form.get("audio");
   if (!(audio instanceof File) || audio.size === 0) return problem(400, "no_audio");
   if (audio.size > MAX_BYTES) return problem(413, "too_large", "The clip is over 4 MB.");

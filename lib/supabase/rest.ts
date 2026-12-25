@@ -87,6 +87,33 @@ export class Supabase {
     if (!response.ok) throw await this.problem(response, `change ${table}`);
   }
 
+  /**
+   * Changes rows and returns them as they are afterwards. The count that
+   * comes back is how a caller knows it was the one that made the change,
+   * which is what makes a link work only once.
+   */
+  async change<T>(table: string, query: string, patch: Record<string, unknown>): Promise<T[]> {
+    const response = await this.send(`${this.config.url}/rest/v1/${table}?${query}`, {
+      method: "PATCH",
+      headers: this.headers({ "content-type": "application/json", prefer: "return=representation" }),
+      body: JSON.stringify(patch),
+      cache: "no-store",
+    });
+    if (!response.ok) throw await this.problem(response, `change ${table}`);
+    return (await response.json()) as T[];
+  }
+
+  /** Deletes the rows a PostgREST query selects. A query is required: this never empties a table. */
+  async remove(table: string, query: string): Promise<void> {
+    if (!query.includes("=")) throw new Error("Refusing to delete without a filter.");
+    const response = await this.send(`${this.config.url}/rest/v1/${table}?${query}`, {
+      method: "DELETE",
+      headers: this.headers({ prefer: "return=minimal" }),
+      cache: "no-store",
+    });
+    if (!response.ok) throw await this.problem(response, `delete from ${table}`);
+  }
+
   /** Calls a database function and returns what it returned. */
   async rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
     const response = await this.send(`${this.config.url}/rest/v1/rpc/${name}`, {
