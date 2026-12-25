@@ -8,10 +8,12 @@
 import { googleConfig } from "@/lib/auth/google";
 import { deviceLabel, sameOrigin, startSession, whoIs } from "@/lib/auth/session";
 import { getPeople } from "@/lib/people";
+import { familiesReady } from "@/lib/people/ready";
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return Response.json({ error: "not_allowed" }, { status: 403 });
   if (googleConfig()) return Response.json({ error: "use_google" }, { status: 400 });
+  if (!(await familiesReady())) return Response.json({ error: "not_open" }, { status: 503 });
   const who = await whoIs();
   if (who.kind !== "visitor") return Response.json({ ok: true });
 

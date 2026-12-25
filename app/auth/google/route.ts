@@ -4,6 +4,7 @@
  */
 import { NextResponse } from "next/server";
 import { beginSignIn, googleConfig, redirectUriFor } from "@/lib/auth/google";
+import { familiesReady } from "@/lib/people/ready";
 
 export const PENDING_COOKIE = "mc-signin";
 
@@ -11,6 +12,8 @@ export async function GET(request: Request) {
   const config = googleConfig();
   const asked = new URL(request.url);
   if (!config) return NextResponse.redirect(new URL("/start?signin=unavailable", asked));
+  // No use sending anyone to Google if there is nowhere to keep their family yet.
+  if (!(await familiesReady())) return NextResponse.redirect(new URL("/start", asked));
 
   const { url, pending } = beginSignIn(config, redirectUriFor(request), asked.searchParams.get("next"));
   const response = NextResponse.redirect(url);

@@ -35,35 +35,45 @@ export async function GET(request: Request, context: RouteContext<"/join/[code]"
   const line = code.toLowerCase();
 
   if (isToken(code)) {
-    const people = getPeople();
-    const tokenHash = hashToken(code);
-    const invite = await people.invite(tokenHash);
-    const problem = inviteProblem(invite, new Date());
-
-    if (invite && invite.memberId && problem === "used") {
-      // The phone that used this link may open it again as often as it likes.
-      const who = await whoIs();
-      if (who.kind === "member" && who.member.id === invite.memberId) return sendTo(homeOf(who.member), request);
+    try {
+      return await openInvite(code, request);
+    } catch (error) {
+      // The people store could not be reached: say the link cannot be used, never an error page.
+      console.error("Could not open an invite link:", error);
+      return sendTo("/link/unknown", request);
     }
-    if (!invite || problem || invite.kind !== "personal" || !invite.memberId) {
-      return sendTo(`/link/${problem ?? "unknown"}`, request);
-    }
-
-    const taken = await people.useInvite(tokenHash);
-    const member = taken?.memberId ? await people.member(taken.memberId) : null;
-    if (!taken || !member) return sendTo("/link/used", request);
-
-    await startSession({
-      familyId: member.familyId,
-      memberId: member.id,
-      accountId: member.accountId,
-      device: deviceLabel(request.headers.get("user-agent")),
-    });
-    return sendTo(homeOf(member), request);
   }
 
   if (!isVisitorLine(line)) return sendTo("/link/unknown", request);
   const response = sendTo("/", request);
   response.cookies.set(LINE_COOKIE, line, lineCookie);
   return response;
+}
+
+async function openInvite(code: string, request: Request) {
+  const people = getPeople();
+  const tokenHash = hashToken(code);
+  const invite = await people.invite(tokenHash);
+  const problem = inviteProblem(invite, new Date());
+
+  if (invite && invite.memberId && problem === "used") {
+    // The phone that used this link may open it again as often as it likes.
+    const who = await whoIs();
+    if (who.kind === "member" && who.member.id === invite.memberId) return sendTo(homeOf(who.member), request);
+  }
+  if (!invite || problem || invite.kind !== "personal" || !invite.memberId) {
+    return sendTo(`/link/${problem ?? "unknown"}`, request);
+  }
+
+  const taken = await people.useInvite(tokenHash);
+  const member = taken?.memberId ? await people.member(taken.memberId) : null;
+  if (!taken || !member) return sendTo("/link/used", request);
+
+  await startSession({
+    familyId: member.familyId,
+    memberId: member.id,
+    accountId: member.accountId,
+    device: deviceLabel(request.headers.get("user-agent")),
+  });
+  return sendTo(homeOf(member), request);
 }
