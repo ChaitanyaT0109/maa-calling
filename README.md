@@ -21,6 +21,22 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 
 The guide can be closed at any point, and every screen works without it. The page opens in English and works out which language you spoke; the menu at the top puts it in your own. What you record is on a private line that only your browser can see.
 
+## See it
+
+<p>
+  <img src="docs/screens/her-dial-phone.jpg" width="232" alt="Her side on a phone: a greeting in Telugu, one large red rotary dial, and a line saying the operator never asks for an OTP, a PIN or money">
+  <img src="docs/screens/today-phone.jpg" width="232" alt="The family's Today tab on a phone: a card with Amma's voice clip, her words in Telugu, and a red Call Amma button, above a bar of four tabs">
+  <img src="docs/screens/word-back-phone.jpg" width="232" alt="The word the family sent back, in English and in Telugu, marked as heard by Amma, with the Sarvam models that made it named underneath">
+</p>
+<p>
+  <img src="docs/screens/today-laptop.jpg" width="708" alt="Today on a laptop: her card on the left, and on the right the week in real calls and the word sent back">
+</p>
+<p>
+  <img src="docs/screens/calls-laptop.jpg" width="708" alt="The Calls tab on a laptop: three real calls and 47 minutes this week, each call listed, and who is due a call">
+</p>
+
+Taken on the live site on 25 Dec. The family shown is a sample.
+
 ## At a glance
 
 The hackathon marks a project on five questions. This is the short answer to each, and where to check it.
