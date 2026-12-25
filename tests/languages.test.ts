@@ -9,6 +9,7 @@ import { elderStrings, type ElderStrings } from "../lib/i18n/elder";
 import {
   SPEECH_LANGS,
   UI_LANGS,
+  heardLang,
   isSpeechLang,
   speechCode,
   speechInfo,
@@ -235,5 +236,25 @@ describe("a reading in the wrong script never reaches a card", () => {
       "hi: Kanda, call me on Sunday evening at 6 o'clock.",
       "te: Kanda, call me on Sunday evening at 6 o'clock.",
     ]);
+  });
+});
+
+describe("the English screen does not assume a language", () => {
+  it("takes the language Saaras says it heard", () => {
+    expect(heardLang("te-IN")).toBe("te");
+    expect(heardLang("bn-IN")).toBe("bn");
+    // Saaras writes Odia two ways.
+    expect(heardLang("od-IN")).toBe("od");
+    expect(heardLang("or-IN")).toBe("od");
+    // A language the operator does not speak, or no answer, falls back to English.
+    expect(heardLang("ur-IN")).toBe("en");
+    expect(heardLang(undefined)).toBe("en");
+  });
+
+  it("is the only screen with the line about speaking any language", () => {
+    expect(elderStrings("en").note).toContain("any of ten Indian languages");
+    for (const lang of SPEECH_LANGS) {
+      if (lang !== "en") expect(elderStrings(lang).note).toBeUndefined();
+    }
   });
 });

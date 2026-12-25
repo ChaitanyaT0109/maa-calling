@@ -2,7 +2,7 @@
  * Words from home.
  *
  *   POST  a voice clip an elder left (multipart: audio, from, seconds, and
- *         lang, the language she spoke, when it is not her usual one).
+ *         lang, the language of the page she spoke on).
  *         It goes through the pipeline and comes back as a call card.
  *   GET   the newest word, so an open family page can notice an arrival.
  */
@@ -83,7 +83,9 @@ export async function POST(request: Request) {
       seconds,
       from,
       to: memberById(String(form.get("to") ?? family.you.id)),
-      spoken: lang === "" ? undefined : lang,
+      // English is where everyone starts, so that page does not assume the
+      // language: Saaras works it out. A page in her own language trusts it.
+      spoken: lang === "" ? undefined : lang === "en" ? "detect" : lang,
     });
     await store.addWord(line, record, bytes);
     return Response.json({ id: record.id, word: record });

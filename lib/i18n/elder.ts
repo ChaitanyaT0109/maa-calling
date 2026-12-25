@@ -28,6 +28,8 @@ export interface ElderStrings {
   micBlocked: string;
   notHeard: string;
   failed: string;
+  /** A line under the dial, only where the page has something more to say. */
+  note?: string;
 }
 
 type OtherLang = Exclude<SpeechLang, UiLang>;
@@ -141,5 +143,10 @@ export function elderStrings(lang: SpeechLang): ElderStrings {
     // A reading language always has the names in its own script.
     greeting: (name = "") => t.elder.greeting(name),
     sent: (name = "") => t.elder.sent(name),
+    // English is the page everyone starts on, and it listens for any language.
+    note:
+      lang === "en"
+        ? "Speak in English or in any of ten Indian languages. To read this page in yours, use the menu above."
+        : undefined,
   };
 }

@@ -129,7 +129,7 @@ export default function Home() {
                   <PhoneIcon size={22} />
                   Open the family page
                 </ButtonLink>
-                <ButtonLink href="/te/call/amma" variant="outline" size="xl">
+                <ButtonLink href="/en/call/amma" variant="outline" size="xl">
                   See Amma&apos;s side
                 </ButtonLink>
               </div>

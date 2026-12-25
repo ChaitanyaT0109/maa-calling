@@ -20,9 +20,9 @@ export function generateStaticParams() {
 }
 
 /**
- * The elder's screen. It opens in the elder's own language. The menu in the
- * corner changes it to any language the operator speaks, and the dial then
- * listens in that language.
+ * The elder's screen. The app opens it in English, where the dial works out
+ * which language is being spoken. The menu in the corner changes the screen
+ * to any language the operator speaks, and the dial then listens in that one.
  */
 export default function ElderCallPage({
   params,
@@ -75,6 +75,9 @@ async function ElderCall({
           {t.greeting(reading ? elder.name[reading] : undefined)}
         </p>
         <OperatorDial copy={dialCopy} lang={lang} elderId={elder.id} />
+        {t.note ? (
+          <p className="mt-2 max-w-md text-center text-base text-ink-faint">{t.note}</p>
+        ) : null}
       </div>
 
       <footer className="mx-auto w-full max-w-3xl px-5 pb-8 sm:px-8">

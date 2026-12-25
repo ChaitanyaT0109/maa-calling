@@ -8,7 +8,7 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
-**Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. Open [Amma's side](https://maa-calling.vercel.app/te/call/amma), pick the language you speak from the menu at the top (ten Indian languages and English), press the dial and say a few words. Then open the [family page](https://maa-calling.vercel.app/en/family) in the same browser: your message is there as a call card, in your own voice. What you record is on a private line that only your browser can see.
+**Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. Open [Amma's side](https://maa-calling.vercel.app/en/call/amma), press the dial and say a few words in English or in any of ten Indian languages. The page opens in English and works out which language you spoke; the menu at the top puts it in your own. Then open the [family page](https://maa-calling.vercel.app/en/family) in the same browser: your message is there as a call card, in your own voice. What you record is on a private line that only your browser can see.
 
 > Status: day 1 of 5. The core loop works end to end on the real APIs: an elder presses the dial and speaks, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`). The operator who talks back now exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line. This README is updated every day.
 >
@@ -26,16 +26,17 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 |---|---|---|
 | `/` | New families | The phone rings with "Maa calling", then the idea and a real call card |
 | `/en/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
-| `/te/call/amma` | The elder | One rotary dial, in her language |
+| `/en/call/amma` | The elder | One rotary dial. It opens in English and can be put in her language |
 | `/en/radio` | Everyone | The Sunday bulletin |
 
-Swap `en` for `hi`, `te`, `ta` or `kn`, or use the language menu in the header.
+The app opens in English. Swap `en` for `hi`, `te`, `ta` or `kn`, or use the language menu in the header. The elder's screen also takes `ml`, `mr`, `bn`, `gu`, `pa` and `od`.
 
 ## Languages
 
 One family can use several at once. An elder speaks her own language to the operator; each family member chooses the language they read in. Her words stay on the card exactly as she said them, in her own script, with the reader's language beneath.
 
-- **She can speak** any of ten Indian languages, or English: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia. These are the ones Sarvam's speech to text, translation, text to speech and Voice Agents all cover. She picks hers from the menu on her screen, and the dial listens in it.
+- **She can speak** any of ten Indian languages, or English: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia. These are the ones Sarvam's speech to text, translation, text to speech and Voice Agents all cover.
+- **Her screen opens in English and does not assume her language.** On the English screen Saaras works out which language she spoke. When she picks her own language from the menu, the screen changes to it and the dial listens in that language.
 - **Her screen is written in** all eleven (`lib/i18n/elder.ts`). It has one dial and about a dozen short lines.
 - **The family's screens are written in** English, Hindi, Telugu, Tamil and Kannada (`lib/i18n/strings`). English is the master file and its shape is type-checked against the others, so a missing line fails the build.
 - **A reply goes back in the language she last spoke.** Mayura puts what the family wrote into it.
@@ -139,7 +140,7 @@ npm run dev                  # http://localhost:3000
 
 To use the real APIs, put your key in `.env.local` as `SARVAM_API_KEY` and set `SARVAM_MOCK=0`. `npm run smoke` then spends well under 2 credits and prints what each product returned and what it cost.
 
-To try the loop: open `/te/call/amma`, press the dial, speak for a few seconds and press it again. Keep `/en/family` open in another window and the card arrives there. In mock mode the same thing happens with a sample message and costs nothing.
+To try the loop: open `/en/call/amma`, press the dial, speak for a few seconds and press it again. Keep `/en/family` open in another window and the card arrives there. In mock mode the same thing happens with a sample message and costs nothing.
 
 Words, calls and replies are saved under `.data/` on the machine running the app (set `MAA_DATA_DIR` to move it). That is enough for one machine.
 

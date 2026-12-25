@@ -103,6 +103,17 @@ export function speechLangFor(code: Lang): SpeechLang {
   return isSpeechLang(short) ? short : DEFAULT_UI_LANG;
 }
 
+/**
+ * The spoken language behind a code Saaras reports after listening, or
+ * English when it reports one the operator does not speak. Saaras writes
+ * Odia as "od-IN" on some routes and "or-IN" on others.
+ */
+export function heardLang(code: string | undefined): SpeechLang {
+  const short = (code ?? "").slice(0, 2).toLowerCase();
+  if (short === "or") return "od";
+  return isSpeechLang(short) ? short : DEFAULT_UI_LANG;
+}
+
 export function speechInfo(lang: SpeechLang): LanguageInfo {
   const info = OPERATOR_LANGUAGES.find((l) => l.code === speechCode(lang));
   if (!info) throw new Error(`No language info for "${lang}"`);

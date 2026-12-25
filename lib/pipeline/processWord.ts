@@ -15,7 +15,13 @@
  */
 import { audioExtension, baseType } from "../audio/kind";
 import type { Member } from "../domain/types";
-import { sarvamCode, speechCode, speechLangFor, type SpeechLang } from "../i18n/languages";
+import {
+  heardLang,
+  sarvamCode,
+  speechCode,
+  speechLangFor,
+  type SpeechLang,
+} from "../i18n/languages";
 import { chatJson } from "../sarvam/chat";
 import { isMock } from "../sarvam/config";
 import { decide } from "../sarvam/decisions";
@@ -98,12 +104,16 @@ export async function processWord(input: {
   seconds: number;
   from: Member;
   to: Member;
-  /** The language she is speaking. Left out, it is her usual one. */
-  spoken?: SpeechLang;
+  /**
+   * The language she is speaking. Left out, it is her usual one. "detect"
+   * lets Saaras work it out from her voice, which is what the English page
+   * does, so that nobody has to choose a language before speaking.
+   */
+  spoken?: SpeechLang | "detect";
   now?: Date;
 }): Promise<WordRecord> {
   const now = input.now ?? new Date();
-  const spoken = input.spoken ?? speechLangFor(input.from.lang);
+  const asked = input.spoken ?? speechLangFor(input.from.lang);
   const started = Date.now();
   const id = newWordId(input.from.id, now);
   const seconds = Math.min(Math.ceil(input.seconds), STT_REST_MAX_SECONDS);
@@ -113,7 +123,7 @@ export async function processWord(input: {
       type: baseType(input.mime),
     }),
     seconds,
-    language: speechCode(spoken),
+    language: asked === "detect" ? undefined : speechCode(asked),
     // Her words go on the card in her own script, so English words she uses
     // are written the way she would write them ("ఫోన్", not "phone").
     mode: "transcribe",
@@ -122,6 +132,7 @@ export async function processWord(input: {
   });
   const transcript = heard.transcript.trim();
   if (transcript === "") throw new NothingHeardError();
+  const spoken: SpeechLang = asked === "detect" ? heardLang(heard.language) : asked;
   const hearMs = Date.now() - started;
 
   if (isMock() && !hasChatFixture(WORD_CARD_SCHEMA_NAME)) {

@@ -128,6 +128,37 @@ describe("the whole path, in mock mode", () => {
   });
 });
 
+describe("detecting the language, in mock mode", () => {
+  afterEach(() => clearFixtures());
+
+  it("marks the card with the language that was heard, not the page's", async () => {
+    // The mock hears Telugu. Asked to detect, the card must say Telugu.
+    const detected = await processWord({
+      audio: silentWav(),
+      mime: "audio/wav",
+      seconds: 4,
+      from: amma,
+      to: family.you,
+      spoken: "detect",
+      now: NOW,
+    });
+    expect(detected.spokenLang).toBe("te");
+    expect(detected.translation.te).toBe(detected.original);
+
+    // Told the language, it is trusted.
+    const told = await processWord({
+      audio: silentWav(),
+      mime: "audio/wav",
+      seconds: 4,
+      from: amma,
+      to: family.you,
+      spoken: "hi",
+      now: NOW,
+    });
+    expect(told.spokenLang).toBe("hi");
+  });
+});
+
 describe("the store", () => {
   it("lays new words and real calls over the sample family", async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "maa-store-"));

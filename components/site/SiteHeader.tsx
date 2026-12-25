@@ -1,6 +1,6 @@
 import { Logo } from "@/components/brand/Logo";
 import { NavLink } from "@/components/motion/NavLink";
-import { nameIn, ownLang } from "@/lib/domain/display";
+import { nameIn } from "@/lib/domain/display";
 import { elders } from "@/lib/fixtures/family";
 import { DEFAULT_UI_LANG, getStrings, type UiLang } from "@/lib/i18n";
 import { LanguageMenu } from "./LanguageMenu";
@@ -31,9 +31,9 @@ export function SiteHeader({ lang = DEFAULT_UI_LANG }: { lang?: UiLang }) {
             <NavLink href={`/${lang}/family`}>
               <Label short={t.nav.familyShort} full={t.nav.family} />
             </NavLink>
-            {/* An elder's screen is always shown in the elder's own language. */}
+            {/* Her screen opens in the language you are reading in: English unless you chose another. */}
             <span className="hidden md:inline-flex">
-              <NavLink href={`/${ownLang(elder)}/call/${elder.id}`}>
+              <NavLink href={`/${lang}/call/${elder.id}`}>
                 {t.nav.elderPhone(elderName)}
               </NavLink>
             </span>
