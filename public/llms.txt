@@ -1,0 +1,31 @@
+# Maa Calling
+
+> An AI telephone operator for Indian families. An elder presses one dial and speaks in her own language. Her family gets a card with her real voice, her words in her own script, a reading in their language, and three things to ask her. They call her back, or send word that is read aloud to her in her language. The app counts real calls between people, never time spent with the AI. Built for the Sarvam Year-End Hackathon 2026, track: Call Family More.
+
+## Try it
+
+- [One-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1): four steps on the real screens. No account is needed. No microphone is needed: step 1 offers a recorded voice that goes down the same path.
+- [Her dial](https://maa-calling.vercel.app/en/call/amma): one button. It listens in ten Indian languages and English.
+- [The family's Today page](https://maa-calling.vercel.app/en/family): her latest word, the call button, word sent back and whether she has heard it.
+- [Family](https://maa-calling.vercel.app/en/family/people), [Calls](https://maa-calling.vercel.app/en/family/calls), [Radio](https://maa-calling.vercel.app/en/radio): the other tabs.
+- The family shown to visitors is a sample. Each visitor gets a private line: nobody sees or hears a stranger's message.
+
+## What each Sarvam product does
+
+- Saaras v4: writes down what she said, in the script of the language she spoke.
+- Sarvam 105B: turns her message into a call card as structured JSON.
+- Sarvam Prism: a probability that the message is urgent, and a score for her mood. Rules in code act on the numbers.
+- Mayura: puts the family's reply into her everyday language.
+- Dictate: tidies a spoken reply before it is translated.
+- Bulbul: reads the reply aloud to her, and performs the Sunday bulletin.
+
+## What is live, and what is not
+
+- Live: her dial, the call card, counting real calls, typed and spoken replies she hears, the sample Sunday bulletin, four tabs, ten Indian languages for her and five for the family.
+- Built and tested, switched on per hosted copy: a family of your own, with sign-in, a one-minute set-up and a single-use link for her.
+- Not yet: an operator who talks back on the site, a phone number she can ring, a bulletin written from a family's real week.
+
+## Source
+
+- [Code and README](https://github.com/ChaitanyaT0109/maa-calling)
+- [Demo video, 1 minute 33 seconds](https://drive.google.com/file/d/1_eHlQfo-bNb0w6Q3YNDhlKPWMKftU0Gy/view)

@@ -1,10 +1,12 @@
 # Maa Calling
 
+[![Checks](https://github.com/ChaitanyaT0109/maa-calling/actions/workflows/checks.yml/badge.svg)](https://github.com/ChaitanyaT0109/maa-calling/actions/workflows/checks.yml)
+
 **The operator is back, and this time she speaks your mother's language.**
 
 "Maa calling" is the screen everyone who lives away from home knows, and sometimes lets ring. This app is for calling her back.
 
-Before STD, Indian families booked a trunk call through an operator and waited to be connected. Maa Calling brings that operator back as an AI. An elder calls one number from any phone, speaks in Telugu or Hindi, and leaves word for the family. The family hears her real voice, sees what to ask her about, and calls her back. The operator's job is to get two people talking, then get off the line.
+Before STD, Indian families booked a trunk call through an operator and waited to be connected. Maa Calling brings that operator back as an AI. An elder presses one dial, speaks in her own language, and leaves word for the family. The family hears her real voice, sees what to ask her about, and calls her back. The operator's job is to get two people talking, then get off the line.
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
@@ -19,23 +21,33 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 
 The guide can be closed at any point, and every screen works without it. The page opens in English and works out which language you spoke; the menu at the top puts it in your own. What you record is on a private line that only your browser can see.
 
-> Status: day 1 of 5. The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, and she hears it read aloud in her language. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`). The operator who talks back now exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line. This README is updated every day.
->
-> Live check, 25 Dec: `npm run smoke` reached Sarvam 105B, Prism, Mayura, Bulbul (both voices) and Saaras in one run, for 0.66 credits. A Telugu sentence spoken by Bulbul came back from Saaras word for word.
->
-> Live check of the pipeline, 25 Dec: a 7 second Telugu clip became a finished card in 1.4 to 2.3 seconds, for about 0.07 credits. The same clip played into the browser's own recorder went through the dial as well.
->
-> Live check of the languages, 25 Dec: a sentence spoken by Bulbul in each of the ten Indian languages was sent through the dial's pipeline. All ten were written down in their own script, gave the right call time, and read correctly in English ("Mone, call me on Sunday evening at 6 PM", from Malayalam). The run also caught the model putting Kannada text in the Hindi and Telugu places, which is now checked for on every card.
->
-> Live check of replies, 25 Dec: a reply typed in English was put into Malayalam by Mayura and read aloud by Bulbul in 4 seconds. Saaras, listening to that reading, wrote back the same sentence. On her screen it played to the end and was marked as heard. A reply sent before this was built had no reading; Bulbul read it the first time Listen was pressed.
->
-> Live check of spoken replies, 25 Dec: a Telugu sentence with a stray "ఊ" and "నేను" said twice came back from Dictate in about a second with both gone and nothing else changed. English and Hindi samples lost their repeated words the same way.
->
-> Check of the one-minute guide, 25 Dec: started from the home page and walked through all four steps in a browser, with the recorded voice in place of a microphone. The card, the reply in Telugu and the reading aloud all came from the real APIs, and Listen played to the end.
->
-> Check of the whole site, 25 Dec: every page and flow was opened on the hosted copy at desktop and phone width. It found the red Call button squashed on phones, a radio whose Play button made no sound, a footer naming a product the site does not use yet, and wording left over from an older plan. All are fixed. The radio's bulletin was recorded once (`npm run bulletin`), one clip per line, so the lines on screen stay in step with the voice; Saaras, listening back, heard the words and none of the stage directions.
->
-> Live check of the hosted copy, 25 Dec: on maa-calling.vercel.app the same clip was heard and read in 1.6 seconds on the server, and the dial showed "your word is on its way" 2.3 seconds after it was pressed to stop. A second visitor asking for that clip got "not found".
+## At a glance
+
+The hackathon marks a project on five questions. This is the short answer to each, and where to check it.
+
+| Question | The short answer | Where to check it |
+|---|---|---|
+| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 171 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
+| Sarvam depth | Six products, each with one job on the main path. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, and Dictate tidies a spoken reply. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
+| Usefulness | The resolution is "call home more", and the app counts only that: real calls between two people, never minutes with the AI. She needs no app store, no typing, no sign-in and no English. | [Why](#why), and the Calls tab. |
+| Originality | It starts with the elder, where most tools start with the young person, and the AI's whole job is to get off the line. The model is the trunk-call operator: you leave word, and a time is kept. | [How it works](#how-it-works), and the 1975 booking slip on the home page. |
+| Polish | English by default, five reading languages and ten spoken ones. Laid out for phone, tablet and laptop. Its own drawings and motion. It says plainly what is not built yet. | [Screens](#screens), the table of [what is live and what is not](#how-it-works), and `docs/design-system.md`. |
+
+## Where it stands
+
+Day 1 of 5 (25 Dec). The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
+
+A family of your own (sign-in, a one-minute set-up, one single-use link for her, and adding more people) is built and tested, and is switched on per hosted copy. Visitors use a sample family (`lib/fixtures/family.ts`), each on a private line. The operator who talks back exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line.
+
+Every claim here was checked by hand or by a script on the day it was written. The dated notes are in [docs/checks.md](docs/checks.md). This README is updated every day.
+
+### What is next, in order
+
+1. **Call promises as booking slips.** "I'll call Sunday at 6" becomes a slip in the style of the old trunk-call slip. She is told, in her language. It is stamped "Line through" when the call is counted, and offers "Book again" if the time passes.
+2. **Her real number.** The Call button rings her phone where the family has given a number, and a link that is safe to post in the family group lets others ask to join.
+3. **Things she needs.** Errands she mentions (rice, medicines, a bill) are listed with a tick box, and ticking one can tell her it is taken care of.
+4. **A scam shield.** Nothing that asks for money, an OTP, a PIN or bank details is ever read aloud to her; the sender is told why.
+5. **The operator who talks back**, on her page.
 
 ## Screens
 
@@ -212,7 +224,7 @@ Requires Node 22.
 ```bash
 npm install
 cp .env.example .env.local   # mock mode is on by default, so no key is needed
-npm test                     # rules, ledger, pipeline, both stores and text handling
+npm test                     # 171 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs
 npm run smoke                # one tiny call to each Sarvam product (free in mock mode)
 npm run dev                  # http://localhost:3000
 npm run bulletin             # records the Sunday bulletin again (the clips are already in public/radio)
@@ -235,9 +247,9 @@ A hosted copy keeps its data in Supabase: rows in Postgres, voice clips in a pri
 ## Layout
 
 ```
-app/           the four screens, and the routes under app/api
+app/           the screens, and the routes under app/api
 components/    brand marks, voice note, call card, pop-ups and other shared pieces
-docs/          the design system
+docs/          the design system, and the dated notes of what was checked
 lib/sarvam/    one small client per Sarvam product, all metered by the ledger
 lib/pipeline/  from a voice clip to a call card
 lib/auth/      sessions, invite tokens, Google sign-in, and who may do what
@@ -256,4 +268,5 @@ lib/text/      sentence-aware splitting for API character limits
 prompts/       every prompt and setting used inside Indus
 scripts/       smoke test
 tests/         unit tests
+.github/       the checks that run on every push
 ```

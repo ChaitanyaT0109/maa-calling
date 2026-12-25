@@ -2,7 +2,7 @@ import { ClockIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
 import type { Member, SentReply } from "@/lib/domain/types";
 import { clockTime } from "@/lib/domain/when";
-import { getStrings, scriptTag, type UiLang } from "@/lib/i18n";
+import { getStrings, scriptTag, speechLangFor, type UiLang } from "@/lib/i18n";
 
 /**
  * The word the family sent back, and where it has got to: on its way to her
@@ -52,6 +52,8 @@ export function WordBack({
       <p lang={scriptTag(reply.spoken)} className="mt-1 text-[0.95rem] leading-7 text-ink-soft">
         {reply.spoken}
       </p>
+      {/* Which model did what, said where the work shows. */}
+      <p className="mt-1 text-xs leading-5 text-ink-faint">{t.wordBack.madeBy(t.languages[speechLangFor(to.lang)])}</p>
       <p
         role="status"
         className={`mt-3.5 flex items-center gap-2 font-semibold ${reply.heard ? "text-leaf" : "text-marigold-deep"}`}

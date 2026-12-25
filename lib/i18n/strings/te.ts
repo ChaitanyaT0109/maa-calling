@@ -85,7 +85,7 @@ export const te: Strings = {
     urgent: "అత్యవసరం",
     urgentHelp:
       "కుటుంబం ఇప్పుడే స్పందించాల్సిన అవసరం ఎంత ఉందో Sarvam Prism ఇచ్చిన సంభావ్యత. 70% లేదా అంతకంటే ఎక్కువైతే నియమాలు వెంటనే మీకు తెలియజేస్తాయి.",
-    credit: "Saaras విన్నది, 105B చదివింది",
+    credit: "Saaras విన్నది, 105B చదివింది, Prism తూచింది",
     play: (name) => `${name} మాట వినండి`,
     pause: (name) => `${name} మాట ఆపండి`,
     justIn: "ఇప్పుడే వచ్చింది",
@@ -141,6 +141,7 @@ export const te: Strings = {
     onItsWay: (name) => `${name} స్క్రీన్‌కు వెళ్తోంది`,
     heardAt: (name, time) => `${name} ${time}కి విన్నారు`,
     heard: (name) => `${name} విన్నారు`,
+    madeBy: (language) => `${language}లోకి Mayura, Bulbul గొంతులో`,
   },
   people: {
     eyebrow: "కుటుంబం",

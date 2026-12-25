@@ -90,7 +90,7 @@ export const ta: Strings = {
     urgent: "அவசரம்",
     urgentHelp:
       "குடும்பம் இப்போதே செயல்பட வேண்டுமா என்பதற்கு Sarvam Prism தரும் நிகழ்தகவு. 70% அல்லது அதற்கு மேல் இருந்தால் விதிகள் உடனே உங்களுக்குத் தெரிவிக்கும்.",
-    credit: "Saaras கேட்டது, 105B படித்தது",
+    credit: "Saaras கேட்டது, 105B படித்தது, Prism மதிப்பிட்டது",
     play: (name) => `${name} செய்தியைக் கேளுங்கள்`,
     pause: (name) => `${name} செய்தியை நிறுத்துங்கள்`,
     justIn: "இப்போது வந்தது",
@@ -145,6 +145,7 @@ export const ta: Strings = {
     onItsWay: (name) => `${name} திரைக்குச் செல்கிறது`,
     heardAt: (name, time) => `${name} ${time} மணிக்குக் கேட்டார்`,
     heard: (name) => `${name} கேட்டுவிட்டார்`,
+    madeBy: (language) => `${language} மொழியில் Mayura, Bulbul குரலில்`,
   },
   people: {
     eyebrow: "குடும்பம்",

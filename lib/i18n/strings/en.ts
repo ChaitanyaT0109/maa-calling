@@ -90,7 +90,7 @@ export const en = {
     urgent: "Urgent",
     urgentHelp:
       "Probability from Sarvam Prism that the family should act right now. Rules alert you at 70% and above.",
-    credit: "Heard by Saaras, read by 105B",
+    credit: "Heard by Saaras, read by 105B, weighed by Prism",
     play: (name: string) => `Play ${name}'s message`,
     pause: (name: string) => `Pause ${name}'s message`,
     justIn: "Just arrived",
@@ -148,6 +148,7 @@ export const en = {
     onItsWay: (name: string) => `On its way to ${name}'s screen`,
     heardAt: (name: string, time: string) => `${name} heard this at ${time}`,
     heard: (name: string) => `${name} has heard this`,
+    madeBy: (language: string) => `In ${language} by Mayura, spoken by Bulbul`,
   },
   people: {
     eyebrow: "Family",

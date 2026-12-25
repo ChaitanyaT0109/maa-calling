@@ -85,7 +85,7 @@ export const hi: Strings = {
     urgent: "ज़रूरी",
     urgentHelp:
       "Sarvam Prism के अनुसार इस बात की संभावना कि परिवार को अभी कुछ करना चाहिए। 70% या उससे ऊपर होने पर नियम आपको तुरंत बताते हैं।",
-    credit: "Saaras ने सुना, 105B ने पढ़ा",
+    credit: "Saaras ने सुना, 105B ने पढ़ा, Prism ने तौला",
     play: (name) => `${name} का संदेश सुनें`,
     pause: (name) => `${name} का संदेश रोकें`,
     justIn: "अभी आया",
@@ -140,6 +140,7 @@ export const hi: Strings = {
     onItsWay: (name) => `${name} की स्क्रीन तक जा रहा है`,
     heardAt: (name, time) => `${name} ने ${time} पर सुना`,
     heard: (name) => `${name} ने सुन लिया`,
+    madeBy: (language) => `${language} में Mayura ने लिखा, Bulbul की आवाज़ में`,
   },
   people: {
     eyebrow: "परिवार",

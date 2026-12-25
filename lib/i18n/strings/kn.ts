@@ -90,7 +90,7 @@ export const kn: Strings = {
     urgent: "ತುರ್ತು",
     urgentHelp:
       "ಕುಟುಂಬ ಈಗಲೇ ಏನಾದರೂ ಮಾಡಬೇಕೇ ಎಂಬುದಕ್ಕೆ Sarvam Prism ಕೊಟ್ಟ ಸಂಭವನೀಯತೆ. 70% ಅಥವಾ ಹೆಚ್ಚಿದ್ದರೆ ನಿಯಮಗಳು ತಕ್ಷಣ ನಿಮಗೆ ತಿಳಿಸುತ್ತವೆ.",
-    credit: "Saaras ಕೇಳಿತು, 105B ಓದಿತು",
+    credit: "Saaras ಕೇಳಿತು, 105B ಓದಿತು, Prism ತೂಗಿತು",
     play: (name) => `${name} ಮಾತು ಕೇಳಿ`,
     pause: (name) => `${name} ಮಾತು ನಿಲ್ಲಿಸಿ`,
     justIn: "ಈಗಷ್ಟೇ ಬಂದಿದೆ",
@@ -145,6 +145,7 @@ export const kn: Strings = {
     onItsWay: (name) => `${name} ಅವರ ಪರದೆಗೆ ಹೋಗುತ್ತಿದೆ`,
     heardAt: (name, time) => `${name} ${time}ಕ್ಕೆ ಕೇಳಿದರು`,
     heard: (name) => `${name} ಕೇಳಿದ್ದಾರೆ`,
+    madeBy: (language) => `${language}ಕ್ಕೆ Mayura, Bulbul ಧ್ವನಿಯಲ್ಲಿ`,
   },
   people: {
     eyebrow: "ಕುಟುಂಬ",

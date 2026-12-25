@@ -156,7 +156,7 @@ export default function Home() {
                     key={code}
                     href={`/${code}/family`}
                     lang={code}
-                    className="rounded-full border border-line bg-card/70 px-3 py-1 font-medium !leading-normal text-ink transition-colors hover:border-marigold hover:bg-marigold-tint"
+                    className="rounded-full border border-line bg-card/70 px-3.5 py-2 font-medium !leading-normal text-ink transition-colors hover:border-marigold hover:bg-marigold-tint"
                   >
                     {languageInfo(code).nativeName}
                   </Link>
