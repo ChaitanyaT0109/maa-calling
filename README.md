@@ -9,6 +9,8 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
 > Status: day 1 of 5. The Sarvam clients, the credit ledger, the rules and their tests are in place, and all four screens are designed and running on a made-up family (`lib/fixtures/family.ts`). The live operator and the call pipeline are being wired in this week. This README is updated every day.
+>
+> Live check, 25 Dec: `npm run smoke` reached Sarvam 105B, Prism, Mayura, Bulbul (both voices) and Saaras in one run, for 0.66 credits. A Telugu sentence spoken by Bulbul came back from Saaras word for word.
 
 ## Screens
 

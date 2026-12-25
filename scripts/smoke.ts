@@ -149,7 +149,7 @@ async function main() {
       const speaker =
         process.env.SMOKE_BULLETIN_SPEAKER ?? "kavitha_te_narration";
       const clips = await speak({
-        text: "<happy>శుభవార్త! చైతన్య పరీక్షలు బాగా రాశాడు. [LAUGH] అమ్మ చాలా సంతోషంగా ఉంది.",
+        text: "<happy>శుభవార్త! కార్తీక్ పరీక్షలు బాగా రాశాడు. [LAUGH] అమ్మ చాలా సంతోషంగా ఉంది.",
         language: "te-IN",
         speaker,
         expressive: true,
