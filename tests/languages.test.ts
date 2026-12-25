@@ -5,12 +5,15 @@
 import { describe, expect, it } from "vitest";
 import { family, memberById } from "../lib/fixtures/family";
 import { getStrings } from "../lib/i18n";
+import { languageOf } from "../lib/pipeline/readAloud";
+import { REPLY_VOICES } from "../lib/sarvam/voices";
 import { elderStrings, type ElderStrings } from "../lib/i18n/elder";
 import {
   SPEECH_LANGS,
   UI_LANGS,
   heardLang,
   isSpeechLang,
+  scriptTag,
   speechCode,
   speechInfo,
   speechLangFor,
@@ -64,7 +67,7 @@ function lines(t: ElderStrings): string[] {
   return [
     t.language, t.greeting("X"), t.press, t.pressHint, t.dialling, t.listening,
     t.listeningHint, t.hangUp, t.safety, t.sending, t.sent("X"), t.micBlocked,
-    t.notHeard, t.failed,
+    t.notHeard, t.failed, t.replyTitle, t.replyListen, t.replyHeard,
   ];
 }
 
@@ -256,5 +259,33 @@ describe("the English screen does not assume a language", () => {
     for (const lang of SPEECH_LANGS) {
       if (lang !== "en") expect(elderStrings(lang).note).toBeUndefined();
     }
+  });
+});
+
+describe("replies she can hear", () => {
+  it("has a voice for every language she can speak, named for that language", () => {
+    for (const lang of SPEECH_LANGS) {
+      const voice = REPLY_VOICES[lang];
+      expect(voice, `no voice for ${lang}`).toBeTruthy();
+      // Bulbul names a voice name_language_style. Odia is written "or" there.
+      expect(voice.split("_")[1]).toBe(lang === "od" ? "or" : lang);
+    }
+  });
+
+  it("reads the language tag of a reply off its script", () => {
+    expect(scriptTag("అమ్మా, పరీక్షలు బాగా జరిగాయి.")).toBe("te");
+    expect(scriptTag("അമ്മേ, exam നന്നായി പോയി.")).toBe("ml");
+    expect(scriptTag("মা, পরীক্ষা ভালো হয়েছে।")).toBe("bn");
+    expect(scriptTag("ମା, ପରୀକ୍ଷା ଭଲ ହେଲା।")).toBe("or");
+    expect(scriptTag("Amma, exams went well.")).toBe("en");
+    // English words first do not hide the script that follows.
+    expect(scriptTag("Exams బాగా జరిగాయి.")).toBe("te");
+  });
+
+  it("picks the voice for a reply from the script it is written in", () => {
+    expect(languageOf("అమ్మా, పరీక్షలు బాగా జరిగాయి.")).toBe("te");
+    expect(languageOf("ମା, ପରୀକ୍ଷା ଭଲ ହେଲା।")).toBe("od");
+    expect(languageOf("অম্মা, পরীক্ষা ভালো হয়েছে।")).toBe("bn");
+    expect(languageOf("Amma, exams went well.")).toBe("en");
   });
 });

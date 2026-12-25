@@ -18,6 +18,8 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 >
 > Live check of the languages, 25 Dec: a sentence spoken by Bulbul in each of the ten Indian languages was sent through the dial's pipeline. All ten were written down in their own script, gave the right call time, and read correctly in English ("Mone, call me on Sunday evening at 6 PM", from Malayalam). The run also caught the model putting Kannada text in the Hindi and Telugu places, which is now checked for on every card.
 >
+> Live check of replies, 25 Dec: a reply typed in English was put into Malayalam by Mayura and read aloud by Bulbul in 4 seconds. Saaras, listening to that reading, wrote back the same sentence. On her screen it played to the end and was marked as heard. A reply sent before this was built had no reading; Bulbul read it the first time Listen was pressed.
+>
 > Live check of the hosted copy, 25 Dec: on maa-calling.vercel.app the same clip was heard and read in 1.6 seconds on the server, and the dial showed "your word is on its way" 2.3 seconds after it was pressed to stop. A second visitor asking for that clip got "not found".
 
 ## Screens
@@ -39,7 +41,7 @@ One family can use several at once. An elder speaks her own language to the oper
 - **Her screen opens in English and does not assume her language.** On the English screen Saaras works out which language she spoke. When she picks her own language from the menu, the screen changes to it and the dial listens in that language.
 - **Her screen is written in** all eleven (`lib/i18n/elder.ts`). It has one dial and about a dozen short lines.
 - **The family's screens are written in** English, Hindi, Telugu, Tamil and Kannada (`lib/i18n/strings`). English is the master file and its shape is type-checked against the others, so a missing line fails the build.
-- **A reply goes back in the language she last spoke.** Mayura puts what the family wrote into it.
+- **A reply goes back in the language she last spoke.** Mayura puts what the family wrote into it, and Bulbul reads it to her in a voice of that language (`lib/sarvam/voices.ts` has one for each of the eleven).
 - **Every language stays in its own script.** A test checks each line of her screen against the Unicode block of its language, and every card is checked the same way before it is saved: a reading in the wrong script is asked for again, then rewritten by Mayura from the English reading.
 
 What has and has not been checked:
@@ -67,7 +69,7 @@ Most tools here put an AI on the phone with the elder in place of the family. Ma
 
 1. **Leave word with the operator.** The elder calls and talks. The operator takes the message, asks one warm question, and offers to book a time for the family to call.
 2. **The call card.** The family gets her voice clip, a translation, three things to ask her about, and the time she is free.
-3. **Send word home.** A reply spoken or typed in English is translated into everyday Telugu or Hindi and read to her on her next call.
+3. **Send word home.** A reply typed in your own words is put into her language by Mayura and read aloud by Bulbul, in a voice of that language. It waits on her screen with one large Listen button, and is marked as heard when it has played.
 4. **Sunday family radio.** A 90 second bulletin of the week's family news, performed aloud in each listener's language.
 
 The dashboard counts real calls between people, not minutes spent with the AI.
@@ -90,7 +92,10 @@ The family page checks for new word every few seconds. When one arrives, the car
 | `GET /api/words` | The newest word, so an open page knows when to refresh |
 | `GET /api/words/[id]/audio` | Her voice clip |
 | `POST /api/calls` | Records that a real call happened, and how long it was |
-| `POST /api/replies` | Puts a typed reply into her language with Mayura |
+| `POST /api/replies` | Puts a typed reply into her language with Mayura and has Bulbul read it aloud |
+| `GET /api/replies?to=amma` | The replies she has not heard yet, for her screen |
+| `GET /api/replies/[id]/audio` | Bulbul's reading of a reply |
+| `POST /api/replies/[id]/heard` | Marks a reply as heard |
 | `GET /join/[code]` | Puts this browser on a shared family line (see below) |
 
 One thing learned while testing: for a parent's message, a model reading the whole sentence does better than line by line translation. Telugu elders call a child "nanna", which word for word means "father". 105B is told about pet names and keeps "Nanna," as she said it.
@@ -103,8 +108,8 @@ One thing learned while testing: for a parent's message, a model reading the who
 | Saaras v4 | Writes down what the elder said, in her own script | `lib/sarvam/stt.ts`, `lib/pipeline/processWord.ts` |
 | Sarvam 105B | Turns her message into a call card as structured JSON, in five languages; writes the bulletin | `lib/sarvam/chat.ts`, `lib/pipeline/wordCard.ts` |
 | Sarvam Prism | Calibrated probabilities for urgency, recipient and mood | `lib/sarvam/decisions.ts` |
-| Mayura | Puts the family's reply into her everyday language | `lib/sarvam/translate.ts`, `app/api/replies` |
-| Bulbul | Speech for relayed messages and the bulletin | `lib/sarvam/tts.ts` |
+| Mayura | Puts the family's reply into her everyday language; rewrites a reading that came back in the wrong script | `lib/sarvam/translate.ts`, `app/api/replies` |
+| Bulbul | Reads the family's reply aloud to her, in a voice of her language; later, the bulletin | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts` |
 
 ## Rules decide, not the model
 

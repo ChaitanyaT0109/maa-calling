@@ -76,6 +76,17 @@ export class Supabase {
     if (!response.ok) throw await this.problem(response, `write to ${table}`);
   }
 
+  /** Changes the rows a PostgREST query selects, such as "id=eq.abc&line=eq.xyz". */
+  async update(table: string, query: string, patch: Record<string, unknown>): Promise<void> {
+    const response = await this.send(`${this.config.url}/rest/v1/${table}?${query}`, {
+      method: "PATCH",
+      headers: this.headers({ "content-type": "application/json", prefer: "return=minimal" }),
+      body: JSON.stringify(patch),
+      cache: "no-store",
+    });
+    if (!response.ok) throw await this.problem(response, `change ${table}`);
+  }
+
   /** Calls a database function and returns what it returned. */
   async rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
     const response = await this.send(`${this.config.url}/rest/v1/rpc/${name}`, {
@@ -103,14 +114,16 @@ export class Supabase {
    * A link to one file in a private bucket that works for a short time and
    * needs no key. The browser fetches the file straight from storage, which
    * also lets it ask for part of a clip, as phones do when they play audio.
+   * Null when there is no file at that path.
    */
-  async sign(bucket: string, path: string, seconds: number): Promise<string> {
+  async sign(bucket: string, path: string, seconds: number): Promise<string | null> {
     const response = await this.send(`${this.config.url}/storage/v1/object/sign/${bucket}/${path}`, {
       method: "POST",
       headers: this.headers({ "content-type": "application/json" }),
       body: JSON.stringify({ expiresIn: seconds }),
       cache: "no-store",
     });
+    if (response.status === 400 || response.status === 404) return null;
     if (!response.ok) throw await this.problem(response, `sign ${path}`);
     const { signedURL } = (await response.json()) as { signedURL: string };
     return `${this.config.url}/storage/v1${signedURL}`;

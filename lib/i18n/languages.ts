@@ -114,6 +114,32 @@ export function heardLang(code: string | undefined): SpeechLang {
   return isSpeechLang(short) ? short : DEFAULT_UI_LANG;
 }
 
+const SCRIPT_TAGS: [number, number, string][] = [
+  [0x0900, 0x097f, "hi"],
+  [0x0980, 0x09ff, "bn"],
+  [0x0a00, 0x0a7f, "pa"],
+  [0x0a80, 0x0aff, "gu"],
+  [0x0b00, 0x0b7f, "or"],
+  [0x0b80, 0x0bff, "ta"],
+  [0x0c00, 0x0c7f, "te"],
+  [0x0c80, 0x0cff, "kn"],
+  [0x0d00, 0x0d7f, "ml"],
+];
+
+/**
+ * An HTML language tag for a piece of text, read off the script it is in,
+ * so the browser picks the right font and line breaking. English when the
+ * text has no Indian script. Hindi and Marathi share a script.
+ */
+export function scriptTag(text: string): string {
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    const found = SCRIPT_TAGS.find(([low, high]) => code >= low && code <= high);
+    if (found && code !== 0x0964 && code !== 0x0965) return found[2];
+  }
+  return "en";
+}
+
 export function speechInfo(lang: SpeechLang): LanguageInfo {
   const info = OPERATOR_LANGUAGES.find((l) => l.code === speechCode(lang));
   if (!info) throw new Error(`No language info for "${lang}"`);

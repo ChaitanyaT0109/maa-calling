@@ -25,6 +25,9 @@ export interface ReplyRecord {
   delivered: boolean;
 }
 
+/** A reply waiting for an elder, with whether Bulbul's reading of it is kept. */
+export type WaitingReply = ReplyRecord & { hasVoice: boolean };
+
 /** A voice clip: its bytes, or a short-lived link the browser can fetch it from. */
 export type Clip = { type: string; data: Uint8Array } | { type: string; url: string };
 
@@ -47,11 +50,26 @@ export interface Store {
   audio(line: string | null, id: string): Promise<Clip | null>;
   /** A real call between two people: the only thing the dashboard counts. */
   recordCall(line: string, input: { withId: string; minutes: number; at?: Date }): Promise<CallRecord>;
+  /** Keeps a reply and, when there is one, Bulbul's reading of it (a WAV clip). */
   addReply(
     line: string,
     input: { toId: string; text: string; spoken: string; at?: Date },
+    voice?: Uint8Array,
   ): Promise<ReplyRecord>;
+  /** Replies an elder has not heard yet on this line, oldest first. */
+  waitingReplies(line: string | null, toId: string): Promise<WaitingReply[]>;
+  /** The spoken reading of a reply, only for the line it was sent on. */
+  replyVoice(line: string | null, id: string): Promise<Clip | null>;
+  /** One reply on this line, or null. */
+  findReply(line: string | null, id: string): Promise<ReplyRecord | null>;
+  /** Keeps a reading for a reply that had none, so the next listen is instant. */
+  saveReplyVoice(line: string, id: string, voice: Uint8Array): Promise<void>;
+  /** Marks a reply as heard. False when this line has no such reply. */
+  markReplyHeard(line: string | null, id: string): Promise<boolean>;
 }
+
+/** How many unheard replies an elder's screen shows at once. */
+export const REPLIES_SHOWN = 3;
 
 const WEEK_DAYS = 7;
 export const EMPTY: FamilyData = { words: [], calls: [], replies: [] };

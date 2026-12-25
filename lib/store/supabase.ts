@@ -13,10 +13,12 @@ import {
   buildSnapshot,
   newCall,
   newReply,
+  REPLIES_SHOWN,
   type CallRecord,
   type Clip,
   type ReplyRecord,
   type Store,
+  type WaitingReply,
 } from "./shared";
 
 const BUCKET = "voice";
@@ -37,6 +39,20 @@ const eq = (value: string) => `eq.${encodeURIComponent(value)}`;
 
 function clipPath(line: string, id: string, type: string): string {
   return `${line}/${id}.${audioExtension(type)}`;
+}
+
+/** Bulbul's reading of a reply sits beside the line's other clips. */
+function voicePath(line: string, id: string): string {
+  return `${line}/replies/${id}.wav`;
+}
+
+interface ReplyRow {
+  id: string;
+  to_id: string;
+  body: string;
+  spoken: string;
+  at: string;
+  delivered: boolean;
 }
 
 export class SupabaseStore implements Store {
@@ -114,7 +130,7 @@ export class SupabaseStore implements Store {
       clipPath(line, row.id, row.audio_type),
       CLIP_LINK_SECONDS,
     );
-    return { type: row.audio_type, url };
+    return url ? { type: row.audio_type, url } : null;
   }
 
   async recordCall(
@@ -135,8 +151,11 @@ export class SupabaseStore implements Store {
   async addReply(
     line: string,
     input: { toId: string; text: string; spoken: string; at?: Date },
+    voice?: Uint8Array,
   ): Promise<ReplyRecord> {
     const record = newReply(input);
+    // The reading goes up first, as a word's clip does.
+    if (voice) await this.db.upload(BUCKET, voicePath(line, record.id), voice, "audio/wav");
     await this.db.insert("replies", {
       id: record.id,
       line,
@@ -147,5 +166,69 @@ export class SupabaseStore implements Store {
       delivered: record.delivered,
     });
     return record;
+  }
+
+  async waitingReplies(line: string | null, toId: string): Promise<WaitingReply[]> {
+    if (line === null) return [];
+    const rows = await this.db.select<ReplyRow>(
+      "replies",
+      `select=id,to_id,body,spoken,at,delivered&line=${eq(line)}&to_id=${eq(toId)}&delivered=is.false&order=at.asc&limit=${REPLIES_SHOWN}`,
+    );
+    return Promise.all(
+      rows.map(async (row) => ({
+        id: row.id,
+        toId: row.to_id,
+        text: row.body,
+        spoken: row.spoken,
+        at: row.at,
+        delivered: row.delivered,
+        // A link can be made only for a file that is there.
+        hasVoice: (await this.db.sign(BUCKET, voicePath(line, row.id), 60)) !== null,
+      })),
+    );
+  }
+
+  async replyVoice(line: string | null, id: string): Promise<Clip | null> {
+    if (line === null) return null;
+    // The reply is found only when both its id and its line match.
+    const [row] = await this.db.select<{ id: string }>(
+      "replies",
+      `select=id&id=${eq(id)}&line=${eq(line)}&limit=1`,
+    );
+    if (!row) return null;
+    const url = await this.db.sign(BUCKET, voicePath(line, row.id), CLIP_LINK_SECONDS);
+    return url ? { type: "audio/wav", url } : null;
+  }
+
+  async findReply(line: string | null, id: string): Promise<ReplyRecord | null> {
+    if (line === null) return null;
+    const [row] = await this.db.select<ReplyRow>(
+      "replies",
+      `select=id,to_id,body,spoken,at,delivered&id=${eq(id)}&line=${eq(line)}&limit=1`,
+    );
+    if (!row) return null;
+    return {
+      id: row.id,
+      toId: row.to_id,
+      text: row.body,
+      spoken: row.spoken,
+      at: row.at,
+      delivered: row.delivered,
+    };
+  }
+
+  async saveReplyVoice(line: string, id: string, voice: Uint8Array): Promise<void> {
+    await this.db.upload(BUCKET, voicePath(line, id), voice, "audio/wav");
+  }
+
+  async markReplyHeard(line: string | null, id: string): Promise<boolean> {
+    if (line === null) return false;
+    const [row] = await this.db.select<{ id: string }>(
+      "replies",
+      `select=id&id=${eq(id)}&line=${eq(line)}&limit=1`,
+    );
+    if (!row) return false;
+    await this.db.update("replies", `id=${eq(id)}&line=${eq(line)}`, { delivered: true });
+    return true;
   }
 }

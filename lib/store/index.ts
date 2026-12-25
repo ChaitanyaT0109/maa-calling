@@ -18,7 +18,7 @@ import { FileStore } from "./file";
 import type { Store } from "./shared";
 import { SupabaseStore } from "./supabase";
 
-export type { CallRecord, Clip, FamilyData, ReplyRecord, Store } from "./shared";
+export type { CallRecord, Clip, FamilyData, ReplyRecord, Store, WaitingReply } from "./shared";
 
 let shared: Store | undefined;
 

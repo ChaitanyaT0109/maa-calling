@@ -143,5 +143,8 @@ export const en = {
     micBlocked: "The microphone is switched off. Please ask someone to allow it.",
     notHeard: "I could not hear you. Please press and speak again.",
     failed: "That did not go through. Please try once more.",
+    replyTitle: "Word from your family",
+    replyListen: "Listen",
+    replyHeard: "You have heard this",
   },
 };

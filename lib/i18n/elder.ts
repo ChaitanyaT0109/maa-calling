@@ -28,6 +28,11 @@ export interface ElderStrings {
   micBlocked: string;
   notHeard: string;
   failed: string;
+  /** Above a reply her family has sent. */
+  replyTitle: string;
+  /** The button that plays the reply. */
+  replyListen: string;
+  replyHeard: string;
   /** A line under the dial, only where the page has something more to say. */
   note?: string;
 }
@@ -50,6 +55,9 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
     micBlocked: "മൈക്ക് ഓഫാണ്. അത് അനുവദിക്കാൻ ആരോടെങ്കിലും പറയൂ.",
     notHeard: "എനിക്ക് കേൾക്കാൻ കഴിഞ്ഞില്ല. ദയവായി അമർത്തി വീണ്ടും പറയൂ.",
     failed: "അത് പോയില്ല. ദയവായി ഒന്നുകൂടി ശ്രമിക്കൂ.",
+    replyTitle: "വീട്ടുകാരുടെ മറുപടി വന്നിട്ടുണ്ട്",
+    replyListen: "കേൾക്കൂ",
+    replyHeard: "നിങ്ങൾ കേട്ടു",
   },
   mr: {
     language: "भाषा",
@@ -66,6 +74,9 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
     micBlocked: "माइक बंद आहे. कृपया कोणाला तरी तो चालू करायला सांगा.",
     notHeard: "मला ऐकू आले नाही. कृपया दाबून पुन्हा बोला.",
     failed: "ते पोहोचले नाही. कृपया पुन्हा एकदा प्रयत्न करा.",
+    replyTitle: "घरच्यांचा निरोप आला आहे",
+    replyListen: "ऐका",
+    replyHeard: "तुम्ही ऐकले",
   },
   bn: {
     language: "ভাষা",
@@ -82,6 +93,9 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
     micBlocked: "মাইক বন্ধ আছে। দয়া করে কাউকে সেটা চালু করতে বলুন।",
     notHeard: "আমি শুনতে পাইনি। দয়া করে টিপে আবার বলুন।",
     failed: "ওটা যায়নি। দয়া করে আর একবার চেষ্টা করুন।",
+    replyTitle: "বাড়ি থেকে উত্তর এসেছে",
+    replyListen: "শুনুন",
+    replyHeard: "আপনি শুনেছেন",
   },
   gu: {
     language: "ભાષા",
@@ -98,6 +112,9 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
     micBlocked: "માઇક બંધ છે. કૃપા કરીને કોઈને તે ચાલુ કરવા કહો.",
     notHeard: "મને સંભળાયું નહીં. કૃપા કરીને દબાવીને ફરી બોલો.",
     failed: "તે પહોંચ્યું નહીં. કૃપા કરીને ફરી એક વાર પ્રયત્ન કરો.",
+    replyTitle: "ઘરેથી જવાબ આવ્યો છે",
+    replyListen: "સાંભળો",
+    replyHeard: "તમે સાંભળ્યું",
   },
   pa: {
     language: "ਭਾਸ਼ਾ",
@@ -114,6 +131,9 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
     micBlocked: "ਮਾਈਕ ਬੰਦ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਕਿਸੇ ਨੂੰ ਇਸਨੂੰ ਚਾਲੂ ਕਰਨ ਲਈ ਕਹੋ।",
     notHeard: "ਮੈਨੂੰ ਸੁਣਾਈ ਨਹੀਂ ਦਿੱਤਾ। ਕਿਰਪਾ ਕਰਕੇ ਦਬਾ ਕੇ ਦੁਬਾਰਾ ਬੋਲੋ।",
     failed: "ਉਹ ਨਹੀਂ ਪਹੁੰਚਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਇੱਕ ਵਾਰ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+    replyTitle: "ਘਰੋਂ ਜਵਾਬ ਆਇਆ ਹੈ",
+    replyListen: "ਸੁਣੋ",
+    replyHeard: "ਤੁਸੀਂ ਸੁਣ ਲਿਆ",
   },
   od: {
     language: "ଭାଷା",
@@ -130,6 +150,9 @@ const OTHERS: Record<OtherLang, ElderStrings> = {
     micBlocked: "ମାଇକ୍ ବନ୍ଦ ଅଛି। ଦୟାକରି କାହାକୁ ଏହାକୁ ଚାଲୁ କରିବାକୁ କୁହନ୍ତୁ।",
     notHeard: "ମୁଁ ଶୁଣିପାରିଲି ନାହିଁ। ଦୟାକରି ଦବାଇ ପୁଣି କୁହନ୍ତୁ।",
     failed: "ତାହା ପହଞ୍ଚିଲା ନାହିଁ। ଦୟାକରି ଆଉ ଥରେ ଚେଷ୍ଟା କରନ୍ତୁ।",
+    replyTitle: "ଘରୁ ଉତ୍ତର ଆସିଛି",
+    replyListen: "ଶୁଣନ୍ତୁ",
+    replyHeard: "ଆପଣ ଶୁଣିଲେ",
   },
 };
 

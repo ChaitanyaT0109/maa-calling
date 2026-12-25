@@ -191,6 +191,55 @@ describe("the store", () => {
     }
   });
 
+  it("keeps a reply and its reading until she has heard it", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "maa-store-"));
+    try {
+      const store = new FileStore(dir);
+      const spoken = await store.addReply(
+        "ours",
+        { toId: "amma", text: "Exams went well.", spoken: "పరీక్షలు బాగా జరిగాయి.", at: NOW },
+        silentWav(),
+      );
+      const written = await store.addReply("ours", {
+        toId: "amma",
+        text: "Will call on Sunday.",
+        spoken: "ఆదివారం ఫోన్ చేస్తాను.",
+        at: new Date(NOW.getTime() + 60_000),
+      });
+      await store.addReply("ours", { toId: "nanna", text: "Hello.", spoken: "నమస్కారం.", at: NOW });
+
+      // Hers only, oldest first, and it knows which one can be played.
+      const waiting = await store.waitingReplies("ours", "amma");
+      expect(waiting.map((reply) => [reply.id, reply.hasVoice])).toEqual([
+        [spoken.id, true],
+        [written.id, false],
+      ]);
+      const voice = await store.replyVoice("ours", spoken.id);
+      expect(voice && "data" in voice && voice.data.byteLength).toBe(silentWav().byteLength);
+      expect(await store.replyVoice("ours", written.id)).toBeNull();
+
+      // Another line, and a visitor with none, cannot list, hear or mark it.
+      for (const line of ["theirs", null]) {
+        expect(await store.waitingReplies(line, "amma")).toEqual([]);
+        expect(await store.replyVoice(line, spoken.id)).toBeNull();
+        expect(await store.markReplyHeard(line, spoken.id)).toBe(false);
+      }
+
+      // A reply that had no reading can be given one later.
+      expect(await store.findReply("ours", written.id)).toMatchObject({ spoken: "ఆదివారం ఫోన్ చేస్తాను." });
+      expect(await store.findReply("theirs", written.id)).toBeNull();
+      await store.saveReplyVoice("ours", written.id, silentWav());
+      expect(await store.replyVoice("ours", written.id)).not.toBeNull();
+      expect((await store.waitingReplies("ours", "amma")).every((reply) => reply.hasVoice)).toBe(true);
+
+      expect(await store.markReplyHeard("ours", spoken.id)).toBe(true);
+      expect((await store.waitingReplies("ours", "amma")).map((reply) => reply.id)).toEqual([written.id]);
+      expect(await store.markReplyHeard("ours", "r-nobody")).toBe(false);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("keeps each line to itself", async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "maa-store-"));
     try {

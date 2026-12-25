@@ -1,14 +1,25 @@
 /**
- * Word sent home. What a family member wrote is put into the elder's own
- * everyday language by Mayura, and kept for the operator to read on her
- * next call.
+ * Word sent home.
+ *
+ *   POST  what a family member wrote. Mayura puts it into the language the
+ *         elder speaks, and Bulbul reads it aloud in a voice of that
+ *         language. Both are kept for her.
+ *   GET   the replies an elder has not heard yet (?to=amma), for her screen.
  */
 import { family } from "@/lib/fixtures/family";
-import { isSpeechLang, isUiLang, sarvamCode, speechCode } from "@/lib/i18n";
+import {
+  isSpeechLang,
+  isUiLang,
+  sarvamCode,
+  scriptTag,
+  speechCode,
+  speechLangFor,
+} from "@/lib/i18n";
+import { readAloud } from "@/lib/pipeline/readAloud";
 import { BudgetError } from "@/lib/sarvam/ledger";
 import { translate } from "@/lib/sarvam/translate";
 import { getStore } from "@/lib/store";
-import { openLine } from "@/lib/store/session";
+import { currentLine, openLine } from "@/lib/store/session";
 
 const MAX_CHARS = 600;
 
@@ -23,14 +34,15 @@ export async function POST(request: Request) {
   const text = String(body.text ?? "").trim();
   const lang = String(body.lang ?? "en");
   // The language she last spoke, when the card knows it; otherwise her usual one.
-  const into = String(body.into ?? "");
-  if (into !== "" && !isSpeechLang(into)) {
+  const asked = String(body.into ?? "");
+  if (asked !== "" && !isSpeechLang(asked)) {
     return Response.json({ error: "unknown_language" }, { status: 400 });
   }
   if (!to) return Response.json({ error: "unknown_member" }, { status: 400 });
   if (text === "" || text.length > MAX_CHARS) {
     return Response.json({ error: "bad_text" }, { status: 400 });
   }
+  const into = asked !== "" && isSpeechLang(asked) ? asked : speechLangFor(to.lang);
 
   try {
     const line = await openLine();
@@ -38,14 +50,24 @@ export async function POST(request: Request) {
       text,
       // The writer may mix languages; let Mayura work out which unless we know.
       from: isUiLang(lang) && lang !== "en" ? sarvamCode(lang) : undefined,
-      to: into === "" ? to.lang : speechCode(into),
+      to: speechCode(into),
       // Everyday speech, with fewer English words than the modern setting:
       // this is read aloud to a parent or grandparent.
       mode: "classic-colloquial",
       note: `reply to ${to.id}`,
     });
-    const reply = await getStore().addReply(line, { toId: to.id, text, spoken });
-    return Response.json({ reply });
+
+    // The reply is worth keeping even if it cannot be spoken just now. It is
+    // read aloud the first time she presses Listen instead.
+    let voice: Uint8Array | undefined;
+    try {
+      voice = await readAloud(spoken, into, `reply to ${to.id}, read aloud`);
+    } catch (error) {
+      console.error("Reply could not be read aloud yet:", error);
+    }
+
+    const reply = await getStore().addReply(line, { toId: to.id, text, spoken }, voice);
+    return Response.json({ reply, hasVoice: voice !== undefined });
   } catch (error) {
     if (error instanceof BudgetError) {
       return Response.json({ error: "budget", detail: error.message }, { status: 402 });
@@ -53,4 +75,21 @@ export async function POST(request: Request) {
     console.error("Reply failed:", error);
     return Response.json({ error: "failed" }, { status: 502 });
   }
+}
+
+export async function GET(request: Request) {
+  const toId = new URL(request.url).searchParams.get("to") ?? "";
+  if (!family.members.some((member) => member.id === toId && member.role === "elder")) {
+    return Response.json({ error: "unknown_elder" }, { status: 400 });
+  }
+  const waiting = await getStore().waitingReplies(await currentLine(), toId);
+  return Response.json({
+    // Her screen needs her language's words, and nothing else about the reply.
+    replies: waiting.map((reply) => ({
+      id: reply.id,
+      spoken: reply.spoken,
+      tag: scriptTag(reply.spoken),
+      hasVoice: reply.hasVoice,
+    })),
+  });
 }

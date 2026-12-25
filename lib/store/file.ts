@@ -12,11 +12,13 @@ import {
   EMPTY,
   newCall,
   newReply,
+  REPLIES_SHOWN,
   type CallRecord,
   type Clip,
   type FamilyData,
   type ReplyRecord,
   type Store,
+  type WaitingReply,
 } from "./shared";
 
 type Lines = Record<string, FamilyData>;
@@ -114,14 +116,72 @@ export class FileStore implements Store {
     return record;
   }
 
+  private voice(line: string, id: string): string {
+    return path.join(this.dir, "audio", line, "replies", `${id}.wav`);
+  }
+
   async addReply(
     line: string,
     input: { toId: string; text: string; spoken: string; at?: Date },
+    voice?: Uint8Array,
   ): Promise<ReplyRecord> {
     const record = newReply(input);
+    if (voice) {
+      const file = this.voice(line, record.id);
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      await fs.writeFile(file, voice);
+    }
     await this.change(line, (data) => {
       data.replies.push(record);
     });
     return record;
+  }
+
+  async waitingReplies(line: string | null, toId: string): Promise<WaitingReply[]> {
+    if (line === null) return [];
+    const waiting = (await this.line(line)).replies
+      .filter((reply) => reply.toId === toId && !reply.delivered)
+      .sort((a, b) => a.at.localeCompare(b.at))
+      .slice(0, REPLIES_SHOWN);
+    return Promise.all(
+      waiting.map(async (reply) => ({
+        ...reply,
+        hasVoice: await fs.access(this.voice(line, reply.id)).then(
+          () => true,
+          () => false,
+        ),
+      })),
+    );
+  }
+
+  async replyVoice(line: string | null, id: string): Promise<Clip | null> {
+    if (line === null) return null;
+    if (!(await this.line(line)).replies.some((reply) => reply.id === id)) return null;
+    try {
+      return { data: await fs.readFile(this.voice(line, id)), type: "audio/wav" };
+    } catch {
+      return null;
+    }
+  }
+
+  async findReply(line: string | null, id: string): Promise<ReplyRecord | null> {
+    if (line === null) return null;
+    return (await this.line(line)).replies.find((reply) => reply.id === id) ?? null;
+  }
+
+  async saveReplyVoice(line: string, id: string, voice: Uint8Array): Promise<void> {
+    const file = this.voice(line, id);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, voice);
+  }
+
+  async markReplyHeard(line: string | null, id: string): Promise<boolean> {
+    if (line === null) return false;
+    return this.change(line, (data) => {
+      const reply = data.replies.find((item) => item.id === id);
+      if (!reply) return false;
+      reply.delivered = true;
+      return true;
+    });
   }
 }

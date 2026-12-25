@@ -133,6 +133,59 @@ describe("the store in Supabase", () => {
   });
 });
 
+describe("replies in Supabase", () => {
+  it("stores the reading under the line, then the row", async () => {
+    const { seen, db } = standIn(() => ({ json: {} }));
+    const reply = await new SupabaseStore(db).addReply(
+      "ours",
+      { toId: "amma", text: "Exams went well.", spoken: "పరీక్షలు బాగా జరిగాయి.", at: NOW },
+      new Uint8Array([1, 2]),
+    );
+    expect(seen.map((call) => `${call.method} ${call.path}`)).toEqual([
+      `POST /storage/v1/object/voice/ours/replies/${reply.id}.wav`,
+      "POST /rest/v1/replies",
+    ]);
+    expect(seen[1].body).toMatchObject({ line: "ours", to_id: "amma", delivered: false });
+  });
+
+  it("lists only her unheard replies on her line, and says which can be played", async () => {
+    const { seen, db } = standIn((call) => {
+      if (call.path.startsWith("/rest/v1/replies")) {
+        return {
+          json: [
+            { id: "r-1", to_id: "amma", body: "a", spoken: "అ", at: "2026-12-25T04:30:00Z", delivered: false },
+            { id: "r-2", to_id: "amma", body: "b", spoken: "ఆ", at: "2026-12-25T04:31:00Z", delivered: false },
+          ],
+        };
+      }
+      // Only the first reply has a clip in storage.
+      return call.path.endsWith("/r-1.wav") ? { json: { signedURL: "/object/sign/x?token=t" } } : { status: 400, json: { error: "not_found" } };
+    });
+    const waiting = await new SupabaseStore(db).waitingReplies("ours", "amma");
+    expect(waiting.map((reply) => [reply.id, reply.hasVoice])).toEqual([["r-1", true], ["r-2", false]]);
+    expect(seen[0].path).toContain("line=eq.ours");
+    expect(seen[0].path).toContain("to_id=eq.amma");
+    expect(seen[0].path).toContain("delivered=is.false");
+  });
+
+  it("will not play or mark a reply for another line", async () => {
+    const { seen, db } = standIn((call) => ({
+      json: call.path.includes("line=eq.ours") ? [{ id: "r-1" }] : [],
+    }));
+    const store = new SupabaseStore(db);
+    expect(await store.replyVoice("theirs", "r-1")).toBeNull();
+    expect(await store.markReplyHeard("theirs", "r-1")).toBe(false);
+    expect(await store.markReplyHeard(null, "r-1")).toBe(false);
+    // Nothing was signed and nothing was changed for the stranger.
+    expect(seen.filter((call) => call.method !== "GET")).toEqual([]);
+
+    expect(await store.markReplyHeard("ours", "r-1")).toBe(true);
+    const change = seen.find((call) => call.method === "PATCH");
+    expect(change?.path).toBe("/rest/v1/replies?id=eq.r-1&line=eq.ours");
+    expect(change?.body).toEqual({ delivered: true });
+  });
+});
+
 describe("the credit guard in Supabase", () => {
   it("checks the shared totals before a call and refuses past the cap", async () => {
     const { seen, db } = standIn(() => ({ json: [{ total: 61.5, today: 38 }] }));

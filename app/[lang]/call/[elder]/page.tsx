@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Logo } from "@/components/brand/Logo";
+import { FamilyReplies } from "@/components/elder/FamilyReplies";
 import { OperatorDial } from "@/components/elder/OperatorDial";
 import { DialLoader } from "@/components/motion/DialLoader";
 import { LanguageMenu } from "@/components/site/LanguageMenu";
@@ -74,6 +75,10 @@ async function ElderCall({
         <p className="mb-8 animate-rise font-display text-2xl text-ink-soft sm:text-3xl">
           {t.greeting(reading ? elder.name[reading] : undefined)}
         </p>
+        <FamilyReplies
+          elderId={elder.id}
+          copy={{ title: t.replyTitle, listen: t.replyListen, heard: t.replyHeard }}
+        />
         <OperatorDial copy={dialCopy} lang={lang} elderId={elder.id} />
         {t.note ? (
           <p className="mt-2 max-w-md text-center text-base text-ink-faint">{t.note}</p>
