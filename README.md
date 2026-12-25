@@ -8,6 +8,8 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
+**Watch it: [the demo video, 1 minute 33 seconds](https://drive.google.com/file/d/1_eHlQfo-bNb0w6Q3YNDhlKPWMKftU0Gy/view)**. Recorded on the live site: she speaks, the card arrives, he calls and replies, she hears it, and the family radio plays. The narrator is Sarvam's own text to speech. The family is made up and Amma's voice is a sample.
+
 **Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. The home page plays the whole loop by itself in sixteen seconds. Then press **Try it yourself, 1 minute** ([direct link](https://maa-calling.vercel.app/en/call/amma?tour=1)): a guide at the foot of the real screens walks you through it in four steps.
 
 1. You are Amma. Press the dial and say a few words in English or in any of ten Indian languages. No microphone? The guide offers a recorded voice, which goes down the same path.
