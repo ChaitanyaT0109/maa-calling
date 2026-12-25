@@ -10,7 +10,7 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 
 **Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. Open [Amma's side](https://maa-calling.vercel.app/en/call/amma), press the dial and say a few words in English or in any of ten Indian languages. The page opens in English and works out which language you spoke; the menu at the top puts it in your own. Then open the [family page](https://maa-calling.vercel.app/en/family) in the same browser: your message is there as a call card, in your own voice. What you record is on a private line that only your browser can see.
 
-> Status: day 1 of 5. The core loop works end to end on the real APIs: an elder presses the dial and speaks, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`). The operator who talks back now exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line. This README is updated every day.
+> Status: day 1 of 5. The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, and she hears it read aloud in her language. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`). The operator who talks back now exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line. This README is updated every day.
 >
 > Live check, 25 Dec: `npm run smoke` reached Sarvam 105B, Prism, Mayura, Bulbul (both voices) and Saaras in one run, for 0.66 credits. A Telugu sentence spoken by Bulbul came back from Saaras word for word.
 >
@@ -69,10 +69,23 @@ Most tools here put an AI on the phone with the elder in place of the family. Ma
 
 ## How it works
 
-1. **Leave word with the operator.** The elder calls and talks. The operator takes the message, asks one warm question, and offers to book a time for the family to call.
-2. **The call card.** The family gets her voice clip, a translation, three things to ask her about, and the time she is free.
+1. **Leave word with the operator.** The elder presses one dial and talks, in her own language. On the live site today the dial listens and carries her message. The operator who talks back, asks one warm question and offers to book a time is built as a Sarvam voice agent and is the next thing to be connected.
+2. **The call card.** The family gets her voice clip, her words in her script, a reading in their own language, three things to ask her about, and the time she is free.
 3. **Send word home.** You type a reply in your own words, or speak it and let Dictate take out the "um"s and false starts. It is put into her language by Mayura and read aloud by Bulbul, in a voice of that language. It waits on her screen with one large Listen button, and is marked as heard when it has played.
-4. **Sunday family radio.** A 90 second bulletin of the week's family news, performed aloud in each listener's language.
+4. **Sunday family radio.** A 90 second bulletin of the week's family news, performed aloud in each listener's language. The screen is designed and runs on a sample bulletin; writing and speaking a real one from the week's messages is still to come.
+
+What is live today, and what is not:
+
+| Part | State |
+|---|---|
+| Her dial, in ten Indian languages and English | Live |
+| Call card with her voice, her words, a reading, things to ask and a call time | Live |
+| Marking a real call as done, and the count going up | Live |
+| A typed or spoken reply, heard by her in her language | Live |
+| The operator who talks back | Built in Indus and tested in two typed calls; not yet on the site |
+| A phone number she can ring from any phone | Not yet |
+| The Sunday bulletin, written and spoken from real messages | Not yet; the screen shows a sample |
+| A family of your own | Not yet; everyone uses the sample family, each on a private line |
 
 The dashboard counts real calls between people, not minutes spent with the AI.
 
@@ -105,15 +118,24 @@ One thing learned while testing: for a parent's message, a model reading the who
 
 ## Sarvam products
 
-| Product | What it does here | Code |
+Six are used by features on the live site today. Each has one job, and none is there for show.
+
+| Product | Its job here | Code |
 |---|---|---|
-| Voice Agents | The live operator, on the web and on a phone line | `prompts/operator-agent.md` |
-| Saaras v4 | Writes down what the elder said, in her own script | `lib/sarvam/stt.ts`, `lib/pipeline/processWord.ts` |
-| Sarvam 105B | Turns her message into a call card as structured JSON, in five languages; writes the bulletin | `lib/sarvam/chat.ts`, `lib/pipeline/wordCard.ts` |
-| Sarvam Prism | Calibrated probabilities for urgency, recipient and mood | `lib/sarvam/decisions.ts` |
+| Saaras v4 | Writes down what the elder said, in the script of the language she spoke, and works out which language that was on the English dial | `lib/sarvam/stt.ts`, `lib/pipeline/processWord.ts` |
+| Sarvam 105B | Turns her message into a call card as structured JSON: readings in five languages, things to ask, the call time | `lib/sarvam/chat.ts`, `lib/pipeline/wordCard.ts` |
+| Sarvam Prism | A probability that her message is urgent, and a score for her mood. Rules act on the numbers | `lib/sarvam/decisions.ts`, `lib/rules/urgency.ts` |
 | Mayura | Puts the family's reply into her everyday language; rewrites a reading that came back in the wrong script | `lib/sarvam/translate.ts`, `app/api/replies` |
 | Dictate | Turns a spoken reply into clean text before it is translated. Her own words never go through it: they stay as Saaras heard them | `lib/sarvam/dictate.ts`, `app/api/dictate` |
-| Bulbul | Reads the family's reply aloud to her, in a voice of her language; later, the bulletin | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts` |
+| Bulbul | Reads the family's reply aloud to her, in a voice of her language | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts` |
+
+Built but not yet used by the site's code:
+
+| Product | State |
+|---|---|
+| Voice Agents | The operator exists as an agent in Indus, with five languages and a voice for each. Its prompt, settings and first test findings are in `prompts/operator-agent.md` |
+
+Two were left out on purpose. Content Studio works by cloning a voice, and this project promises an elder that hers will never be cloned. Cowork is not something the app's code calls.
 
 ## Rules decide, not the model
 
