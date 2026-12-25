@@ -26,6 +26,8 @@ export interface Member {
   tone: Tone;
   /** How they are related to the one who should call, in English ("mother"). */
   kin?: string;
+  /** Used only so a translation of their words takes the right verb forms. */
+  gender?: "male" | "female";
 }
 
 /** A message an elder left with the operator. */

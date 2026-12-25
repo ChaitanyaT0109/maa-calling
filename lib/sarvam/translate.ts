@@ -21,6 +21,12 @@ export async function translate(input: {
   from?: Lang;
   to: Lang;
   mode?: TranslateMode;
+  /**
+   * Whether the writer is a man or a woman. Hindi, Marathi, Punjabi and
+   * Gujarati change the verb with it ("करूँगा" or "करूँगी"), so a son's
+   * message must not come out in a daughter's words.
+   */
+  writer?: "male" | "female";
   note?: string;
 }): Promise<string> {
   const text = input.text.trim();
@@ -46,6 +52,7 @@ export async function translate(input: {
           target_language_code: input.to,
           model: MODELS.translate,
           mode: input.mode ?? "modern-colloquial",
+          speaker_gender: input.writer === "male" ? "Male" : input.writer === "female" ? "Female" : undefined,
         });
         return {
           result: response.translated_text,

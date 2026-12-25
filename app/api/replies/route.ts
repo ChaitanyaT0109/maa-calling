@@ -54,6 +54,8 @@ export async function POST(request: Request) {
       // Everyday speech, with fewer English words than the modern setting:
       // this is read aloud to a parent or grandparent.
       mode: "classic-colloquial",
+      // The one who writes replies in this family; his words keep his verb forms.
+      writer: family.you.gender,
       note: `reply to ${to.id}`,
     });
 

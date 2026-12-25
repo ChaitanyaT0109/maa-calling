@@ -20,6 +20,7 @@ const you: Member = {
   },
   initial: "కా",
   role: "family",
+  gender: "male",
   lang: "en-IN",
   place: {
     en: "Hyderabad",
