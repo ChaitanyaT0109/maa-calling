@@ -1,9 +1,13 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { DialLoader } from "@/components/motion/DialLoader";
-import { UI_LANGS, isUiLang } from "@/lib/i18n";
+import { UI_LANGS, isSpeechLang, speechInfo } from "@/lib/i18n";
 
-/** Every screen exists once per reading language: /en/family, /hi/family and so on. */
+/**
+ * Every screen exists once per reading language: /en/family, /hi/family and
+ * so on. The elder's screen exists in six more, so this layout lets through
+ * every language the operator speaks and each page checks its own.
+ */
 export function generateStaticParams() {
   return UI_LANGS.map((lang) => ({ lang }));
 }
@@ -24,10 +28,10 @@ async function InLanguage({
   params,
 }: Pick<LayoutProps<"/[lang]">, "children" | "params">) {
   const { lang } = await params;
-  if (!isUiLang(lang)) notFound();
+  if (!isSpeechLang(lang)) notFound();
   // Marks the whole screen with its language, for fonts, line spacing and screen readers.
   return (
-    <div lang={lang} className="flex min-h-dvh flex-1 flex-col">
+    <div lang={speechInfo(lang).tag} className="flex min-h-dvh flex-1 flex-col">
       {children}
     </div>
   );

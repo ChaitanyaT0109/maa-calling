@@ -1,28 +1,39 @@
 /**
  * A voice clip in, a call card out.
  *
- *   Saaras hears it (speech to text, in her own script),
+ *   Saaras hears it (speech to text, in the script of the language she spoke),
  *   Sarvam 105B reads it (the message in five languages, what to ask, when to call),
  *   Sarvam Prism weighs it (urgent or not, mood),
  *   and the rules decide what goes on the card.
+ *
+ * Every reading is checked to be in its own script. If one is not, the model
+ * is asked once more, and anything still wrong is rewritten by Mayura from
+ * the English reading.
  *
  * The reading and the weighing run side by side, so the card is ready about
  * as fast as the slower of the two.
  */
 import { audioExtension, baseType } from "../audio/kind";
 import type { Member } from "../domain/types";
+import { sarvamCode, speechCode, speechLangFor, type SpeechLang } from "../i18n/languages";
 import { chatJson } from "../sarvam/chat";
 import { isMock } from "../sarvam/config";
 import { decide } from "../sarvam/decisions";
+import { BudgetError } from "../sarvam/ledger";
 import { hasChatFixture, setChatFixture } from "../sarvam/mock";
 import { transcribe, STT_REST_MAX_SECONDS } from "../sarvam/stt";
+import { translate } from "../sarvam/translate";
 import {
+  ExtractionError,
   MOOD_LEVELS,
   WORD_CARD_SCHEMA,
   WORD_CARD_SCHEMA_NAME,
   buildWordRecord,
   checkExtraction,
+  misplacedLanguages,
+  repairReading,
   wordCardPrompt,
+  type WordCardExtraction,
   type WordRecord,
 } from "./wordCard";
 
@@ -56,6 +67,30 @@ const MOCK_READING = {
   remember: [],
 };
 
+type Reading = { ok: true; extraction: WordCardExtraction } | { ok: false; why: string };
+
+/** One reading by Sarvam 105B, checked. Running out of budget is not a bad reading. */
+async function readOnce(prompt: { system: string; user: string }, note: string): Promise<Reading> {
+  let reading: unknown;
+  try {
+    reading = await chatJson<unknown>({
+      ...prompt,
+      schemaName: WORD_CARD_SCHEMA_NAME,
+      schema: WORD_CARD_SCHEMA,
+      maxTokens: 4000,
+      note,
+    });
+    return { ok: true, extraction: checkExtraction(reading) };
+  } catch (error) {
+    if (error instanceof BudgetError) throw error;
+    // Keep what came back: an unreadable reply is how prompts get fixed.
+    if (reading !== undefined) {
+      console.error(`Unreadable reading (${note}):`, JSON.stringify(reading)?.slice(0, 1500));
+    }
+    return { ok: false, why: error instanceof Error ? error.message : "The message could not be read." };
+  }
+}
+
 export async function processWord(input: {
   audio: Uint8Array;
   mime: string;
@@ -63,9 +98,12 @@ export async function processWord(input: {
   seconds: number;
   from: Member;
   to: Member;
+  /** The language she is speaking. Left out, it is her usual one. */
+  spoken?: SpeechLang;
   now?: Date;
 }): Promise<WordRecord> {
   const now = input.now ?? new Date();
+  const spoken = input.spoken ?? speechLangFor(input.from.lang);
   const started = Date.now();
   const id = newWordId(input.from.id, now);
   const seconds = Math.min(Math.ceil(input.seconds), STT_REST_MAX_SECONDS);
@@ -75,7 +113,7 @@ export async function processWord(input: {
       type: baseType(input.mime),
     }),
     seconds,
-    language: input.from.lang,
+    language: speechCode(spoken),
     // Her words go on the card in her own script, so English words she uses
     // are written the way she would write them ("ఫోన్", not "phone").
     mode: "transcribe",
@@ -90,16 +128,10 @@ export async function processWord(input: {
     setChatFixture(WORD_CARD_SCHEMA_NAME, MOCK_READING);
   }
 
-  const prompt = wordCardPrompt({ from: input.from, to: input.to, transcript, now });
+  const prompt = wordCardPrompt({ from: input.from, to: input.to, transcript, now, spoken });
   const readStarted = Date.now();
-  const [reading, weighed] = await Promise.all([
-    chatJson<unknown>({
-      ...prompt,
-      schemaName: WORD_CARD_SCHEMA_NAME,
-      schema: WORD_CARD_SCHEMA,
-      maxTokens: 4000,
-      note: `word ${id}`,
-    }),
+  const [firstReading, weighed] = await Promise.all([
+    readOnce(prompt, `word ${id}`),
     decide(
       transcript,
       {
@@ -119,13 +151,56 @@ export async function processWord(input: {
   ]);
   const readMs = Date.now() - readStarted;
 
-  let extraction;
-  try {
-    extraction = checkExtraction(reading);
-  } catch (error) {
-    // Keep what came back: an unreadable reply is how prompts get fixed.
-    console.error(`Unreadable reading for ${id}:`, JSON.stringify(reading)?.slice(0, 1500));
-    throw error;
+  // She has already spoken. A model's bad answer is not a reason to lose her
+  // message, so an unusable reading is asked for once more before giving up.
+  let extraction: WordCardExtraction;
+  if (firstReading.ok) {
+    extraction = firstReading.extraction;
+  } else {
+    console.warn(`Reading for ${id} could not be used (${firstReading.why}). Asking again.`);
+    const second = await readOnce(prompt, `word ${id} again`);
+    if (!second.ok) throw new ExtractionError(second.why);
+    extraction = second.extraction;
+  }
+
+  // A reading in the wrong script is worse than none: a Hindi reader would be
+  // shown Kannada. Ask once more, then repair what is left.
+  let wrong = misplacedLanguages(extraction);
+  if (wrong.length > 0 && !isMock()) {
+    console.warn(`Reading for ${id} had the wrong script in: ${wrong.join(", ")}. Asking again.`);
+    try {
+      const again = checkExtraction(
+        await chatJson<unknown>({
+          system: prompt.system,
+          user: `${prompt.user}\n\nA first answer put the wrong language in these places: ${wrong.join(", ")}. Write each language in its own script.`,
+          schemaName: WORD_CARD_SCHEMA_NAME,
+          schema: WORD_CARD_SCHEMA,
+          maxTokens: 4000,
+          note: `word ${id} again`,
+        }),
+      );
+      if (misplacedLanguages(again).length < wrong.length) extraction = again;
+    } catch {
+      // The first reading stands, and goes on to be repaired.
+    }
+    wrong = misplacedLanguages(extraction);
+  }
+  if (wrong.length > 0) {
+    if (wrong.includes("en")) {
+      throw new ExtractionError("The reading had no usable English to work from.");
+    }
+    extraction = await repairReading(extraction, wrong, (english, to) =>
+      translate({
+        text: english,
+        from: "en-IN",
+        to: sarvamCode(to),
+        mode: "classic-colloquial",
+        note: `word ${id} repair`,
+      }),
+    );
+    if (misplacedLanguages(extraction).length > 0) {
+      throw new ExtractionError("The reading could not be put into every reading language.");
+    }
   }
 
   const record = buildWordRecord({
@@ -138,6 +213,7 @@ export async function processWord(input: {
     urgentProbability: weighed.urgent.type === "noul" ? weighed.urgent.noul : undefined,
     moodScore: weighed.mood.type === "score" ? weighed.mood.score : undefined,
     now,
+    spoken,
     audioType: baseType(input.mime),
   });
   record.timings = { hearMs, readMs, totalMs: Date.now() - started };

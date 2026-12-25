@@ -270,25 +270,28 @@ export default function Home() {
                   She speaks hers. You read yours.
                 </h2>
                 <p className="mt-6 max-w-lg text-lg leading-8 text-ink-soft">
-                  Amma leaves word in Telugu. You read it in English, your
-                  cousin in Hindi, an aunt in Tamil, each beside her own words
-                  in her own script. Every person picks a language once, and
-                  the family stays one conversation.
+                  Amma leaves word in Telugu, or in any of ten Indian
+                  languages. You read it in English, your cousin in Hindi, an
+                  aunt in Tamil, each beside her own words in her own script.
+                  Every person picks a language once, and the family stays one
+                  conversation.
                 </p>
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-faint">
-                  The operator speaks
+                  The operator listens in. Pick one to try her dial.
                 </p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {OPERATOR_LANGUAGES.map((language) => (
-                    <li
-                      key={language.code}
-                      lang={language.tag}
-                      title={language.name}
-                      className="rounded-full bg-leaf-tint px-4 py-2 font-display text-lg font-medium !leading-normal text-leaf"
-                    >
-                      {language.nativeName}
+                    <li key={language.code}>
+                      <Link
+                        href={`/${language.code.slice(0, 2)}/call/amma`}
+                        lang={language.tag}
+                        title={language.name}
+                        className="inline-block rounded-full bg-leaf-tint px-4 py-2 font-display text-lg font-medium !leading-normal text-leaf transition-transform duration-200 hover:-translate-y-0.5"
+                      >
+                        {language.nativeName}
+                      </Link>
                     </li>
                   ))}
                 </ul>

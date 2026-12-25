@@ -23,6 +23,12 @@ export const te: Strings = {
     te: "తెలుగు",
     ta: "తమిళం",
     kn: "కన్నడ",
+    ml: "మలయాళం",
+    mr: "మరాఠీ",
+    bn: "బెంగాలీ",
+    gu: "గుజరాతీ",
+    pa: "పంజాబీ",
+    od: "ఒడియా",
   },
   common: {
     you: "మీరు",
@@ -72,6 +78,7 @@ export const te: Strings = {
     play: (name) => `${name} మాట వినండి`,
     pause: (name) => `${name} మాట ఆపండి`,
     justIn: "ఇప్పుడే వచ్చింది",
+    spokenIn: (language) => `భాష: ${language}`,
   },
   connect: {
     eyebrow: "మీ కాల్ కలుపుతున్నాం",

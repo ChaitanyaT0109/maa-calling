@@ -2,10 +2,18 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { UI_LANGS, isUiLang, languageInfo, type UiLang } from "@/lib/i18n";
+import {
+  SPEECH_LANGS,
+  UI_LANGS,
+  isSpeechLang,
+  isUiLang,
+  speechInfo,
+  type SpeechLang,
+} from "@/lib/i18n";
 
 /**
- * Choose the language you read in.
+ * Choose the language you read in. On the elder's screen it lists every
+ * language she can speak to the operator in.
  * It is the browser's own menu, so it works with a keyboard, a screen reader
  * and a phone's native picker. Changing it reloads the same page in the new
  * language, with the usual page transition.
@@ -14,23 +22,27 @@ export function LanguageMenu({
   current,
   label,
   onDark = false,
+  speaking = false,
 }: {
-  current: UiLang;
+  current: SpeechLang;
   /** Name of the control, in the reader's language. */
   label: string;
   onDark?: boolean;
+  /** List all eleven spoken languages instead of the five reading ones. */
+  speaking?: boolean;
 }) {
+  const choices: readonly SpeechLang[] = speaking ? SPEECH_LANGS : UI_LANGS;
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
 
   const change = (next: string) => {
-    if (!isUiLang(next) || next === current) return;
+    if (!isSpeechLang(next) || !choices.includes(next) || next === current) return;
     const parts = pathname.split("/");
     // Pages that live under a language swap it; any other page opens the family page.
-    const target = isUiLang(parts[1] ?? "")
+    const target = isSpeechLang(parts[1] ?? "")
       ? ["", next, ...parts.slice(2)].join("/")
-      : `/${next}/family`;
+      : `/${isUiLang(next) ? next : "en"}/family`;
     startTransition(() => router.push(target));
   };
 
@@ -62,9 +74,9 @@ export function LanguageMenu({
         onChange={(event) => change(event.target.value)}
         className="h-10 cursor-pointer appearance-none rounded-full bg-transparent pl-8 pr-7 text-sm font-medium !leading-normal focus:outline-none sm:pl-9 sm:pr-8"
       >
-        {UI_LANGS.map((code) => (
-          <option key={code} value={code} lang={code} className="text-ink">
-            {languageInfo(code).nativeName}
+        {choices.map((code) => (
+          <option key={code} value={code} lang={speechInfo(code).tag} className="text-ink">
+            {speechInfo(code).nativeName}
           </option>
         ))}
       </select>

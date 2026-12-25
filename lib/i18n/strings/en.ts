@@ -28,6 +28,12 @@ export const en = {
     te: "Telugu",
     ta: "Tamil",
     kn: "Kannada",
+    ml: "Malayalam",
+    mr: "Marathi",
+    bn: "Bengali",
+    gu: "Gujarati",
+    pa: "Punjabi",
+    od: "Odia",
   },
   common: {
     you: "You",
@@ -77,6 +83,7 @@ export const en = {
     play: (name: string) => `Play ${name}'s message`,
     pause: (name: string) => `Pause ${name}'s message`,
     justIn: "Just arrived",
+    spokenIn: (language: string) => `Spoken in ${language}`,
   },
   connect: {
     eyebrow: "Connecting your call",

@@ -5,9 +5,9 @@ import { Cord } from "@/components/brand/Cord";
 import { Avatar } from "@/components/family/Avatar";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon, LetterIcon } from "@/components/ui/Icons";
-import { nameIn, ownLang } from "@/lib/domain/display";
+import { nameIn } from "@/lib/domain/display";
 import type { Member } from "@/lib/domain/types";
-import { getStrings, type UiLang } from "@/lib/i18n";
+import { getStrings, speechInfo, type SpeechLang, type UiLang } from "@/lib/i18n";
 import { Modal } from "./Modal";
 
 type Phase = "writing" | "sending" | "sent";
@@ -17,6 +17,8 @@ interface ReplyProps {
   you: Member;
   elder: Member;
   lang: UiLang;
+  /** The language the elder will hear it in: the one she last spoke. */
+  into: SpeechLang;
 }
 
 /**
@@ -44,6 +46,7 @@ function Reply({
   you,
   elder,
   lang,
+  into,
 }: ReplyProps & { titleId: string }) {
   const [phase, setPhase] = useState<Phase>("writing");
   const [text, setText] = useState("");
@@ -53,7 +56,7 @@ function Reply({
   const t = getStrings(lang);
   const elderName = nameIn(elder, lang);
   // The language the elder will hear it in, named in the reader's language.
-  const heardIn = t.languages[ownLang(elder)];
+  const heardIn = t.languages[into];
 
   // Set on every mount: in development React mounts, unmounts and mounts
   // again, and the flag has to end up true.
@@ -73,7 +76,7 @@ function Reply({
       const response = await fetch("/api/replies", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ toId: elder.id, text, lang }),
+        body: JSON.stringify({ toId: elder.id, text, lang, into }),
       });
       await travel;
       if (!open.current) return;
@@ -178,7 +181,7 @@ function Reply({
               {t.reply.heardAs(heardIn)}
             </figcaption>
             <blockquote
-              lang={ownLang(elder)}
+              lang={speechInfo(into).tag}
               className="mt-2 font-display text-lg font-medium leading-8 text-ink"
             >
               {spoken}

@@ -28,6 +28,12 @@ export const ta: Strings = {
     te: "தெலுங்கு",
     ta: "தமிழ்",
     kn: "கன்னடம்",
+    ml: "மலையாளம்",
+    mr: "மராத்தி",
+    bn: "வங்காளம்",
+    gu: "குஜராத்தி",
+    pa: "பஞ்சாபி",
+    od: "ஒடியா",
   },
   common: {
     you: "நீங்கள்",
@@ -77,6 +83,7 @@ export const ta: Strings = {
     play: (name) => `${name} செய்தியைக் கேளுங்கள்`,
     pause: (name) => `${name} செய்தியை நிறுத்துங்கள்`,
     justIn: "இப்போது வந்தது",
+    spokenIn: (language) => `மொழி: ${language}`,
   },
   connect: {
     eyebrow: "உங்கள் அழைப்பு இணைக்கப்படுகிறது",

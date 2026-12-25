@@ -13,7 +13,15 @@
  */
 import { comingDays, postmarkFor } from "../domain/when";
 import type { Member, Word } from "../domain/types";
-import { UI_LANGS, uiLangFor, type Localized, type UiLang } from "../i18n/languages";
+import {
+  UI_LANGS,
+  isUiLang,
+  speechInfo,
+  speechLangFor,
+  type Localized,
+  type SpeechLang,
+  type UiLang,
+} from "../i18n/languages";
 import { decideCallTime } from "../rules/callTime";
 import { decideUrgency } from "../rules/urgency";
 
@@ -67,36 +75,33 @@ export const WORD_CARD_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-const LANGUAGE_NAMES: Record<UiLang, string> = {
-  en: "English",
-  hi: "Hindi",
-  te: "Telugu",
-  ta: "Tamil",
-  kn: "Kannada",
-};
-
 export function wordCardPrompt(input: {
   from: Member;
   to: Member;
   transcript: string;
   now: Date;
+  /** The language the message was spoken in. Left out, it is the speaker's usual one. */
+  spoken?: SpeechLang;
 }): { system: string; user: string } {
-  const spoken = LANGUAGE_NAMES[uiLangFor(input.from.lang)];
+  const spoken = speechInfo(input.spoken ?? speechLangFor(input.from.lang)).name;
   const days = comingDays(input.now)
     .map((day) => `${day.offset} = ${day.label}${day.offset === 0 ? " (today)" : ""}`)
     .join("\n");
 
   const system = [
     "You help a family read a short voice message that an elder left for a younger family member.",
-    "You are given who spoke, who it is for, and the speech-to-text transcript in the speaker's language. English words may appear in Latin letters. Reply with JSON only.",
+    "You are given who spoke, who it is for, the language spoken, and the speech-to-text transcript in that language. It may be any Indian language. English words may appear in Latin letters. Reply with JSON only.",
     "",
     "translation: the whole message in English (en), Hindi (hi), Telugu (te), Tamil (ta) and Kannada (kn), each in its own script.",
     "- Write it as the speaker would say it herself or himself: first person, warm, everyday speech, never formal.",
     "- The speaker is talking to the listener. A word of address at the start is the speaker calling the listener. It is never the speaker's own name, and the speaker's name must not appear unless it was said.",
-    "- Elders often call a child by a pet name that literally means something else: Telugu 'nanna', 'kanna', 'bangaram', 'ra', 'talli'; Hindi 'beta', 'babu'; Tamil 'kanna', 'pa'; Kannada 'kanda', 'putta'. Never translate these as 'father', 'dad' or 'mother'.",
-    "- In English, write the pet name the speaker actually used, spelled out in Latin letters: if the transcript says 'నాన్నా', write 'Nanna,'. Do not swap it for a different pet name. In Hindi, Tamil and Kannada, use the pet name a parent would naturally use in that language (Hindi 'बेटा', Tamil 'கண்ணா', Kannada 'ಕಂದಾ').",
+    "- Elders often call a child by a pet name that literally means something else: Telugu 'nanna', 'kanna', 'bangaram', 'ra', 'talli'; Hindi 'beta', 'babu'; Tamil 'kanna', 'pa'; Kannada 'kanda', 'putta'; Malayalam 'mone', 'mole', 'kutta'; Marathi 'bala', 'raja'; Bengali 'baba', 'shona', 'khoka'; Gujarati 'beta', 'dikra'; Punjabi 'puttar'; Odia 'dhana', 'baba'. Never translate these as 'father', 'dad' or 'mother'.",
+    "- In English, write the pet name the speaker actually used, spelled out in Latin letters: if the transcript says 'నాన్నా', write 'Nanna,'; if it says 'മോനേ', write 'Mone,'. Do not swap it for a different pet name. In Hindi, Telugu, Tamil and Kannada, when that is not the language spoken, use the pet name a parent would naturally use in that language (Hindi 'बेटा', Telugu 'కన్నా', Tamil 'கண்ணா', Kannada 'ಕಂದಾ').",
+    "- In English the pet name is spelled by its sound and nothing else: 'બેટા' is 'Beta,', 'ਪੁੱਤਰ' is 'Puttar,', 'বাবা' is 'Baba,'. Never put 'son', 'dear', 'child' or 'bhai' in its place.",
+    "- Write times the way people say them: '6 in the evening' or '6 PM'. Never the 24-hour clock in the message itself.",
     "- An elder speaks to a child informally. Keep that register throughout each language (in Hindi the 'तुम' forms, never 'आप'; in Kannada 'ನೀನು' forms).",
-    "- Every one of the five languages must be filled in, each in its own script, with no Latin letters except for English words the speaker used.",
+    "- Every one of the five languages must be filled in, each in its own script, with no Latin letters except for English words the speaker used. hi is written in Devanagari, te in Telugu script, ta in Tamil script, kn in Kannada script. Never copy one language's text into another language's place, even when the message was spoken in one of them.",
+    "- A request stays a direct request in every language, in the plain form a parent uses with a child: Telugu 'ఫోన్ చెయ్యి', 'చెప్పు'; Hindi 'फ़ोन करना', 'बताना'; Tamil 'போன் பண்ணு', 'சொல்லு'; Kannada 'ಫೋನ್ ಮಾಡು', 'ಹೇಳು'. Never turn it into a noun such as 'calling' or 'telling'.",
     "- A request such as 'phone me' or 'call once' is addressed to the listener. Keep it as a request to the listener.",
     "- Keep names of people, places, festivals and food as they are. Add nothing that was not said.",
     "",
@@ -114,7 +119,8 @@ export function wordCardPrompt(input: {
   ].join("\n");
 
   const user = [
-    `Speaker: ${input.from.name.en}${input.from.kin ? `, the listener's ${input.from.kin}` : ""}, in ${input.from.place.en}. Speaks ${spoken}.`,
+    `Speaker: ${input.from.name.en}${input.from.kin ? `, the listener's ${input.from.kin}` : ""}, in ${input.from.place.en}.`,
+    `Language spoken: ${spoken}.`,
     `Listener: ${input.to.name.en}, in ${input.to.place.en}.`,
     "",
     "Days, counted in India time:",
@@ -156,6 +162,75 @@ function isLocalized(value: unknown): value is Localized {
       return typeof text === "string" && text.trim() !== "";
     })
   );
+}
+
+/** The Unicode block each reading language is written in. English is checked the other way round. */
+const SCRIPT_BLOCK: Record<Exclude<UiLang, "en">, [number, number]> = {
+  hi: [0x0900, 0x097f],
+  te: [0x0c00, 0x0c7f],
+  ta: [0x0b80, 0x0bff],
+  kn: [0x0c80, 0x0cff],
+};
+
+/** How much of a text's Indian-script lettering falls in one block, 0 to 1. */
+function shareInBlock(text: string, [low, high]: [number, number]): { share: number; letters: number } {
+  let indic = 0;
+  let own = 0;
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    // The danda is shared by every Indian script, so it says nothing.
+    if (code < 0x0900 || code > 0x0d7f || code === 0x0964 || code === 0x0965) continue;
+    indic += 1;
+    if (code >= low && code <= high) own += 1;
+  }
+  return { share: indic === 0 ? 0 : own / indic, letters: indic };
+}
+
+/** True when a piece of text is written in the script its language uses. */
+export function inOwnScript(text: string, lang: UiLang): boolean {
+  if (lang === "en") {
+    const latin = [...text].filter((ch) => /[a-z]/i.test(ch)).length;
+    const { letters } = shareInBlock(text, [0, 0]);
+    return latin > 0 && letters <= latin / 4;
+  }
+  const { share, letters } = shareInBlock(text, SCRIPT_BLOCK[lang]);
+  return letters > 0 && share >= 0.8;
+}
+
+/**
+ * The reading languages whose text is in the wrong script somewhere in a
+ * reading. A model sometimes copies one language into another's place, most
+ * often the language that was spoken. That must never reach a card.
+ */
+export function misplacedLanguages(extraction: WordCardExtraction): UiLang[] {
+  const texts = [extraction.translation, ...extraction.ask_about];
+  return UI_LANGS.filter((lang) => texts.some((text) => !inOwnScript(text[lang], lang)));
+}
+
+/**
+ * Rewrites the misplaced languages from the English reading, with whatever
+ * translator is handed in. The English reading is the one a model gets right
+ * most reliably, so it is the safe thing to work from.
+ */
+export async function repairReading(
+  extraction: WordCardExtraction,
+  wrong: UiLang[],
+  translate: (english: string, to: UiLang) => Promise<string>,
+): Promise<WordCardExtraction> {
+  const fix = async (text: Localized): Promise<Localized> => {
+    const fixed = { ...text };
+    for (const lang of wrong) {
+      if (lang !== "en" && !inOwnScript(text[lang], lang)) {
+        fixed[lang] = await translate(text.en, lang);
+      }
+    }
+    return fixed;
+  };
+  return {
+    ...extraction,
+    translation: await fix(extraction.translation),
+    ask_about: await Promise.all(extraction.ask_about.map(fix)),
+  };
 }
 
 export class ExtractionError extends Error {
@@ -204,10 +279,15 @@ export function buildWordRecord(input: {
   moodScore?: number;
   now: Date;
   audioType?: string;
+  /** The language the message was spoken in. Left out, it is the speaker's usual one. */
+  spoken?: SpeechLang;
 }): WordRecord {
-  const own = uiLangFor(input.from.lang);
-  // Her own words are never replaced by a model's rewrite of them.
-  const translation: Localized = { ...input.extraction.translation, [own]: input.transcript };
+  const spoken = input.spoken ?? speechLangFor(input.from.lang);
+  // Her own words are never replaced by a model's rewrite of them. When she
+  // spoke one of the reading languages, that reading is simply what she said.
+  const translation: Localized = isUiLang(spoken)
+    ? { ...input.extraction.translation, [spoken]: input.transcript }
+    : { ...input.extraction.translation };
 
   let bestTime: Localized | undefined;
   const proposed = input.extraction.call_time;
@@ -227,8 +307,10 @@ export function buildWordRecord(input: {
     }
   }
 
+  // The emergency words are listed in a few languages only. The English
+  // reading is checked beside her own words, so the rule holds in all of them.
   const urgency = decideUrgency({
-    text: input.transcript,
+    text: `${input.transcript}\n${input.extraction.translation.en}`,
     urgentProbability: input.urgentProbability,
   });
 
@@ -243,6 +325,7 @@ export function buildWordRecord(input: {
     postmark: postmarkFor(input.from.place.en, input.now),
     durationSec: Math.max(1, Math.round(input.durationSec)),
     original: input.transcript,
+    spokenLang: spoken,
     translation,
     askAbout: input.extraction.ask_about.map((text) => ({ text, from: "this message" as const })),
     bestTime,

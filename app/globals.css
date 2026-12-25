@@ -125,7 +125,13 @@ body {
 :lang(te),
 :lang(hi),
 :lang(ta),
-:lang(kn) {
+:lang(kn),
+:lang(ml),
+:lang(mr),
+:lang(bn),
+:lang(gu),
+:lang(pa),
+:lang(or) {
   line-height: 1.7;
 }
 

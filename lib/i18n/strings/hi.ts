@@ -23,6 +23,12 @@ export const hi: Strings = {
     te: "तेलुगु",
     ta: "तमिल",
     kn: "कन्नड़",
+    ml: "मलयालम",
+    mr: "मराठी",
+    bn: "बांग्ला",
+    gu: "गुजराती",
+    pa: "पंजाबी",
+    od: "ओड़िया",
   },
   common: {
     you: "आप",
@@ -72,6 +78,7 @@ export const hi: Strings = {
     play: (name) => `${name} का संदेश सुनें`,
     pause: (name) => `${name} का संदेश रोकें`,
     justIn: "अभी आया",
+    spokenIn: (language) => `भाषा: ${language}`,
   },
   connect: {
     eyebrow: "आपकी कॉल जोड़ी जा रही है",

@@ -8,20 +8,21 @@ import { LanguageMenu } from "@/components/site/LanguageMenu";
 import { ShieldIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
 import { elders, family } from "@/lib/fixtures/family";
-import { UI_LANGS, getStrings, isUiLang } from "@/lib/i18n";
+import { SPEECH_LANGS, isSpeechLang, isUiLang } from "@/lib/i18n";
+import { elderStrings } from "@/lib/i18n/elder";
 
 export const metadata: Metadata = { title: "Talk to the operator" };
 
 export function generateStaticParams() {
-  return UI_LANGS.flatMap((lang) =>
+  return SPEECH_LANGS.flatMap((lang) =>
     elders.map((elder) => ({ lang, elder: elder.id })),
   );
 }
 
 /**
- * The elder's screen. It opens in the elder's own language; the menu in the
- * corner is there to show the same screen in the other languages the
- * operator speaks.
+ * The elder's screen. It opens in the elder's own language. The menu in the
+ * corner changes it to any language the operator speaks, and the dial then
+ * listens in that language.
  */
 export default function ElderCallPage({
   params,
@@ -41,34 +42,37 @@ async function ElderCall({
 }: Pick<PageProps<"/[lang]/call/[elder]">, "params">) {
   const { lang, elder: elderId } = await params;
   const elder = elders.find((member) => member.id === elderId);
-  if (!elder || !isUiLang(lang)) notFound();
+  if (!elder || !isSpeechLang(lang)) notFound();
 
-  const t = getStrings(lang);
+  const t = elderStrings(lang);
+  // Names are written in the five reading languages. In the others the
+  // greeting and the confirmation do without them.
+  const reading = isUiLang(lang) ? lang : undefined;
   // Only plain strings can cross to the client component.
   const dialCopy = {
-    press: t.elder.press,
-    pressHint: t.elder.pressHint,
-    dialling: t.elder.dialling,
-    listening: t.elder.listening,
-    listeningHint: t.elder.listeningHint,
-    hangUp: t.elder.hangUp,
-    sending: t.elder.sending,
-    sent: t.elder.sent(nameIn(family.you, lang)),
-    micBlocked: t.elder.micBlocked,
-    notHeard: t.elder.notHeard,
-    failed: t.elder.failed,
+    press: t.press,
+    pressHint: t.pressHint,
+    dialling: t.dialling,
+    listening: t.listening,
+    listeningHint: t.listeningHint,
+    hangUp: t.hangUp,
+    sending: t.sending,
+    sent: t.sent(reading ? nameIn(family.you, reading) : undefined),
+    micBlocked: t.micBlocked,
+    notHeard: t.notHeard,
+    failed: t.failed,
   };
 
   return (
     <>
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-5 py-5 sm:px-8">
         <Logo />
-        <LanguageMenu current={lang} label={t.nav.language} />
+        <LanguageMenu current={lang} label={t.language} speaking />
       </header>
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center px-5 py-6 sm:px-8">
         <p className="mb-8 animate-rise font-display text-2xl text-ink-soft sm:text-3xl">
-          {t.elder.greeting(elder.name[lang])}
+          {t.greeting(reading ? elder.name[reading] : undefined)}
         </p>
         <OperatorDial copy={dialCopy} lang={lang} elderId={elder.id} />
       </div>
@@ -76,7 +80,7 @@ async function ElderCall({
       <footer className="mx-auto w-full max-w-3xl px-5 pb-8 sm:px-8">
         <p className="flex items-center justify-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-center text-lg text-ink-soft shadow-card">
           <ShieldIcon size={24} className="shrink-0 text-leaf" />
-          {t.elder.safety}
+          {t.safety}
         </p>
       </footer>
     </>

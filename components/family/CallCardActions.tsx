@@ -5,7 +5,7 @@ import { ConnectDialog } from "@/components/motion/ConnectDialog";
 import { ReplyDialog } from "@/components/motion/ReplyDialog";
 import { Button } from "@/components/ui/Button";
 import { LetterIcon, PhoneIcon } from "@/components/ui/Icons";
-import { nameIn } from "@/lib/domain/display";
+import { nameIn, ownLang } from "@/lib/domain/display";
 import type { Member, Word } from "@/lib/domain/types";
 import { getStrings, type UiLang } from "@/lib/i18n";
 
@@ -54,6 +54,7 @@ export function CallCardActions({
         you={you}
         elder={from}
         lang={lang}
+        into={word.spokenLang ?? ownLang(from)}
       />
     </>
   );

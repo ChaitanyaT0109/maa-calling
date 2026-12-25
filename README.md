@@ -8,13 +8,15 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
-**Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. Open [Amma's side](https://maa-calling.vercel.app/te/call/amma), press the dial and say a few words in Telugu, which is Amma's language in the sample family. Then open the [family page](https://maa-calling.vercel.app/en/family) in the same browser: your message is there as a call card, in your own voice. What you record is on a private line that only your browser can see.
+**Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. Open [Amma's side](https://maa-calling.vercel.app/te/call/amma), pick the language you speak from the menu at the top (ten Indian languages and English), press the dial and say a few words. Then open the [family page](https://maa-calling.vercel.app/en/family) in the same browser: your message is there as a call card, in your own voice. What you record is on a private line that only your browser can see.
 
 > Status: day 1 of 5. The core loop works end to end on the real APIs: an elder presses the dial and speaks, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`). The operator who talks back now exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line. This README is updated every day.
 >
 > Live check, 25 Dec: `npm run smoke` reached Sarvam 105B, Prism, Mayura, Bulbul (both voices) and Saaras in one run, for 0.66 credits. A Telugu sentence spoken by Bulbul came back from Saaras word for word.
 >
 > Live check of the pipeline, 25 Dec: a 7 second Telugu clip became a finished card in 1.4 to 2.3 seconds, for about 0.07 credits. The same clip played into the browser's own recorder went through the dial as well.
+>
+> Live check of the languages, 25 Dec: a sentence spoken by Bulbul in each of the ten Indian languages was sent through the dial's pipeline. All ten were written down in their own script, gave the right call time, and read correctly in English ("Mone, call me on Sunday evening at 6 PM", from Malayalam). The run also caught the model putting Kannada text in the Hindi and Telugu places, which is now checked for on every card.
 >
 > Live check of the hosted copy, 25 Dec: on maa-calling.vercel.app the same clip was heard and read in 1.6 seconds on the server, and the dial showed "your word is on its way" 2.3 seconds after it was pressed to stop. A second visitor asking for that clip got "not found".
 
@@ -31,11 +33,23 @@ Swap `en` for `hi`, `te`, `ta` or `kn`, or use the language menu in the header.
 
 ## Languages
 
-One family can use several at once. An elder speaks her own language to the operator; each family member chooses the language they read in. Amma's Telugu stays on the card in Telugu, with the reader's language beneath it.
+One family can use several at once. An elder speaks her own language to the operator; each family member chooses the language they read in. Her words stay on the card exactly as she said them, in her own script, with the reader's language beneath.
 
-- **The operator can speak** the eleven languages that Sarvam's speech to text, text to speech, Mayura and Voice Agents all cover: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia and English.
-- **The interface is written in** English, Hindi, Telugu, Tamil and Kannada (`lib/i18n/strings`). English is the master file and its shape is type-checked against the others, so a missing line fails the build.
-- Tamil and Kannada have not yet been read by a native speaker.
+- **She can speak** any of ten Indian languages, or English: Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi and Odia. These are the ones Sarvam's speech to text, translation, text to speech and Voice Agents all cover. She picks hers from the menu on her screen, and the dial listens in it.
+- **Her screen is written in** all eleven (`lib/i18n/elder.ts`). It has one dial and about a dozen short lines.
+- **The family's screens are written in** English, Hindi, Telugu, Tamil and Kannada (`lib/i18n/strings`). English is the master file and its shape is type-checked against the others, so a missing line fails the build.
+- **A reply goes back in the language she last spoke.** Mayura puts what the family wrote into it.
+- **Every language stays in its own script.** A test checks each line of her screen against the Unicode block of its language, and every card is checked the same way before it is saved: a reading in the wrong script is asked for again, then rewritten by Mayura from the English reading.
+
+What has and has not been checked:
+
+| Language | Speech heard correctly (machine-spoken sample) | Screen text read by a native speaker |
+|---|---|---|
+| Telugu, Hindi | Yes | The author reads both |
+| Tamil, Kannada | Yes | Not yet |
+| Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia | Yes | Not yet |
+
+The samples were spoken by Bulbul, not by people, so real accents and noisy rooms are still untested.
 
 Colour, type, motifs and motion are written down in [docs/design-system.md](docs/design-system.md). Motion has one job: to show two people being connected.
 
@@ -61,16 +75,17 @@ The dashboard counts real calls between people, not minutes spent with the AI.
 
 `lib/pipeline/processWord.ts` does this for every message, in about two seconds:
 
-1. **Saaras v4** writes down what she said, in her own script.
+1. **Saaras v4** writes down what she said, in the script of the language she spoke.
 2. **Sarvam 105B** reads it once and returns JSON in a fixed shape: her message in all five reading languages, three things to ask her about, any time she asked to be called, and what is worth remembering.
 3. **Sarvam Prism** gives a probability that the message is urgent and a score for her mood. Steps 2 and 3 run side by side.
 4. **Rules in code** accept or drop the call time, decide urgency and build the card. Her own words always stay exactly as Saaras heard them.
+5. **Checks on the reading.** If the model's answer cannot be used it is asked for once more, so a bad answer does not lose her message. Each reading must be in its own script; one that is not is asked for again and, failing that, rewritten by Mayura.
 
 The family page checks for new word every few seconds. When one arrives, the card drops in like a letter and the postmark is stamped on it.
 
 | Route | What it does |
 |---|---|
-| `POST /api/words` | Takes a voice clip (up to 30 seconds) and returns the finished card |
+| `POST /api/words` | Takes a voice clip (up to 30 seconds) and the language spoken, and returns the finished card |
 | `GET /api/words` | The newest word, so an open page knows when to refresh |
 | `GET /api/words/[id]/audio` | Her voice clip |
 | `POST /api/calls` | Records that a real call happened, and how long it was |

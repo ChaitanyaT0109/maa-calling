@@ -8,9 +8,11 @@
  * words in English and another in Hindi.
  *
  * Sarvam can hold a full conversation (hear, speak, translate in an everyday
- * register) in the eleven languages listed in OPERATOR_LANGUAGES. The
- * interface itself is written in the five in UI_LANGS; adding another is one
- * new file in lib/i18n/strings plus one entry here.
+ * register) in the eleven languages listed in OPERATOR_LANGUAGES: ten Indian
+ * languages and English. An elder can speak any of them (SPEECH_LANGS), and
+ * her own screen is written in all eleven. The family's screens are written
+ * in the five in UI_LANGS; adding another is one new file in
+ * lib/i18n/strings plus one entry here.
  */
 import type { Lang } from "../sarvam/config";
 
@@ -72,6 +74,37 @@ export function uiLangFor(code: Lang): UiLang {
 
 export function languageInfo(lang: UiLang): LanguageInfo {
   const info = OPERATOR_LANGUAGES.find((l) => l.code === UI_TO_SARVAM[lang]);
+  if (!info) throw new Error(`No language info for "${lang}"`);
+  return info;
+}
+
+/**
+ * Every language an elder can speak to the operator in. The first five are
+ * the reading languages; the rest are the other Indian languages Sarvam's
+ * speech, translation and voice products all cover.
+ */
+export const SPEECH_LANGS = [
+  "en", "hi", "te", "ta", "kn", "ml", "mr", "bn", "gu", "pa", "od",
+] as const;
+export type SpeechLang = (typeof SPEECH_LANGS)[number];
+
+export function isSpeechLang(value: string): value is SpeechLang {
+  return (SPEECH_LANGS as readonly string[]).includes(value);
+}
+
+/** Sarvam's code for a spoken language: "ml" is "ml-IN". */
+export function speechCode(lang: SpeechLang): Lang {
+  return `${lang}-IN`;
+}
+
+/** The spoken language behind one of Sarvam's codes. */
+export function speechLangFor(code: Lang): SpeechLang {
+  const short = code.slice(0, 2);
+  return isSpeechLang(short) ? short : DEFAULT_UI_LANG;
+}
+
+export function speechInfo(lang: SpeechLang): LanguageInfo {
+  const info = OPERATOR_LANGUAGES.find((l) => l.code === speechCode(lang));
   if (!info) throw new Error(`No language info for "${lang}"`);
   return info;
 }

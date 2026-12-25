@@ -40,6 +40,7 @@ export function OperatorDial({
   elderId,
 }: {
   copy: Copy;
+  /** The language of this page, which is the language she will speak. */
   lang: string;
   /** Whose phone this is. */
   elderId: string;
@@ -90,6 +91,8 @@ export function OperatorDial({
     const type = clip.type.split(";")[0] || "audio/webm";
     form.append("audio", new File([clip], "word", { type }));
     form.append("from", elderId);
+    // She is speaking the language her page is in.
+    form.append("lang", lang);
     form.append("seconds", seconds.toFixed(1));
     try {
       const response = await fetch("/api/words", { method: "POST", body: form });
@@ -184,7 +187,7 @@ export function OperatorDial({
       <div lang={lang} className="mt-10 min-h-36" aria-live="polite">
         {phase === "idle" ? (
           <div key="idle" className="animate-rise">
-            <p className="font-display text-4xl font-semibold sm:text-5xl">
+            <p className="font-display text-4xl font-semibold !leading-[1.3] sm:text-5xl">
               {copy.press}
             </p>
             <p className="mx-auto mt-4 max-w-md text-xl text-ink-soft">
@@ -195,14 +198,14 @@ export function OperatorDial({
         {phase === "dialling" ? (
           <p
             key="dialling"
-            className="animate-rise font-display text-4xl font-semibold sm:text-5xl"
+            className="animate-rise font-display text-4xl font-semibold !leading-[1.3] sm:text-5xl"
           >
             {copy.dialling}
           </p>
         ) : null}
         {listening ? (
           <div key="listening" className="animate-rise">
-            <p className="font-display text-4xl font-semibold text-leaf sm:text-5xl">
+            <p className="font-display text-4xl font-semibold !leading-[1.3] text-leaf sm:text-5xl">
               {copy.listening}
             </p>
             <Waveform
@@ -221,7 +224,7 @@ export function OperatorDial({
         {phase === "sending" ? (
           <p
             key="sending"
-            className="animate-rise font-display text-4xl font-semibold text-leaf sm:text-5xl"
+            className="animate-rise font-display text-4xl font-semibold !leading-[1.3] text-leaf sm:text-5xl"
           >
             {copy.sending}
           </p>

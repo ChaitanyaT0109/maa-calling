@@ -6,7 +6,7 @@
  * Anything a family member reads is Localized: one text per reading
  * language. What an elder actually said is kept once, in their own words.
  */
-import type { Localized } from "../i18n/languages";
+import type { Localized, SpeechLang } from "../i18n/languages";
 import type { UrgencyLevel } from "../rules/urgency";
 import type { Lang } from "../sarvam/config";
 
@@ -40,6 +40,8 @@ export interface Word {
   durationSec: number;
   /** What was said, in the speaker's own language and script. */
   original: string;
+  /** The language it was spoken in. Left out, it is the speaker's usual language. */
+  spokenLang?: SpeechLang;
   /** The same in each reading language. */
   translation: Localized;
   /** Things worth asking about, drawn from this message and earlier calls. */

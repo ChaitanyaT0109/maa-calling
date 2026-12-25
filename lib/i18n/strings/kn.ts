@@ -28,6 +28,12 @@ export const kn: Strings = {
     te: "ತೆಲುಗು",
     ta: "ತಮಿಳು",
     kn: "ಕನ್ನಡ",
+    ml: "ಮಲಯಾಳಂ",
+    mr: "ಮರಾಠಿ",
+    bn: "ಬಂಗಾಳಿ",
+    gu: "ಗುಜರಾತಿ",
+    pa: "ಪಂಜಾಬಿ",
+    od: "ಒಡಿಯಾ",
   },
   common: {
     you: "ನೀವು",
@@ -77,6 +83,7 @@ export const kn: Strings = {
     play: (name) => `${name} ಮಾತು ಕೇಳಿ`,
     pause: (name) => `${name} ಮಾತು ನಿಲ್ಲಿಸಿ`,
     justIn: "ಈಗಷ್ಟೇ ಬಂದಿದೆ",
+    spokenIn: (language) => `ಭಾಷೆ: ${language}`,
   },
   connect: {
     eyebrow: "ನಿಮ್ಮ ಕರೆ ಜೋಡಿಸಲಾಗುತ್ತಿದೆ",

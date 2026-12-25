@@ -3,7 +3,7 @@ import { ClockIcon } from "@/components/ui/Icons";
 import { VoiceNote } from "@/components/voice/VoiceNote";
 import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
 import type { Member, Word } from "@/lib/domain/types";
-import { getStrings, type UiLang } from "@/lib/i18n";
+import { getStrings, isUiLang, speechInfo, type UiLang } from "@/lib/i18n";
 import { Avatar } from "./Avatar";
 import { CallCardActions } from "./CallCardActions";
 
@@ -35,7 +35,8 @@ export function CallCard({
   const t = getStrings(lang);
   const name = nameIn(from, lang);
   const ownName = ownScriptName(from, lang);
-  const spokenIn = ownLang(from);
+  // A word that came through the dial knows the language it was spoken in.
+  const spokenIn = word.spokenLang ?? ownLang(from);
   const needsTranslation = spokenIn !== lang;
   const percent = Math.round(word.urgency.probability * 100);
 
@@ -64,7 +65,7 @@ export function CallCard({
           <h3 className="mt-0.5 font-display text-2xl font-semibold leading-tight tracking-tight">
             {name}
             {ownName ? (
-              <span lang={spokenIn} className="text-ink-faint">
+              <span lang={ownLang(from)} className="text-ink-faint">
                 {" "}
                 {ownName}
               </span>
@@ -88,7 +89,7 @@ export function CallCard({
 
       <blockquote className="mt-6">
         <p
-          lang={spokenIn}
+          lang={speechInfo(spokenIn).tag}
           className="font-display text-[1.35rem] font-medium leading-[1.75] text-ink"
         >
           {word.original}
@@ -132,7 +133,7 @@ export function CallCard({
           <ClockIcon size={18} className="text-marigold-deep" />
           <span className="text-ink-soft">{t.card.freeAt}</span>
           <strong className="font-semibold">{word.bestTime[lang]}</strong>
-          {needsTranslation ? (
+          {needsTranslation && isUiLang(spokenIn) ? (
             <span lang={spokenIn} className="text-ink-faint">
               {word.bestTime[spokenIn]}
             </span>
@@ -145,6 +146,11 @@ export function CallCard({
       ) : null}
 
       <footer className="mt-6 flex flex-wrap items-center gap-2 border-t border-dashed border-line pt-4 text-xs text-ink-faint">
+        {word.spokenLang ? (
+          <span className="rounded-full bg-marigold-tint px-2.5 py-1 font-medium text-marigold-deep">
+            {t.card.spokenIn(t.languages[word.spokenLang])}
+          </span>
+        ) : null}
         <span className="rounded-full bg-paper-deep px-2.5 py-1 font-medium">
           {t.card.mood}: {word.mood[lang]}
         </span>

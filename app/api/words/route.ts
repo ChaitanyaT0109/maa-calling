@@ -1,13 +1,15 @@
 /**
  * Words from home.
  *
- *   POST  a voice clip an elder left (multipart: audio, from, seconds).
+ *   POST  a voice clip an elder left (multipart: audio, from, seconds, and
+ *         lang, the language she spoke, when it is not her usual one).
  *         It goes through the pipeline and comes back as a call card.
  *   GET   the newest word, so an open family page can notice an arrival.
  */
 import { wavSeconds } from "@/lib/audio/wav";
 import { baseType } from "@/lib/audio/kind";
 import { family, memberById } from "@/lib/fixtures/family";
+import { isSpeechLang } from "@/lib/i18n";
 import { NothingHeardError, processWord } from "@/lib/pipeline/processWord";
 import { ExtractionError } from "@/lib/pipeline/wordCard";
 import { BudgetError } from "@/lib/sarvam/ledger";
@@ -44,6 +46,10 @@ export async function POST(request: Request) {
     return problem(400, "no_audio", "The form needs an audio file.");
   }
   if (!from) return problem(400, "unknown_elder", `Nobody here is called "${fromId}".`);
+  const lang = String(form.get("lang") ?? "");
+  if (lang !== "" && !isSpeechLang(lang)) {
+    return problem(400, "unknown_language", `The operator does not speak "${lang}".`);
+  }
   if (audio.size > MAX_BYTES) return problem(413, "too_large", "The clip is over 4 MB.");
 
   const bytes = new Uint8Array(await audio.arrayBuffer());
@@ -77,6 +83,7 @@ export async function POST(request: Request) {
       seconds,
       from,
       to: memberById(String(form.get("to") ?? family.you.id)),
+      spoken: lang === "" ? undefined : lang,
     });
     await store.addWord(line, record, bytes);
     return Response.json({ id: record.id, word: record });
