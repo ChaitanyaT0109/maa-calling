@@ -63,7 +63,7 @@ export const hi: Strings = {
     pause: (name) => `${name} का संदेश रोकें`,
   },
   connect: {
-    eyebrow: "ट्रंक कॉल बुकिंग",
+    eyebrow: "आपकी कॉल जोड़ी जा रही है",
     finding: (name, place) => `${place} में ${name} की लाइन ढूँढ रहे हैं`,
     joining: (from, to) => `${from} को ${to} से जोड़ रहे हैं`,
     open: "लाइन जुड़ गई।",
@@ -71,7 +71,7 @@ export const hi: Strings = {
     wait: "एक पल। ऑपरेटर आपकी लाइन जोड़ रही है।",
     ask: "ये पूछिए",
     ring: (name) => `अभी ${name} को कॉल करें`,
-    stepped: "ट्रंक कॉल लाइन से हट गई है। यह बातचीत सिर्फ़ आप दोनों की है।",
+    stepped: "ऑपरेटर लाइन से हट गई है। यह बातचीत सिर्फ़ आप दोनों की है।",
     markDone: "बात हो गई। पूरा करें",
   },
   reply: {

@@ -89,12 +89,12 @@ export function VoiceNote({
         onClick={toggle}
         aria-label={playing ? pauseLabel : playLabel}
         aria-pressed={playing}
-        className={`relative flex size-13 shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-105 active:scale-95 ${dark ? "bg-marigold text-ink" : "bg-kumkum text-white shadow-[0_8px_20px_-8px_rgb(191_53_32/0.8)]"}`}
+        className={`relative flex size-13 shrink-0 items-center justify-center rounded-full transition-transform duration-200 hover:scale-105 active:scale-95 ${dark ? "bg-marigold text-ink" : "bg-leaf text-paper shadow-[0_8px_20px_-8px_rgb(30_75_58/0.7)]"}`}
       >
         {!playing && progress === 0 ? (
           <span
             aria-hidden="true"
-            className={`absolute inset-0 animate-ring rounded-full ${dark ? "bg-marigold" : "bg-kumkum"}`}
+            className={`absolute inset-0 animate-ring rounded-full ${dark ? "bg-marigold" : "bg-leaf"}`}
           />
         ) : null}
         <span className="relative">
@@ -106,7 +106,7 @@ export function VoiceNote({
         progress={progress}
         playing={playing}
         className="min-w-0 flex-1"
-        playedClass={dark ? "bg-marigold" : "bg-kumkum"}
+        playedClass={dark ? "bg-marigold" : "bg-leaf"}
         restClass={dark ? "bg-paper/25" : "bg-ink/20"}
       />
       <span

@@ -10,7 +10,8 @@ import type { Localized } from "../i18n/languages";
 import type { UrgencyLevel } from "../rules/urgency";
 import type { Lang } from "../sarvam/config";
 
-export type Tone = "marigold" | "kumkum" | "leaf" | "ink";
+/** Avatar colours. None is red: red is kept for the call button. */
+export type Tone = "marigold" | "deep" | "leaf" | "ink";
 
 export interface Member {
   id: string;

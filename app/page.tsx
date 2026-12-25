@@ -1,9 +1,11 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Cord } from "@/components/brand/Cord";
 import { DialMark } from "@/components/brand/DialMark";
 import { Avatar } from "@/components/family/Avatar";
 import { CallCard } from "@/components/family/CallCard";
 import { RadioCard } from "@/components/family/RadioCard";
+import { Opening } from "@/components/motion/Opening";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { ButtonLink } from "@/components/ui/Button";
@@ -81,12 +83,16 @@ const promises = [
   },
 ];
 
+/** Stagger for the hero, as a variable so the opening can hold it back. */
+const after = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+
 export default function Home() {
   const word = family.words[0];
   const amma = memberById(word.fromId);
 
   return (
     <>
+      <Opening />
       <SiteHeader />
       <main className="flex-1">
         {/* Hero */}
@@ -94,30 +100,30 @@ export default function Home() {
           <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-14 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:pb-28 lg:pt-16">
             <div className="lg:pt-8">
               <p
-                lang="te"
-                className="animate-rise font-display text-2xl font-semibold text-kumkum sm:text-3xl"
+                lang="hi"
+                className="animate-rise font-display text-2xl font-semibold !leading-snug text-marigold-deep sm:text-3xl"
               >
-                అమ్మ మాట, అమ్మ గొంతులోనే.
+                माँ की बात, माँ की आवाज़ में।
               </p>
               <h1
                 className="mt-4 animate-rise font-display text-[2.6rem] font-semibold leading-[1.08] tracking-tight sm:text-6xl"
-                style={{ animationDelay: "80ms" }}
+                style={after(80)}
               >
                 The operator is back. This time she speaks your mother&apos;s
                 language.
               </h1>
               <p
                 className="mt-6 max-w-xl animate-rise text-lg leading-8 text-ink-soft"
-                style={{ animationDelay: "160ms" }}
+                style={after(160)}
               >
                 Families once booked a trunk call through an operator and
-                waited to be connected. Trunk Call brings her back as an AI
+                waited to be connected. Maa Calling brings her back as an AI
                 whose only job is to get two people talking, then get off the
                 line.
               </p>
               <div
                 className="mt-9 flex animate-rise flex-col gap-3 sm:flex-row"
-                style={{ animationDelay: "240ms" }}
+                style={after(240)}
               >
                 <ButtonLink href="/en/family" variant="call" size="xl">
                   <PhoneIcon size={22} />
@@ -130,7 +136,7 @@ export default function Home() {
 
               <p
                 className="mt-6 flex animate-rise flex-wrap items-center gap-x-2 gap-y-2 text-sm text-ink-faint"
-                style={{ animationDelay: "280ms" }}
+                style={after(280)}
               >
                 <span>Read it in</span>
                 {UI_LANGS.map((code) => (
@@ -148,7 +154,7 @@ export default function Home() {
               {/* The one idea, drawn: two people and the cord between them. */}
               <div
                 className="mt-12 flex max-w-lg animate-rise items-center gap-3"
-                style={{ animationDelay: "320ms" }}
+                style={after(320)}
               >
                 <div className="flex flex-col items-center gap-1.5">
                   <Avatar member={amma} size="md" />
@@ -170,7 +176,7 @@ export default function Home() {
 
             <div
               className="relative animate-rise lg:pl-4"
-              style={{ animationDelay: "200ms" }}
+              style={after(200)}
             >
               <div
                 aria-hidden="true"
@@ -237,7 +243,7 @@ export default function Home() {
                 >
                   {index + 1}
                 </span>
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-kumkum-tint text-kumkum">
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-marigold-tint text-marigold-deep">
                   <step.icon size={24} />
                 </span>
                 <h3 className="mt-5 font-display text-2xl font-semibold tracking-tight">
@@ -324,7 +330,7 @@ export default function Home() {
                 call mattered.
               </p>
               <p className="mt-4 max-w-lg text-lg leading-8 text-ink-soft">
-                Calling is free now, and somehow we call less. Trunk Call puts a
+                Calling is free now, and somehow we call less. Maa Calling puts a
                 little of that ceremony back: someone asks for you by name, and
                 a time is kept.
               </p>
@@ -336,7 +342,7 @@ export default function Home() {
                 <div className="flex items-center justify-between border-b-2 border-dashed border-line pb-4">
                   <div>
                     <p className="text-[0.7rem] font-bold uppercase tracking-[0.24em] text-ink-faint">
-                      Trunk call booking slip
+                      Maa Calling booking slip
                     </p>
                     <p className="mt-1 font-display text-2xl font-semibold">
                       No. 2026
@@ -426,8 +432,8 @@ export default function Home() {
         {/* Close */}
         <section className="px-5 pb-20 sm:px-8 lg:pb-28">
           <div className="reveal grain muggu mx-auto w-full max-w-6xl rounded-[2.5rem] border border-line bg-marigold-tint px-6 py-16 text-center sm:py-20">
-            <p lang="te" className="font-display text-3xl font-semibold text-kumkum">
-              ఇంటికి ఫోన్ చెయ్యండి.
+            <p lang="hi" className="font-display text-3xl font-semibold text-leaf">
+              घर फ़ोन कर लेना।
             </p>
             <h2 className="mx-auto mt-3 max-w-2xl font-display text-5xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
               Call home.

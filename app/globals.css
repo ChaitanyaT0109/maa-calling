@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 /*
- * Trunk Call design tokens.
+ * Maa Calling design tokens.
  * The palette comes from an Indian doorway: cream paper, mango-leaf green,
  * marigold, and kumkum red. See docs/design-system.md for how each is used.
  */
 @theme inline {
   /* Paper and ink */
-  --color-paper: #fbf5e6;
-  --color-paper-deep: #f4ead2;
-  --color-card: #fffcf4;
-  --color-line: #e6dabe;
+  --color-paper: #f7efdc;
+  --color-paper-deep: #efe3c8;
+  --color-card: #fffdf8;
+  --color-line: #e0d2b2;
   --color-ink: #2a211b;
-  --color-ink-soft: #5f5445;
-  --color-ink-faint: #746853;
+  --color-ink-soft: #5a4f41;
+  --color-ink-faint: #6b604c;
 
   /* Mango leaf: calm fields, "connected", success */
   --color-leaf: #1e4b3a;
@@ -22,10 +22,10 @@
 
   /* Marigold: warmth, highlights, the radio */
   --color-marigold: #f2a31b;
-  --color-marigold-deep: #a35f00;
+  --color-marigold-deep: #8a4f00;
   --color-marigold-tint: #fce9be;
 
-  /* Kumkum: the one action that matters, calling */
+  /* Kumkum: the one action that matters, calling. Nothing else you can press is red. */
   --color-kumkum: #bf3520;
   --color-kumkum-deep: #9e2a18;
   --color-kumkum-tint: #f9ddd3;
@@ -273,7 +273,179 @@ dialog.modal[open]::backdrop {
   }
 }
 
+/*
+ * The opening. The phone rings with "Maa calling", the call is answered, and
+ * the screen lifts away to show the page. It is all CSS, so it plays before
+ * any script loads. app/layout.tsx marks later visits in the same session as
+ * opened, and components/motion/Opening.tsx lets a tap or a key answer early.
+ */
+@property --d {
+  syntax: "<time>";
+  inherits: false;
+  initial-value: 0ms;
+}
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background-color: var(--color-leaf);
+  color: var(--color-paper);
+  cursor: pointer;
+  animation: opening-lift 0.75s cubic-bezier(0.7, 0, 0.2, 1) 1.8s forwards;
+}
+.opening.opening-skip {
+  animation: opening-lift 0.5s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+html[data-opened] .opening {
+  display: none;
+}
+.opening-pop {
+  animation: opening-pop 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.opening-ring {
+  opacity: 0;
+  animation: opening-ring 0.75s ease-out 0.25s 2;
+}
+.opening-ring-late {
+  animation-delay: 0.6s;
+}
+.opening-name {
+  animation: opening-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
+}
+.opening-status {
+  animation: opening-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+}
+.opening-status-ringing {
+  animation: opening-out 0.2s ease 1.35s forwards;
+}
+.opening-status-open {
+  opacity: 0;
+  animation: opening-in 0.25s ease 1.4s forwards;
+}
+.opening-dot {
+  animation: opening-blink 0.9s ease-in-out infinite;
+}
+.opening-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.opening-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.opening-answer {
+  animation:
+    opening-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards,
+    opening-shake 0.5s ease-in-out 0.35s 2,
+    opening-press 0.4s ease 1.35s forwards;
+}
+@keyframes opening-lift {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+@keyframes opening-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes opening-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes opening-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+@keyframes opening-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-14deg);
+  }
+  40% {
+    transform: rotate(12deg);
+  }
+  60% {
+    transform: rotate(-9deg);
+  }
+  80% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes opening-press {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: scale(1.1);
+    background-color: var(--color-paper);
+    color: var(--color-leaf);
+  }
+}
+@keyframes opening-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes opening-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes opening-blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/*
+ * While the opening plays, the page underneath waits, then rises as the
+ * screen lifts. Stagger is set per element with --d (see app/page.tsx).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-opened]) body:has(.opening) {
+    --opening-wait: 1.8s;
+  }
+}
+.animate-rise {
+  animation-delay: calc(var(--d, 0ms) + var(--opening-wait, 0ms));
+}
+.animate-draw {
+  animation-delay: calc(0.3s + var(--opening-wait, 0ms));
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .opening {
+    display: none;
+  }
   .cord-pulse {
     display: none;
   }

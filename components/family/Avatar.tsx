@@ -1,7 +1,7 @@
 import type { Member, Tone } from "@/lib/domain/types";
 
 const tones: Record<Tone, string> = {
-  kumkum: "bg-kumkum-tint text-kumkum-deep ring-kumkum/25",
+  deep: "bg-leaf text-paper ring-leaf/30",
   leaf: "bg-leaf-tint text-leaf ring-leaf/25",
   marigold: "bg-marigold-tint text-marigold-deep ring-marigold/40",
   ink: "bg-paper-deep text-ink ring-ink/15",

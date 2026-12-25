@@ -123,23 +123,24 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
           </div>
 
           <aside className="space-y-6">
+            {/* The one deep green block on this page: the week, in real calls. */}
             <section
-              className="animate-rise rounded-card border border-line bg-card p-6 shadow-card"
+              className="grain animate-rise rounded-card bg-leaf p-6 text-paper shadow-card"
               style={{ animationDelay: "140ms" }}
               aria-labelledby="week"
             >
               <h2
                 id="week"
-                className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint"
+                className="text-xs font-semibold uppercase tracking-[0.2em] text-marigold"
               >
                 {t.family.weekTitle}
               </h2>
               <div className="mt-4 flex items-end gap-6">
                 <p>
-                  <span className="font-display text-6xl font-semibold !leading-none text-leaf">
+                  <span className="font-display text-6xl font-semibold !leading-none text-marigold">
                     {family.week.realCalls}
                   </span>
-                  <span className="mt-1 block text-sm text-ink-soft">
+                  <span className="mt-1 block text-sm text-paper/80">
                     {t.family.realCalls}
                   </span>
                 </p>
@@ -147,15 +148,15 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
                   <span className="font-display text-6xl font-semibold !leading-none">
                     {family.week.minutesTogether}
                   </span>
-                  <span className="mt-1 block text-sm text-ink-soft">
+                  <span className="mt-1 block text-sm text-paper/80">
                     {t.family.minutesTogether}
                   </span>
                 </p>
               </div>
-              <p className="mt-4 rounded-xl bg-marigold-tint px-3.5 py-2.5 text-sm font-medium text-marigold-deep">
+              <p className="mt-4 rounded-xl bg-marigold px-3.5 py-2.5 text-sm font-semibold text-ink">
                 {t.family.streak(family.week.streakWeeks)}
               </p>
-              <p className="mt-3 text-xs leading-5 text-ink-faint">
+              <p className="mt-3 text-xs leading-5 text-paper/70">
                 {t.family.notCounted}
               </p>
             </section>
@@ -196,7 +197,7 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
                   const withMember = memberById(call.withId);
                   return (
                     <li key={call.id} className="flex gap-3.5">
-                      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-kumkum-tint text-kumkum">
+                      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl bg-marigold-tint text-marigold-deep">
                         <ClockIcon size={20} />
                       </span>
                       <div className="min-w-0">

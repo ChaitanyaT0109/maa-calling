@@ -1,8 +1,10 @@
-# Trunk Call
+# Maa Calling
 
 **The operator is back, and this time she speaks your mother's language.**
 
-Before STD, Indian families booked a trunk call through an operator and waited to be connected. Trunk Call brings that operator back as an AI. An elder calls one number from any phone, speaks in Telugu or Hindi, and leaves word for the family. The family hears her real voice, sees what to ask her about, and calls her back. The operator's job is to get two people talking, then get off the line.
+"Maa calling" is the screen everyone who lives away from home knows, and sometimes lets ring. This app is for calling her back.
+
+Before STD, Indian families booked a trunk call through an operator and waited to be connected. Maa Calling brings that operator back as an AI. An elder calls one number from any phone, speaks in Telugu or Hindi, and leaves word for the family. The family hears her real voice, sees what to ask her about, and calls her back. The operator's job is to get two people talking, then get off the line.
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
@@ -12,7 +14,7 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 
 | Route | For | What is on it |
 |---|---|---|
-| `/` | New families | The idea, and a real call card |
+| `/` | New families | The phone rings with "Maa calling", then the idea and a real call card |
 | `/en/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
 | `/te/call/amma` | The elder | One rotary dial, in her language |
 | `/en/radio` | Everyone | The Sunday bulletin |
@@ -36,7 +38,7 @@ Colour, type, motifs and motion are written down in [docs/design-system.md](docs
 - Four weeks of plain, caring phone calls cut loneliness by about 16% in a randomised trial of 240 adults (Kahlon et al., JAMA Psychiatry, 2021).
 - A nudge works better as a plan than as a wish: if-then plans have a medium to large effect on following through (Gollwitzer and Sheeran, 2006).
 
-Most tools here put an AI on the phone with the elder in place of the family. Trunk Call does the opposite: it uses the AI to make the family call.
+Most tools here put an AI on the phone with the elder in place of the family. Maa Calling does the opposite: it uses the AI to make the family call.
 
 ## How it works
 

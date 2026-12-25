@@ -67,7 +67,7 @@ export const en = {
     pause: (name: string) => `Pause ${name}'s message`,
   },
   connect: {
-    eyebrow: "Trunk call booking",
+    eyebrow: "Connecting your call",
     finding: (name: string, place: string) =>
       `Finding ${name}'s line in ${place}`,
     joining: (from: string, to: string) => `Joining ${from} to ${to}`,
@@ -77,7 +77,7 @@ export const en = {
     ask: "Ask about",
     ring: (name: string) => `Ring ${name} now`,
     stepped:
-      "Trunk Call has stepped off the line. This call is just the two of you.",
+      "The operator has stepped off the line. This call is just the two of you.",
     markDone: "We spoke. Mark it done",
   },
   reply: {

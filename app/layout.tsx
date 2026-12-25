@@ -42,7 +42,8 @@ const notoSerifTelugu = Noto_Serif_Telugu({
   display: "swap",
 });
 
-// The other scripts load only on pages that use them.
+// The other scripts load only on pages that use them. The Hindi display face
+// is the exception: the opening and the home page both set "माँ" in it.
 const anekDevanagari = Anek_Devanagari({
   variable: "--font-anek-devanagari",
   subsets: ["devanagari"],
@@ -54,7 +55,6 @@ const notoSerifDevanagari = Noto_Serif_Devanagari({
   variable: "--font-noto-serif-devanagari",
   subsets: ["devanagari"],
   display: "swap",
-  preload: false,
 });
 
 const anekTamil = Anek_Tamil({
@@ -102,15 +102,15 @@ const fontVariables = [
 
 export const metadata: Metadata = {
   title: {
-    default: "Trunk Call",
-    template: "%s | Trunk Call",
+    default: "Maa Calling",
+    template: "%s | Maa Calling",
   },
   description:
-    "An AI telephone operator that gets families talking again, in Telugu, Hindi, Tamil, Kannada and more.",
+    "An AI telephone operator that gets families talking again, in Hindi, Telugu, Tamil, Kannada and more.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbf5e6",
+  themeColor: "#f7efdc",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -119,8 +119,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-scroll-behavior="smooth"
       className={`${fontVariables} h-full antialiased`}
+      // The script below may add data-opened before React takes over.
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
+        {/* The opening plays once per visit. This runs before the first
+            paint, so a second page load in the same visit never shows it. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              'try{if(sessionStorage.getItem("mc-opened"))document.documentElement.dataset.opened="1"}catch(e){}',
+          }}
+        />
         {/* Every page change leaves downward and arrives upward. */}
         <ViewTransition enter="page-arrive" exit="page-leave" default="none">
           {children}

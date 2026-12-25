@@ -22,7 +22,7 @@ interface ConnectProps {
 
 /**
  * The moment the product exists for, shown as the operator plugging in a cord.
- * The line is found, the two places are joined, and then Trunk Call steps
+ * The line is found, the two places are joined, and then the operator steps
  * aside: the last screen says plainly that the call is between two people.
  */
 export function ConnectDialog({

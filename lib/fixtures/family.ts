@@ -46,7 +46,7 @@ const amma: Member = {
   role: "elder",
   lang: "te-IN",
   place: guntur,
-  tone: "kumkum",
+  tone: "deep",
 };
 
 const nanna: Member = {

@@ -1,4 +1,4 @@
-# Trunk Call design system
+# Maa Calling design system
 
 One rule sits above everything here: the screen should feel like a letter from home, not like software. Every choice below serves that.
 
@@ -18,25 +18,26 @@ The palette is an Indian doorway: cream paper, a mango-leaf toranam, marigolds, 
 
 | Token | Hex | Used for |
 |---|---|---|
-| `paper` | `#FBF5E6` | Page background |
-| `paper-deep` | `#F4EAD2` | Bands and inset panels |
-| `card` | `#FFFCF4` | Cards and pop-ups |
-| `line` | `#E6DABE` | Borders and rules |
+| `paper` | `#F7EFDC` | Page background |
+| `paper-deep` | `#EFE3C8` | Bands and inset panels |
+| `card` | `#FFFDF8` | Cards and pop-ups, clearly lighter than the page |
+| `line` | `#E0D2B2` | Borders and rules |
 | `ink` | `#2A211B` | Headings and body text |
-| `ink-soft` | `#5F5445` | Secondary text |
-| `ink-faint` | `#746853` | Captions (5:1 on paper) |
+| `ink-soft` | `#5A4F41` | Secondary text |
+| `ink-faint` | `#6B604C` | Captions (5.4:1 on paper) |
 | `leaf` | `#1E4B3A` | Dark fields, the radio, "the line is open" |
 | `leaf-soft` / `leaf-tint` | `#2E6A52` / `#DCEBDC` | Success and "close" states |
 | `marigold` | `#F2A31B` | Highlights, numerals on green, focus ring |
-| `marigold-deep` / `marigold-tint` | `#A35F00` / `#FCE9BE` | Small labels on cream; soft highlight |
+| `marigold-deep` / `marigold-tint` | `#8A4F00` / `#FCE9BE` | Small labels on cream; soft highlight |
 | `kumkum` | `#BF3520` | **Calling.** The one action that matters |
-| `kumkum-deep` / `kumkum-tint` | `#9E2A18` / `#F9DDD3` | Hover; soft red surfaces |
+| `kumkum-deep` / `kumkum-tint` | `#9E2A18` / `#F9DDD3` | Hover on the call button |
 
 Rules:
-- Kumkum red is reserved for calling and for the play button on a voice. Nothing else is red.
+- Kumkum red is the call button, the cord before it connects, and the brand mark. Nothing else you can press is red: play buttons and avatars are green.
+- Every screen carries one deep green block (the week card, the radio, the "why" band, the footer, the opening), so the cream has something to sit against.
 - Green means connected or done. Marigold means warmth or "due". Red in a status bar means "it has been a while".
 - Light theme only. A letter is paper.
-- Body text meets WCAG AA on its background (white on kumkum is 5.6:1, cream on leaf is 9:1).
+- Every text and background pair meets WCAG AA. The tightest are marigold on leaf (4.7:1) and kumkum on paper (4.9:1); cream on leaf is 8.6:1.
 
 ## Type
 
@@ -87,6 +88,7 @@ So Amma can speak Telugu while one grandchild reads her in English and another i
 
 | Motif | Meaning | Where |
 |---|---|---|
+| Incoming call | "Maa calling": the name, and the reason to open the app | The opening |
 | Rotary dial | The brand; "press here" | Logo, loader, the elder's one button |
 | The cord | Two people being joined | Hero, connecting pop-up, reply pop-up |
 | Postmark | Word that has travelled | Top corner of every call card |
@@ -100,6 +102,7 @@ Motion has one job: to show two people being connected. If an animation does not
 
 | Moment | What moves | Why |
 |---|---|---|
+| First visit to the home page | A green screen rings with "Maa calling", the call is answered, the screen lifts and the page rises underneath. About two and a half seconds, once per visit; a tap or any key answers at once | The product in one beat: she called, you picked up |
 | Page opens | Content rises 14px and fades in, in order | Arrival |
 | Moving between pages | Old page leaves down and fast (160ms), new page arrives up and slower (420ms) | The new page reads as an arrival |
 | A link is pressed | A marigold dot pulses beside it until the page is ready | You know the click was heard |
@@ -107,7 +110,7 @@ Motion has one job: to show two people being connected. If an animation does not
 | Scrolling the landing page | Sections rise as they enter | Pacing |
 | Hero | The cord draws itself from Amma to you, then a pulse travels along it | The whole idea in one picture |
 | Call Amma | A pop-up rises, the page behind blurs; dots search, the cord draws in red, turns green, "The line is open", then her avatar rings | The operator plugging in the cord |
-| After "Ring Amma now" | "Trunk Call has stepped off the line" | The AI leaving is part of the design |
+| After "Ring Amma now" | "The operator has stepped off the line" | The AI leaving is part of the design |
 | Send word back | The pop-up shows a pulse carrying your word down the cord, then a green tick | The message is on its way |
 | Voice clip | A soft ring breathes on the play button; bars near the playhead dance | A voice is waiting; a voice is speaking |
 | Elder presses the dial | It turns 300 degrees and springs back, rings turn green, "I am listening" | A real phone, and proof she was heard |
@@ -115,9 +118,9 @@ Motion has one job: to show two people being connected. If an animation does not
 | Family ring | Bars fill; a pulse on anyone overdue | Who needs a call |
 
 Rules:
-- Enter slower than exit. Nothing longer than 700ms except the cord drawing in.
+- Enter slower than exit. Nothing longer than 700ms except the cord drawing in and the opening.
 - Pop-ups use the browser's own dialog: focus is trapped, Escape closes, and the backdrop blurs.
-- Everything respects "reduce motion": animations collapse to an instant change and the travelling pulse is hidden.
+- Everything respects "reduce motion": animations collapse to an instant change, the travelling pulse is hidden, and the opening does not show.
 
 ## Screens
 
@@ -136,7 +139,7 @@ The elder's screen is deliberately bare: one action, type at 36px and above, her
 `components/ui` Button, Icons
 `components/voice` Waveform, VoiceNote
 `components/family` Avatar, CallCard, CallCardActions, FamilyRing, RadioCard
-`components/motion` Modal, ConnectDialog, ReplyDialog, DialLoader, NavLink
+`components/motion` Opening, Modal, ConnectDialog, ReplyDialog, DialLoader, NavLink
 `components/elder` OperatorDial
 `components/site` SiteHeader, LanguageMenu, SiteFooter
 

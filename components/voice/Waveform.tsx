@@ -26,7 +26,7 @@ export function Waveform({
   progress = 0,
   playing = false,
   className = "",
-  playedClass = "bg-kumkum",
+  playedClass = "bg-leaf",
   restClass = "bg-ink/20",
 }: {
   seed: number;

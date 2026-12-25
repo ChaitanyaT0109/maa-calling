@@ -12,7 +12,7 @@ export function Logo({
     <Link
       href={href}
       className={`group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap ${onDark ? "text-paper" : "text-ink"}`}
-      aria-label="Trunk Call, home"
+      aria-label="Maa Calling, home"
     >
       <DialMark
         size={30}
@@ -20,7 +20,7 @@ export function Logo({
         holeColor={onDark ? "var(--color-leaf)" : "var(--color-paper)"}
       />
       <span className="font-display text-[1.15rem] font-semibold leading-none tracking-tight sm:text-[1.35rem]">
-        Trunk Call
+        Maa Calling
       </span>
     </Link>
   );
