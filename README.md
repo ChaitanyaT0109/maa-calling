@@ -8,11 +8,15 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
+**Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. Open [Amma's side](https://maa-calling.vercel.app/te/call/amma), press the dial and say a few words in Telugu, which is Amma's language in the sample family. Then open the [family page](https://maa-calling.vercel.app/en/family) in the same browser: your message is there as a call card, in your own voice. What you record is on a private line that only your browser can see.
+
 > Status: day 1 of 5. The core loop works end to end on the real APIs: an elder presses the dial and speaks, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`), and the operator who talks back and the phone line come next. This README is updated every day.
 >
 > Live check, 25 Dec: `npm run smoke` reached Sarvam 105B, Prism, Mayura, Bulbul (both voices) and Saaras in one run, for 0.66 credits. A Telugu sentence spoken by Bulbul came back from Saaras word for word.
 >
 > Live check of the pipeline, 25 Dec: a 7 second Telugu clip became a finished card in 1.4 to 2.3 seconds, for about 0.07 credits. The same clip played into the browser's own recorder went through the dial as well.
+>
+> Live check of the hosted copy, 25 Dec: on maa-calling.vercel.app the same clip was heard and read in 1.6 seconds on the server, and the dial showed "your word is on its way" 2.3 seconds after it was pressed to stop. A second visitor asking for that clip got "not found".
 
 ## Screens
 

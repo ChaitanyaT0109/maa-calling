@@ -53,10 +53,10 @@ export function CallCard({
       <header className="flex items-center gap-4 pr-24">
         <Avatar member={from} size="lg" label={name} />
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-marigold-deep">
-            {t.card.eyebrow}
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.18em] text-marigold-deep">
+            <span>{t.card.eyebrow}</span>
             {fresh ? (
-              <span className="ml-2 rounded-full bg-marigold px-2 py-0.5 tracking-normal text-ink normal-case">
+              <span className="whitespace-nowrap rounded-full bg-marigold px-2 py-0.5 tracking-normal text-ink normal-case">
                 {t.card.justIn}
               </span>
             ) : null}
