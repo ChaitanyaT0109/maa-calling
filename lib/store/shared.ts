@@ -1,0 +1,129 @@
+/**
+ * What both stores have in common: the shapes they keep, and how what is
+ * stored on a line is laid over the sample family.
+ */
+import type { FamilySnapshot, Word } from "../domain/types";
+import { daysApart, receivedLabel } from "../domain/when";
+import { family } from "../fixtures/family";
+import type { WordRecord } from "../pipeline/wordCard";
+
+export interface CallRecord {
+  id: string;
+  withId: string;
+  minutes: number;
+  at: string;
+}
+
+export interface ReplyRecord {
+  id: string;
+  toId: string;
+  /** What the family member wrote. */
+  text: string;
+  /** The same in the elder's language, as the operator will read it. */
+  spoken: string;
+  at: string;
+  delivered: boolean;
+}
+
+/** A voice clip: its bytes, or a short-lived link the browser can fetch it from. */
+export type Clip = { type: string; data: Uint8Array } | { type: string; url: string };
+
+/** Everything kept for one line. */
+export interface FamilyData {
+  words: WordRecord[];
+  calls: CallRecord[];
+  replies: ReplyRecord[];
+}
+
+export interface Store {
+  /** Everything the family page shows, as of now. A null line is the sample family alone. */
+  snapshot(line: string | null, now?: Date): Promise<FamilySnapshot>;
+  /** The newest word that came through the pipeline on this line, if any. */
+  latest(line: string | null): Promise<{ id: string; fromId: string } | null>;
+  /** How many words this line has left since a moment, to slow down a runaway sender. */
+  wordsSince(line: string, since: Date): Promise<number>;
+  addWord(line: string, record: WordRecord, audio?: Uint8Array): Promise<void>;
+  /** A word's voice clip, only for the line it was left on. */
+  audio(line: string | null, id: string): Promise<Clip | null>;
+  /** A real call between two people: the only thing the dashboard counts. */
+  recordCall(line: string, input: { withId: string; minutes: number; at?: Date }): Promise<CallRecord>;
+  addReply(
+    line: string,
+    input: { toId: string; text: string; spoken: string; at?: Date },
+  ): Promise<ReplyRecord>;
+}
+
+const WEEK_DAYS = 7;
+export const EMPTY: FamilyData = { words: [], calls: [], replies: [] };
+
+/** Time and a few random characters: sortable, and not guessable from outside. */
+function stamp(at: Date): string {
+  return `${at.getTime().toString(36)}-${crypto.randomUUID().slice(0, 6)}`;
+}
+
+export function newCall(input: { withId: string; minutes: number; at?: Date }): CallRecord {
+  const at = input.at ?? new Date();
+  return {
+    id: `c-${input.withId}-${stamp(at)}`,
+    withId: input.withId,
+    minutes: input.minutes,
+    at: at.toISOString(),
+  };
+}
+
+export function newReply(input: { toId: string; text: string; spoken: string; at?: Date }): ReplyRecord {
+  const at = input.at ?? new Date();
+  return {
+    id: `r-${input.toId}-${stamp(at)}`,
+    toId: input.toId,
+    text: input.text,
+    spoken: input.spoken,
+    at: at.toISOString(),
+    delivered: false,
+  };
+}
+
+/** A stored record as a screen reads it: worded for now, without the notes kept for later. */
+function toWord(record: WordRecord, now: Date): Word {
+  const word: Word & Partial<Pick<WordRecord, "audioType" | "remember" | "timings">> = {
+    ...record,
+    received: receivedLabel(new Date(record.arrivedAt), now),
+    audioUrl: record.audioType ? `/api/words/${record.id}/audio` : undefined,
+  };
+  delete word.audioType;
+  delete word.remember;
+  delete word.timings;
+  return word;
+}
+
+/** What is stored on a line, laid over the sample family. */
+export function buildSnapshot(data: FamilyData, now: Date): FamilySnapshot {
+  const fresh = [...data.words]
+    .sort((a, b) => b.arrivedAt.localeCompare(a.arrivedAt))
+    .map((record) => toWord(record, now));
+
+  const recent = data.calls.filter((call) => daysApart(new Date(call.at), now) < WEEK_DAYS);
+
+  const bonds = family.bonds.map((bond) => {
+    const theirs = data.calls.filter((call) => call.withId === bond.memberId);
+    if (theirs.length === 0) return bond;
+    const latest = theirs.reduce((a, b) => (a.at > b.at ? a : b));
+    return {
+      ...bond,
+      daysSince: Math.max(0, daysApart(new Date(latest.at), now)),
+      callsThisMonth: bond.callsThisMonth + theirs.length,
+    };
+  });
+
+  return {
+    ...family,
+    words: [...fresh, ...family.words],
+    bonds,
+    week: {
+      ...family.week,
+      realCalls: family.week.realCalls + recent.length,
+      minutesTogether:
+        family.week.minutesTogether + recent.reduce((sum, call) => sum + call.minutes, 0),
+    },
+  };
+}

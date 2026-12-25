@@ -8,7 +8,7 @@ import { family, memberById } from "../lib/fixtures/family";
 import { processWord } from "../lib/pipeline/processWord";
 import { buildWordRecord, checkExtraction, moodLabel, type WordCardExtraction } from "../lib/pipeline/wordCard";
 import { clearFixtures, silentWav } from "../lib/sarvam/mock";
-import { FamilyStore } from "../lib/store";
+import { FileStore } from "../lib/store/file";
 
 const amma = memberById("amma");
 
@@ -132,15 +132,15 @@ describe("the store", () => {
   it("lays new words and real calls over the sample family", async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "maa-store-"));
     try {
-      const store = new FamilyStore(dir);
-      const before = await store.snapshot(NOW);
-      expect(await store.latest()).toBeNull();
+      const store = new FileStore(dir);
+      const before = await store.snapshot("ours", NOW);
+      expect(await store.latest("ours")).toBeNull();
 
       const record = build({ audioType: "audio/wav" });
-      await store.addWord(record, silentWav());
-      await store.recordCall({ withId: "nanna", minutes: 15, at: NOW });
+      await store.addWord("ours", record, silentWav());
+      await store.recordCall("ours", { withId: "nanna", minutes: 15, at: NOW });
 
-      const after = await store.snapshot(NOW);
+      const after = await store.snapshot("ours", NOW);
       expect(after.words[0].id).toBe("w-amma-test");
       expect(after.words[0].received.en).toBe("Today, 10:00 AM");
       expect(after.words[0].audioUrl).toBe("/api/words/w-amma-test/audio");
@@ -148,9 +148,35 @@ describe("the store", () => {
       expect(after.week.realCalls).toBe(before.week.realCalls + 1);
       expect(after.week.minutesTogether).toBe(before.week.minutesTogether + 15);
       expect(after.bonds.find((bond) => bond.memberId === "nanna")?.daysSince).toBe(0);
-      expect(await store.latest()).toEqual({ id: "w-amma-test", fromId: "amma" });
-      expect((await store.audio("w-amma-test"))?.type).toBe("audio/wav");
-      expect(await store.audio("nobody")).toBeNull();
+      expect(await store.latest("ours")).toEqual({ id: "w-amma-test", fromId: "amma" });
+      const clip = await store.audio("ours", "w-amma-test");
+      expect(clip?.type).toBe("audio/wav");
+      expect(clip && "data" in clip && clip.data.byteLength).toBe(silentWav().byteLength);
+      expect(await store.audio("ours", "nobody")).toBeNull();
+      expect(await store.wordsSince("ours", new Date(NOW.getTime() - 60_000))).toBe(1);
+      expect(await store.wordsSince("ours", new Date(NOW.getTime() + 60_000))).toBe(0);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps each line to itself", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "maa-store-"));
+    try {
+      const store = new FileStore(dir);
+      const sample = await store.snapshot(null, NOW);
+      await store.addWord("ours", build({ audioType: "audio/wav" }), silentWav());
+      await store.recordCall("ours", { withId: "amma", minutes: 5, at: NOW });
+
+      // Another line, and a visitor with no line, see the sample family alone.
+      for (const line of ["theirs", null]) {
+        const seen = await store.snapshot(line, NOW);
+        expect(seen.words).toHaveLength(sample.words.length);
+        expect(seen.week.realCalls).toBe(sample.week.realCalls);
+        expect(await store.latest(line)).toBeNull();
+        // Knowing a word's id is not enough to hear it.
+        expect(await store.audio(line, "w-amma-test")).toBeNull();
+      }
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

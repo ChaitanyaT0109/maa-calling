@@ -5,7 +5,6 @@
  *         It goes through the pipeline and comes back as a call card.
  *   GET   the newest word, so an open family page can notice an arrival.
  */
-import { connection } from "next/server";
 import { wavSeconds } from "@/lib/audio/wav";
 import { baseType } from "@/lib/audio/kind";
 import { family, memberById } from "@/lib/fixtures/family";
@@ -14,9 +13,14 @@ import { ExtractionError } from "@/lib/pipeline/wordCard";
 import { BudgetError } from "@/lib/sarvam/ledger";
 import { STT_REST_MAX_SECONDS } from "@/lib/sarvam/stt";
 import { getStore } from "@/lib/store";
+import { currentLine, openLine } from "@/lib/store/session";
 
-const MAX_BYTES = 6 * 1024 * 1024;
+/** Hosts cap a request at about 4.5 MB; thirty seconds of speech is far under this. */
+const MAX_BYTES = 4 * 1024 * 1024;
 const MIN_SECONDS = 1;
+/** One line can leave this many words in ten minutes. More than that is not a person talking. */
+const WORDS_PER_WINDOW = 8;
+const WINDOW_MS = 10 * 60 * 1000;
 
 /** One clip at a time: each one spends credits. */
 let busy = false;
@@ -40,7 +44,7 @@ export async function POST(request: Request) {
     return problem(400, "no_audio", "The form needs an audio file.");
   }
   if (!from) return problem(400, "unknown_elder", `Nobody here is called "${fromId}".`);
-  if (audio.size > MAX_BYTES) return problem(413, "too_large", "The clip is over 6 MB.");
+  if (audio.size > MAX_BYTES) return problem(413, "too_large", "The clip is over 4 MB.");
 
   const bytes = new Uint8Array(await audio.arrayBuffer());
   const mime = baseType(audio.type || "audio/webm");
@@ -58,6 +62,12 @@ export async function POST(request: Request) {
     return problem(413, "too_long", `Clips can be up to ${STT_REST_MAX_SECONDS} seconds.`);
   }
 
+  const store = getStore();
+  const line = await openLine();
+  if ((await store.wordsSince(line, new Date(Date.now() - WINDOW_MS))) >= WORDS_PER_WINDOW) {
+    return problem(429, "slow_down", "That is a lot of messages. Try again in a few minutes.");
+  }
+
   if (busy) return problem(429, "busy", "Another word is being read. Try again in a moment.");
   busy = true;
   try {
@@ -68,7 +78,7 @@ export async function POST(request: Request) {
       from,
       to: memberById(String(form.get("to") ?? family.you.id)),
     });
-    await getStore().addWord(record, bytes);
+    await store.addWord(line, record, bytes);
     return Response.json({ id: record.id, word: record });
   } catch (error) {
     if (error instanceof NothingHeardError) return problem(422, "nothing_heard");
@@ -82,6 +92,5 @@ export async function POST(request: Request) {
 }
 
 export async function GET() {
-  await connection();
-  return Response.json({ latest: await getStore().latest() });
+  return Response.json({ latest: await getStore().latest(await currentLine()) });
 }

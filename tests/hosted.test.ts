@@ -1,0 +1,218 @@
+/**
+ * The hosted pieces, checked against a stand-in for Supabase: what the app
+ * asks for, and that a line only ever reaches its own rows and clips.
+ */
+import { describe, expect, it } from "vitest";
+import { BudgetError } from "../lib/sarvam/ledger";
+import { SupabaseMeter } from "../lib/sarvam/meter";
+import { isLine, newLine } from "../lib/store/line";
+import { SupabaseStore } from "../lib/store/supabase";
+import { Supabase } from "../lib/supabase/rest";
+import { serveClip } from "../lib/audio/range";
+import type { WordRecord } from "../lib/pipeline/wordCard";
+
+interface Seen {
+  method: string;
+  path: string;
+  headers: Record<string, string>;
+  body?: unknown;
+}
+
+/** A fetch that records what was asked and answers from a table of replies. */
+function standIn(answer: (seen: Seen) => { status?: number; json?: unknown }) {
+  const seen: Seen[] = [];
+  const send = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = new URL(String(input));
+    const body = init?.body;
+    const entry: Seen = {
+      method: init?.method ?? "GET",
+      path: url.pathname + decodeURIComponent(url.search),
+      headers: (init?.headers ?? {}) as Record<string, string>,
+      body: typeof body === "string" ? JSON.parse(body) : body,
+    };
+    seen.push(entry);
+    const reply = answer(entry);
+    return new Response(reply.json === undefined ? null : JSON.stringify(reply.json), {
+      status: reply.status ?? 200,
+    });
+  }) as typeof fetch;
+  return { seen, db: new Supabase({ url: "https://example.supabase.co", key: "test-key" }, send) };
+}
+
+const NOW = new Date("2026-12-25T04:30:00Z");
+const limits = { startBalance: 1076, floor: 500, dailyCap: 40 };
+
+const record = {
+  id: "w-amma-1",
+  fromId: "amma",
+  arrivedAt: NOW.toISOString(),
+  audioType: "audio/webm",
+} as WordRecord;
+
+describe("lines", () => {
+  it("accepts short plain codes and nothing that could steer a query", () => {
+    expect(isLine("ghar")).toBe(true);
+    expect(isLine("our-family-2026")).toBe(true);
+    expect(isLine(newLine())).toBe(true);
+    for (const bad of ["", "ab", "Ghar", "a b", "../x", "x&line=eq.y", "-abc", "a".repeat(33), 7, null]) {
+      expect(isLine(bad)).toBe(false);
+    }
+  });
+
+  it("makes a new line different every time", () => {
+    expect(newLine()).not.toBe(newLine());
+  });
+});
+
+describe("the store in Supabase", () => {
+  it("sends the secret key and names the line on every read", async () => {
+    const { seen, db } = standIn(() => ({ json: [] }));
+    const store = new SupabaseStore(db);
+    await store.snapshot("ours", NOW);
+    await store.latest("ours");
+
+    expect(seen).toHaveLength(3);
+    for (const call of seen) {
+      expect(call.headers.apikey).toBe("test-key");
+      expect(call.headers.authorization).toBe("Bearer test-key");
+      expect(call.path).toContain("line=eq.ours");
+    }
+  });
+
+  it("asks for nothing at all when the visitor has no line", async () => {
+    const { seen, db } = standIn(() => ({ json: [] }));
+    const store = new SupabaseStore(db);
+    const sample = await store.snapshot(null, NOW);
+    expect(sample.words.length).toBeGreaterThan(0);
+    expect(await store.latest(null)).toBeNull();
+    expect(await store.audio(null, "w-amma-1")).toBeNull();
+    expect(seen).toHaveLength(0);
+  });
+
+  it("stores the clip under the line before it writes the row", async () => {
+    const { seen, db } = standIn(() => ({ json: {} }));
+    await new SupabaseStore(db).addWord("ours", record, new Uint8Array([1, 2, 3]));
+
+    expect(seen.map((call) => `${call.method} ${call.path}`)).toEqual([
+      "POST /storage/v1/object/voice/ours/w-amma-1.webm",
+      "POST /rest/v1/words",
+    ]);
+    expect(seen[0].headers["content-type"]).toBe("audio/webm");
+    expect(seen[1].body).toMatchObject({ id: "w-amma-1", line: "ours", from_id: "amma" });
+  });
+
+  it("does not write a row for a clip that failed to store", async () => {
+    const { seen, db } = standIn(() => ({ status: 500, json: { message: "no" } }));
+    await expect(
+      new SupabaseStore(db).addWord("ours", record, new Uint8Array([1])),
+    ).rejects.toThrow(/could not store/);
+    expect(seen).toHaveLength(1);
+  });
+
+  it("gives a link to a clip only to the line that owns the word", async () => {
+    const { seen, db } = standIn((call) => {
+      if (call.path.startsWith("/rest/v1/words")) {
+        // The database finds the word only when both the id and the line match.
+        return { json: call.path.includes("line=eq.ours") ? [{ id: "w-amma-1", audio_type: "audio/webm" }] : [] };
+      }
+      return { json: { signedURL: "/object/sign/voice/ours/w-amma-1.webm?token=abc" } };
+    });
+    const store = new SupabaseStore(db);
+
+    expect(await store.audio("ours", "w-amma-1")).toEqual({
+      type: "audio/webm",
+      url: "https://example.supabase.co/storage/v1/object/sign/voice/ours/w-amma-1.webm?token=abc",
+    });
+    expect(await store.audio("theirs", "w-amma-1")).toBeNull();
+
+    // Only the owner's request reached storage, and the link it got is short-lived.
+    const signing = seen.filter((call) => call.path.startsWith("/storage"));
+    expect(signing).toHaveLength(1);
+    expect(signing[0].path).toBe("/storage/v1/object/sign/voice/ours/w-amma-1.webm");
+    expect((signing[0].body as { expiresIn: number }).expiresIn).toBeLessThanOrEqual(3600);
+  });
+});
+
+describe("the credit guard in Supabase", () => {
+  it("checks the shared totals before a call and refuses past the cap", async () => {
+    const { seen, db } = standIn(() => ({ json: [{ total: 61.5, today: 38 }] }));
+    const meter = new SupabaseMeter(db, limits, () => NOW);
+
+    await expect(meter.guard(1.5)).resolves.toBeUndefined();
+    await expect(meter.guard(2.5)).rejects.toMatchObject({ reason: "daily_cap" });
+    expect(seen[0].path).toBe("/rest/v1/rpc/ledger_totals");
+    expect(seen[0].body).toEqual({ for_day: "2026-12-25" });
+  });
+
+  it("protects the reserve", async () => {
+    const { db } = standIn(() => ({ json: [{ total: 575, today: 0 }] }));
+    const meter = new SupabaseMeter(db, limits, () => NOW);
+    await expect(meter.guard(1)).resolves.toBeUndefined();
+    await expect(meter.guard(2)).rejects.toMatchObject({ reason: "floor" });
+  });
+
+  it("refuses to spend when the ledger cannot be read", async () => {
+    const { db } = standIn(() => ({ status: 503, json: { message: "down" } }));
+    await expect(new SupabaseMeter(db, limits, () => NOW).guard(0.1)).rejects.toThrow(/could not run/);
+  });
+
+  it("writes each charge with its day in India", async () => {
+    const { seen, db } = standIn(() => ({ json: {} }));
+    // 11:30 PM UTC on the 25th is already the 26th in India.
+    const late = new Date("2026-12-25T23:30:00Z");
+    await new SupabaseMeter(db, limits, () => late).charge({
+      product: "stt",
+      model: "saaras:v4",
+      units: 7,
+      unit: "seconds",
+      credits: 0.05721,
+    });
+    expect(seen[0].path).toBe("/rest/v1/ledger");
+    expect(seen[0].body).toMatchObject({ day: "2026-12-26", product: "stt", credits: 0.0572 });
+  });
+
+  it("stops spending on this server once a charge could not be written down", async () => {
+    let writesFail = true;
+    const { db } = standIn((call) =>
+      call.path === "/rest/v1/ledger" && writesFail
+        ? { status: 500, json: { message: "no" } }
+        : { json: [{ total: 0, today: 0 }] },
+    );
+    const meter = new SupabaseMeter(db, limits, () => NOW);
+    await expect(
+      meter.charge({ product: "chat", units: 10, unit: "tokens", credits: 0.01 }),
+    ).rejects.toThrow();
+    writesFail = false;
+    await expect(meter.guard(0.01)).rejects.toBeInstanceOf(BudgetError);
+    await expect(meter.guard(0.01)).rejects.toMatchObject({ reason: "unrecorded" });
+  });
+});
+
+describe("serving a clip", () => {
+  const clip = new Uint8Array([10, 11, 12, 13, 14, 15, 16, 17, 18, 19]);
+  const bytes = async (response: Response) => [...new Uint8Array(await response.arrayBuffer())];
+
+  it("sends the whole clip when no part is asked for, and says parts are possible", async () => {
+    const response = serveClip(clip, "audio/webm", null);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("accept-ranges")).toBe("bytes");
+    expect(response.headers.get("content-length")).toBe("10");
+    expect(await bytes(response)).toHaveLength(10);
+  });
+
+  it("answers the first two bytes, which is what Safari asks before it will play", async () => {
+    const response = serveClip(clip, "audio/mp4", "bytes=0-1");
+    expect(response.status).toBe(206);
+    expect(response.headers.get("content-range")).toBe("bytes 0-1/10");
+    expect(await bytes(response)).toEqual([10, 11]);
+  });
+
+  it("handles open ends, tails and ranges past the end", async () => {
+    expect(await bytes(serveClip(clip, "audio/webm", "bytes=7-"))).toEqual([17, 18, 19]);
+    expect(await bytes(serveClip(clip, "audio/webm", "bytes=-3"))).toEqual([17, 18, 19]);
+    expect(serveClip(clip, "audio/webm", "bytes=4-99").headers.get("content-range")).toBe("bytes 4-9/10");
+    const past = serveClip(clip, "audio/webm", "bytes=50-60");
+    expect(past.status).toBe(416);
+    expect(past.headers.get("content-range")).toBe("bytes */10");
+  });
+});

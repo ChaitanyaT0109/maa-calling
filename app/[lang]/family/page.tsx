@@ -19,6 +19,7 @@ import { periodNow } from "@/lib/domain/when";
 import { elders, memberById } from "@/lib/fixtures/family";
 import { getStrings, isUiLang } from "@/lib/i18n";
 import { getStore } from "@/lib/store";
+import { currentLine } from "@/lib/store/session";
 
 /** A word counts as just arrived for this long after it comes in. */
 const FRESH_FOR_MS = 2 * 60 * 1000;
@@ -41,7 +42,7 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
   // What the family sees is read when they ask for it, never baked in.
   await connection();
   const now = new Date();
-  const family = await getStore().snapshot(now);
+  const family = await getStore().snapshot(await currentLine(), now);
 
   const [latest, ...earlier] = family.words;
   const latestFrom = memberById(latest.fromId);

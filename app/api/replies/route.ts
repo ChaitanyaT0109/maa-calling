@@ -8,6 +8,7 @@ import { isUiLang, sarvamCode } from "@/lib/i18n";
 import { BudgetError } from "@/lib/sarvam/ledger";
 import { translate } from "@/lib/sarvam/translate";
 import { getStore } from "@/lib/store";
+import { openLine } from "@/lib/store/session";
 
 const MAX_CHARS = 600;
 
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    const line = await openLine();
     const spoken = await translate({
       text,
       // The writer may mix languages; let Mayura work out which unless we know.
@@ -37,7 +39,7 @@ export async function POST(request: Request) {
       mode: "classic-colloquial",
       note: `reply to ${to.id}`,
     });
-    const reply = await getStore().addReply({ toId: to.id, text, spoken });
+    const reply = await getStore().addReply(line, { toId: to.id, text, spoken });
     return Response.json({ reply });
   } catch (error) {
     if (error instanceof BudgetError) {

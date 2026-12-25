@@ -8,7 +8,7 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
-> Status: day 1 of 5. The core loop works end to end on the real APIs: an elder presses the dial and speaks, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`), the operator who talks back and the phone line come next, and what is saved lives in a local file for now. This README is updated every day.
+> Status: day 1 of 5. The core loop works end to end on the real APIs: an elder presses the dial and speaks, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`), and the operator who talks back and the phone line come next. This README is updated every day.
 >
 > Live check, 25 Dec: `npm run smoke` reached Sarvam 105B, Prism, Mayura, Bulbul (both voices) and Saaras in one run, for 0.66 credits. A Telugu sentence spoken by Bulbul came back from Saaras word for word.
 >
@@ -71,6 +71,7 @@ The family page checks for new word every few seconds. When one arrives, the car
 | `GET /api/words/[id]/audio` | Her voice clip |
 | `POST /api/calls` | Records that a real call happened, and how long it was |
 | `POST /api/replies` | Puts a typed reply into her language with Mayura |
+| `GET /join/[code]` | Puts this browser on a shared family line (see below) |
 
 One thing learned while testing: for a parent's message, a model reading the whole sentence does better than line by line translation. Telugu elders call a child "nanna", which word for word means "father". 105B is told about pet names and keeps "Nanna," as she said it.
 
@@ -97,6 +98,14 @@ The models listen and extract. Code makes every decision that could go wrong.
 
 Every Sarvam call goes through a ledger (`lib/sarvam/ledger.ts`) that estimates the cost first and refuses the call if it would pass the day's cap or take the balance below a reserve floor. Speech is cached, so a line is paid for once. Mock mode runs the whole app on fixtures for free.
 
+On a hosted copy there are many servers and no disk, so the ledger is a table in Supabase and every server checks the same totals (`lib/sarvam/meter.ts`). If the ledger cannot be read, the call is not made. If a charge cannot be written down, that server stops spending.
+
+## Private lines
+
+The live demo is public, and it records voices. So every visitor gets a family line of their own the first time they leave word, kept in a cookie the page cannot read. Nobody sees or hears a stranger's message, a voice clip is handed over only to the line it was left on, and one line can leave only a few words in ten minutes.
+
+To share a line between two devices, open `/join/<code>` on both, with any code of your own. A phone can then be "Amma's phone" while a laptop shows the family page.
+
 ## Run it
 
 Requires Node 22.
@@ -104,7 +113,7 @@ Requires Node 22.
 ```bash
 npm install
 cp .env.example .env.local   # mock mode is on by default, so no key is needed
-npm test                     # rules, ledger, pipeline, store and text handling
+npm test                     # rules, ledger, pipeline, both stores and text handling
 npm run smoke                # one tiny call to each Sarvam product (free in mock mode)
 npm run dev                  # http://localhost:3000
 ```
@@ -113,7 +122,15 @@ To use the real APIs, put your key in `.env.local` as `SARVAM_API_KEY` and set `
 
 To try the loop: open `/te/call/amma`, press the dial, speak for a few seconds and press it again. Keep `/en/family` open in another window and the card arrives there. In mock mode the same thing happens with a sample message and costs nothing.
 
-Words, calls and replies are saved under `.data/` on the machine running the app (set `MAA_DATA_DIR` to move it). That is enough for one machine; a hosted copy needs a database, which is the next piece of work.
+Words, calls and replies are saved under `.data/` on the machine running the app (set `MAA_DATA_DIR` to move it). That is enough for one machine.
+
+## Host it
+
+A hosted copy keeps its data in Supabase: rows in Postgres, voice clips in a private storage bucket.
+
+1. Create a Supabase project and run [supabase/schema.sql](supabase/schema.sql) once in its SQL Editor. Row Level Security is on for every table and no policies are written, so only the server's secret key can read or write.
+2. Set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` next to the Sarvam settings from `.env.example`. With both set, the app uses Supabase; without them it uses local files.
+3. Deploy to Vercel. `vercel.json` runs the server in Mumbai, next to the database and Sarvam's APIs.
 
 ## Layout
 
@@ -123,7 +140,9 @@ components/    brand marks, voice note, call card, pop-ups and other shared piec
 docs/          the design system
 lib/sarvam/    one small client per Sarvam product, all metered by the ledger
 lib/pipeline/  from a voice clip to a call card
-lib/store/     what the family has: words, calls and replies
+lib/store/     what the family has: words, calls and replies, in files or in Supabase
+lib/supabase/  a small client for Supabase's database and storage
+supabase/      the database setup
 lib/rules/     call time, urgency and safety rules
 lib/i18n/      languages and interface text
 lib/domain/    the shapes every screen reads

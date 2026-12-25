@@ -33,8 +33,9 @@ export class NothingHeardError extends Error {
   }
 }
 
+/** Sortable by time, and not guessable from outside. */
 export function newWordId(fromId: string, now: Date): string {
-  return `w-${fromId}-${now.getTime().toString(36)}`;
+  return `w-${fromId}-${now.getTime().toString(36)}-${crypto.randomUUID().slice(0, 6)}`;
 }
 
 /** What mock mode returns for the reading, so the whole path runs for free. */

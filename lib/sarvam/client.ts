@@ -3,7 +3,8 @@
  */
 import { SarvamAIClient } from "sarvamai";
 import { apiKey, isMock } from "./config";
-import { defaultLedger, type Product, type Unit } from "./ledger";
+import type { Product, Unit } from "./ledger";
+import { defaultMeter } from "./meter";
 
 let client: SarvamAIClient | undefined;
 
@@ -33,10 +34,10 @@ export async function metered<T>(
   if (isMock()) {
     return (await run()).result;
   }
-  const ledger = defaultLedger();
-  ledger.guard(call.estimate);
+  const meter = defaultMeter();
+  await meter.guard(call.estimate);
   const outcome = await run();
-  ledger.charge({
+  await meter.charge({
     product: call.product,
     model: call.model,
     units: outcome.units,

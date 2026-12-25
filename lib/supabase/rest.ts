@@ -1,0 +1,118 @@
+/**
+ * The smallest Supabase client that does the job: plain fetch against the
+ * database API (PostgREST) and the storage API, with the server's secret key.
+ *
+ * Server only. The key never reaches a browser, and Row Level Security keeps
+ * every table closed to the publishable key (see supabase/schema.sql).
+ */
+import { env } from "../sarvam/config";
+
+export interface SupabaseConfig {
+  url: string;
+  key: string;
+}
+
+/**
+ * The project to talk to, or undefined when none is set up, in which case
+ * the app keeps its data in local files. MAA_STORE=file forces local files.
+ */
+export function supabaseConfig(): SupabaseConfig | undefined {
+  if (env("MAA_STORE") === "file") return undefined;
+  const url = env("SUPABASE_URL");
+  const key = env("SUPABASE_SECRET_KEY");
+  if (!url || !key) return undefined;
+  return { url: url.replace(/\/+$/, ""), key };
+}
+
+export class SupabaseError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "SupabaseError";
+  }
+}
+
+export class Supabase {
+  constructor(
+    private readonly config: SupabaseConfig,
+    private readonly send: typeof fetch = fetch,
+  ) {}
+
+  private headers(extra: Record<string, string> = {}): Record<string, string> {
+    return {
+      apikey: this.config.key,
+      authorization: `Bearer ${this.config.key}`,
+      ...extra,
+    };
+  }
+
+  private async problem(response: Response, doing: string): Promise<SupabaseError> {
+    const body = await response.text().catch(() => "");
+    return new SupabaseError(
+      response.status,
+      `Supabase could not ${doing} (${response.status}): ${body.slice(0, 300)}`,
+    );
+  }
+
+  /** Rows from a table. `query` is a PostgREST query, such as "line=eq.abc&order=at.desc". */
+  async select<T>(table: string, query: string): Promise<T[]> {
+    const response = await this.send(`${this.config.url}/rest/v1/${table}?${query}`, {
+      headers: this.headers(),
+      cache: "no-store",
+    });
+    if (!response.ok) throw await this.problem(response, `read ${table}`);
+    return (await response.json()) as T[];
+  }
+
+  async insert(table: string, row: Record<string, unknown>): Promise<void> {
+    const response = await this.send(`${this.config.url}/rest/v1/${table}`, {
+      method: "POST",
+      headers: this.headers({ "content-type": "application/json", prefer: "return=minimal" }),
+      body: JSON.stringify(row),
+      cache: "no-store",
+    });
+    if (!response.ok) throw await this.problem(response, `write to ${table}`);
+  }
+
+  /** Calls a database function and returns what it returned. */
+  async rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
+    const response = await this.send(`${this.config.url}/rest/v1/rpc/${name}`, {
+      method: "POST",
+      headers: this.headers({ "content-type": "application/json" }),
+      body: JSON.stringify(args),
+      cache: "no-store",
+    });
+    if (!response.ok) throw await this.problem(response, `run ${name}`);
+    return (await response.json()) as T;
+  }
+
+  /** Puts a file in a storage bucket, replacing one already at that path. */
+  async upload(bucket: string, path: string, data: Uint8Array, type: string): Promise<void> {
+    const response = await this.send(`${this.config.url}/storage/v1/object/${bucket}/${path}`, {
+      method: "POST",
+      headers: this.headers({ "content-type": type, "x-upsert": "true" }),
+      body: new Uint8Array(data),
+      cache: "no-store",
+    });
+    if (!response.ok) throw await this.problem(response, `store ${path}`);
+  }
+
+  /**
+   * A link to one file in a private bucket that works for a short time and
+   * needs no key. The browser fetches the file straight from storage, which
+   * also lets it ask for part of a clip, as phones do when they play audio.
+   */
+  async sign(bucket: string, path: string, seconds: number): Promise<string> {
+    const response = await this.send(`${this.config.url}/storage/v1/object/sign/${bucket}/${path}`, {
+      method: "POST",
+      headers: this.headers({ "content-type": "application/json" }),
+      body: JSON.stringify({ expiresIn: seconds }),
+      cache: "no-store",
+    });
+    if (!response.ok) throw await this.problem(response, `sign ${path}`);
+    const { signedURL } = (await response.json()) as { signedURL: string };
+    return `${this.config.url}/storage/v1${signedURL}`;
+  }
+}

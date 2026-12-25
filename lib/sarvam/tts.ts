@@ -115,8 +115,12 @@ async function speakChunk(
     },
   );
 
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, clip.audio);
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, clip.audio);
+  } catch {
+    // A host with a read-only disk still gets its audio; it just is not kept.
+  }
   return clip;
 }
 

@@ -22,7 +22,7 @@ async function main() {
   const { translate } = await import("../lib/sarvam/translate");
   const { speak } = await import("../lib/sarvam/tts");
   const { transcribe } = await import("../lib/sarvam/stt");
-  const { defaultLedger } = await import("../lib/sarvam/ledger");
+  const { defaultMeter } = await import("../lib/sarvam/meter");
   const { expressiveTtsModel, isMock } = await import("../lib/sarvam/config");
   const { setChatFixture } = await import("../lib/sarvam/mock");
   const { wavSeconds } = await import("../lib/audio/wav");
@@ -174,7 +174,7 @@ async function main() {
       return;
     }
     console.log(`\n== ${name} ==`);
-    const before = isMock() ? 0 : defaultLedger().spentTotal();
+    const before = isMock() ? 0 : (await defaultMeter().summary()).spentTotal;
     try {
       await step();
     } catch (error) {
@@ -184,7 +184,7 @@ async function main() {
       process.exitCode = 1;
     }
     if (!isMock()) {
-      const cost = defaultLedger().spentTotal() - before;
+      const cost = (await defaultMeter().summary()).spentTotal - before;
       console.log(`cost: about ${cost.toFixed(3)} credits`);
     }
   }
@@ -192,7 +192,7 @@ async function main() {
   if (isMock()) {
     console.log("\nMock mode: no credits spent.");
   } else {
-    console.log("\nLedger:", defaultLedger().summary());
+    console.log("\nLedger:", await defaultMeter().summary());
   }
 }
 

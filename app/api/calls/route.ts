@@ -4,6 +4,7 @@
  */
 import { family } from "@/lib/fixtures/family";
 import { getStore } from "@/lib/store";
+import { openLine } from "@/lib/store/session";
 
 export async function POST(request: Request) {
   let body: { withId?: unknown; minutes?: unknown };
@@ -20,6 +21,9 @@ export async function POST(request: Request) {
   if (!Number.isFinite(minutes) || minutes < 1 || minutes > 600) {
     return Response.json({ error: "bad_minutes" }, { status: 400 });
   }
-  const call = await getStore().recordCall({ withId, minutes: Math.round(minutes) });
+  const call = await getStore().recordCall(await openLine(), {
+    withId,
+    minutes: Math.round(minutes),
+  });
   return Response.json({ call });
 }

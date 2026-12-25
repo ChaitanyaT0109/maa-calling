@@ -7,10 +7,12 @@
  *
  * The ledger estimates spend from published prices. The Indus Usage page
  * stays the source of truth and is compared with this log every evening.
+ *
+ * This file holds the rules and the ledger kept on one machine. The app
+ * reaches whichever ledger is in use through the meter in ./meter.
  */
 import fs from "node:fs";
 import path from "node:path";
-import { envNumber } from "./config";
 
 export type Product =
   | "chat"
@@ -78,7 +80,7 @@ export class FileStore implements LedgerStore {
 
 export class BudgetError extends Error {
   constructor(
-    public readonly reason: "daily_cap" | "floor",
+    public readonly reason: "daily_cap" | "floor" | "unrecorded",
     message: string,
   ) {
     super(message);
@@ -93,8 +95,48 @@ export function istDay(date: Date): string {
   return new Date(date.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-function round(value: number): number {
+export function round(value: number): number {
   return Math.round(value * 10_000) / 10_000;
+}
+
+export interface LedgerSummary {
+  balance: number;
+  spentTotal: number;
+  spentToday: number;
+  dailyCap: number;
+  floor: number;
+  byProduct: Record<string, number>;
+}
+
+/** Throws if a call of this size would break the daily cap or dip into the reserve. */
+export function checkBudget(
+  limits: LedgerLimits,
+  spent: { total: number; today: number },
+  estimatedCredits: number,
+): void {
+  if (spent.today + estimatedCredits > limits.dailyCap) {
+    throw new BudgetError(
+      "daily_cap",
+      `Daily cap reached: ${round(spent.today)} spent today, this call needs about ${round(estimatedCredits)}, cap is ${limits.dailyCap}. Raise CREDIT_DAILY_CAP to continue.`,
+    );
+  }
+  const after = limits.startBalance - spent.total - estimatedCredits;
+  if (after < limits.floor) {
+    throw new BudgetError(
+      "floor",
+      `Reserve protected: balance would fall to ${round(after)}, below the floor of ${limits.floor}. Lower CREDIT_FLOOR only if you mean to use the reserve.`,
+    );
+  }
+}
+
+/** A charge with its time and its day in India filled in. */
+export function stampEntry(entry: Omit<LedgerEntry, "at" | "day">, now: Date): LedgerEntry {
+  return {
+    ...entry,
+    credits: round(entry.credits),
+    at: now.toISOString(),
+    day: istDay(now),
+  };
 }
 
 export class Ledger {
@@ -127,42 +169,20 @@ export class Ledger {
 
   /** Throws before a call that would break the daily cap or dip into the reserve. */
   guard(estimatedCredits: number): void {
-    const today = this.spentToday();
-    if (today + estimatedCredits > this.limits.dailyCap) {
-      throw new BudgetError(
-        "daily_cap",
-        `Daily cap reached: ${today} spent today, this call needs about ${round(estimatedCredits)}, cap is ${this.limits.dailyCap}. Raise CREDIT_DAILY_CAP to continue.`,
-      );
-    }
-    const after = this.balance() - estimatedCredits;
-    if (after < this.limits.floor) {
-      throw new BudgetError(
-        "floor",
-        `Reserve protected: balance would fall to ${round(after)}, below the floor of ${this.limits.floor}. Lower CREDIT_FLOOR only if you mean to use the reserve.`,
-      );
-    }
+    checkBudget(
+      this.limits,
+      { total: this.spentTotal(), today: this.spentToday() },
+      estimatedCredits,
+    );
   }
 
   charge(entry: Omit<LedgerEntry, "at" | "day">): LedgerEntry {
-    const now = this.now();
-    const full: LedgerEntry = {
-      ...entry,
-      credits: round(entry.credits),
-      at: now.toISOString(),
-      day: istDay(now),
-    };
+    const full = stampEntry(entry, this.now());
     this.store.append(full);
     return full;
   }
 
-  summary(): {
-    balance: number;
-    spentTotal: number;
-    spentToday: number;
-    dailyCap: number;
-    floor: number;
-    byProduct: Record<string, number>;
-  } {
+  summary(): LedgerSummary {
     const byProduct: Record<string, number> = {};
     for (const e of this.store.all()) {
       byProduct[e.product] = round((byProduct[e.product] ?? 0) + e.credits);
@@ -176,26 +196,4 @@ export class Ledger {
       byProduct,
     };
   }
-}
-
-let shared: Ledger | undefined;
-
-/** The ledger the app uses, configured from the environment. */
-export function defaultLedger(): Ledger {
-  if (!shared) {
-    shared = new Ledger(
-      new FileStore(path.join(process.cwd(), ".ledger", "ledger.jsonl")),
-      {
-        startBalance: envNumber("CREDIT_START_BALANCE", 1076),
-        floor: envNumber("CREDIT_FLOOR", 500),
-        dailyCap: envNumber("CREDIT_DAILY_CAP", 40),
-      },
-    );
-  }
-  return shared;
-}
-
-/** Tests and scripts can swap the shared ledger. */
-export function setDefaultLedger(ledger: Ledger | undefined): void {
-  shared = ledger;
 }

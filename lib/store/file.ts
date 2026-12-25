@@ -1,0 +1,127 @@
+/**
+ * The store on one machine: a JSON file and a folder of voice clips.
+ * Used for local work and tests, and whenever Supabase is not set up.
+ */
+import fs from "node:fs/promises";
+import path from "node:path";
+import { audioExtension } from "../audio/kind";
+import type { FamilySnapshot } from "../domain/types";
+import type { WordRecord } from "../pipeline/wordCard";
+import {
+  buildSnapshot,
+  EMPTY,
+  newCall,
+  newReply,
+  type CallRecord,
+  type Clip,
+  type FamilyData,
+  type ReplyRecord,
+  type Store,
+} from "./shared";
+
+type Lines = Record<string, FamilyData>;
+
+export class FileStore implements Store {
+  /** Writes wait their turn, so two requests never overwrite each other. */
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor(private readonly dir: string) {}
+
+  private get file(): string {
+    return path.join(this.dir, "family.json");
+  }
+
+  private async read(): Promise<Lines> {
+    try {
+      const parsed = JSON.parse(await fs.readFile(this.file, "utf8")) as { lines?: Lines };
+      return parsed.lines ?? {};
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+      throw error;
+    }
+  }
+
+  private async line(line: string | null): Promise<FamilyData> {
+    if (line === null) return structuredClone(EMPTY);
+    return (await this.read())[line] ?? structuredClone(EMPTY);
+  }
+
+  private change<T>(line: string, edit: (data: FamilyData) => T): Promise<T> {
+    const next = this.queue.then(async () => {
+      const lines = await this.read();
+      const data = (lines[line] ??= structuredClone(EMPTY));
+      const result = edit(data);
+      await fs.mkdir(this.dir, { recursive: true });
+      await fs.writeFile(this.file, JSON.stringify({ lines }, null, 2));
+      return result;
+    });
+    // A failed write must not block every write after it.
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  private clip(line: string, record: Pick<WordRecord, "id" | "audioType">): string {
+    return path.join(this.dir, "audio", line, `${record.id}.${audioExtension(record.audioType ?? "")}`);
+  }
+
+  async snapshot(line: string | null, now: Date = new Date()): Promise<FamilySnapshot> {
+    return buildSnapshot(await this.line(line), now);
+  }
+
+  async latest(line: string | null): Promise<{ id: string; fromId: string } | null> {
+    const { words } = await this.line(line);
+    if (words.length === 0) return null;
+    const newest = words.reduce((a, b) => (a.arrivedAt > b.arrivedAt ? a : b));
+    return { id: newest.id, fromId: newest.fromId };
+  }
+
+  async wordsSince(line: string, since: Date): Promise<number> {
+    const { words } = await this.line(line);
+    const from = since.toISOString();
+    return words.filter((word) => word.arrivedAt >= from).length;
+  }
+
+  async addWord(line: string, record: WordRecord, audio?: Uint8Array): Promise<void> {
+    if (audio && record.audioType) {
+      const file = this.clip(line, record);
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      await fs.writeFile(file, audio);
+    }
+    await this.change(line, (data) => {
+      data.words.push(record);
+    });
+  }
+
+  async audio(line: string | null, id: string): Promise<Clip | null> {
+    if (line === null) return null;
+    const record = (await this.line(line)).words.find((word) => word.id === id);
+    if (!record?.audioType) return null;
+    try {
+      return { data: await fs.readFile(this.clip(line, record)), type: record.audioType };
+    } catch {
+      return null;
+    }
+  }
+
+  async recordCall(
+    line: string,
+    input: { withId: string; minutes: number; at?: Date },
+  ): Promise<CallRecord> {
+    const record = newCall(input);
+    await this.change(line, (data) => {
+      data.calls.push(record);
+    });
+    return record;
+  }
+
+  async addReply(
+    line: string,
+    input: { toId: string; text: string; spoken: string; at?: Date },
+  ): Promise<ReplyRecord> {
+    const record = newReply(input);
+    await this.change(line, (data) => {
+      data.replies.push(record);
+    });
+    return record;
+  }
+}
