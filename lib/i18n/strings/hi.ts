@@ -1,4 +1,12 @@
 import type { Strings } from "../index";
+import type { Period } from "../../domain/when";
+
+const HELLO: Record<Period, string> = {
+  morning: "सुप्रभात",
+  afternoon: "नमस्ते",
+  evening: "शुभ संध्या",
+  night: "शुभ संध्या",
+};
 
 /** Interface text, Hindi. */
 export const hi: Strings = {
@@ -24,8 +32,8 @@ export const hi: Strings = {
   },
   family: {
     eyebrow: "परिवार का पन्ना",
-    greeting: (name) => `शुभ संध्या, ${name}।`,
-    leftWord: (name) => `${name} ने आज सुबह आपके लिए संदेश छोड़ा है।`,
+    greeting: (name, period) => `${HELLO[period]}, ${name}।`,
+    leftWord: (name) => `${name} ने आपके लिए संदेश छोड़ा है।`,
     earlier: "घर से पहले आए संदेश",
     heard: "सुन लिया",
     weekTitle: "इस हफ़्ते, अपनों के बीच",
@@ -46,6 +54,8 @@ export const hi: Strings = {
       long: "बहुत दिन हो गए",
     },
     promisedTitle: "जो कॉल आपने तय की हैं",
+    arrived: (name) => `${name} का संदेश अभी आया है।`,
+    callCounted: (name) => `गिन लिया: ${name} से एक और असली बातचीत।`,
   },
   card: {
     eyebrow: "घर से संदेश",
@@ -61,6 +71,7 @@ export const hi: Strings = {
     credit: "Saaras ने सुना, 105B ने पढ़ा",
     play: (name) => `${name} का संदेश सुनें`,
     pause: (name) => `${name} का संदेश रोकें`,
+    justIn: "अभी आया",
   },
   connect: {
     eyebrow: "आपकी कॉल जोड़ी जा रही है",
@@ -73,6 +84,8 @@ export const hi: Strings = {
     ring: (name) => `अभी ${name} को कॉल करें`,
     stepped: "ऑपरेटर लाइन से हट गई है। यह बातचीत सिर्फ़ आप दोनों की है।",
     markDone: "बात हो गई। पूरा करें",
+    howLong: "कितनी देर बात हुई?",
+    minutes: (n) => `${n} मिनट`,
   },
   reply: {
     eyebrow: "घर संदेश भेजें",
@@ -86,6 +99,8 @@ export const hi: Strings = {
     sent: "आपका संदेश रास्ते में है।",
     willHear: (name, language) =>
       `${name} अगली कॉल पर इसे ${language} में सुनेंगे।`,
+    heardAs: (language) => `${language} में, जैसा ऑपरेटर बोलेगी`,
+    failed: "बात नहीं पहुँच पाई। फिर से कोशिश कीजिए।",
   },
   radio: {
     eyebrow: "हर रविवार",
@@ -108,5 +123,10 @@ export const hi: Strings = {
     listeningHint: "बात पूरी होने पर एक बार फिर दबाइए।",
     hangUp: "कॉल समाप्त कीजिए",
     safety: "ऑपरेटर कभी OTP, पिन नंबर या पैसे नहीं माँगती।",
+    sending: "आपकी बात भेजी जा रही है…",
+    sent: (name) => `आपकी बात रवाना हो गई। ${name} तक पहुँच जाएगी।`,
+    micBlocked: "माइक बंद है। किसी से कहकर चालू करवा लीजिए।",
+    notHeard: "आपकी आवाज़ सुनाई नहीं दी। दबाकर फिर से बोलिए।",
+    failed: "बात नहीं पहुँच पाई। एक बार फिर कोशिश कीजिए।",
   },
 };

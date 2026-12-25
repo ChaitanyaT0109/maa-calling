@@ -24,6 +24,8 @@ export interface Member {
   lang: Lang;
   place: Localized;
   tone: Tone;
+  /** How they are related to the one who should call, in English ("mother"). */
+  kin?: string;
 }
 
 /** A message an elder left with the operator. */
@@ -49,6 +51,10 @@ export interface Word {
   heard: boolean;
   /** Seed for the waveform drawing, so the same clip always looks the same. */
   waveSeed: number;
+  /** Her real voice, when the word came in through the pipeline. */
+  audioUrl?: string;
+  /** ISO time it arrived. Sample words have none. */
+  arrivedAt?: string;
 }
 
 /** How one relationship is doing, counted in real calls between people. */

@@ -1,8 +1,10 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { Cord } from "@/components/brand/Cord";
 import { Avatar } from "@/components/family/Avatar";
+import { announce } from "@/components/family/LiveWords";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon, PhoneIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
@@ -52,8 +54,29 @@ function Connecting({
   lang,
 }: ConnectProps & { titleId: string }) {
   const [phase, setPhase] = useState<Phase>("finding");
+  const [saving, setSaving] = useState(false);
+  const router = useRouter();
   const t = getStrings(lang);
   const elderName = nameIn(elder, lang);
+
+  /** Count the call: this is the number the whole app exists to move. */
+  const counted = async (minutes: number) => {
+    setSaving(true);
+    try {
+      const response = await fetch("/api/calls", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ withId: elder.id, minutes }),
+      });
+      if (response.ok) {
+        announce(t.family.callCounted(elderName));
+        router.refresh();
+      }
+    } catch {
+      // The call still happened; it can be counted again later.
+    }
+    onClose();
+  };
 
   useEffect(() => {
     const toJoining = setTimeout(() => setPhase("joining"), 1100);
@@ -166,10 +189,21 @@ function Connecting({
           <p className="mx-auto max-w-sm text-[0.95rem] leading-7 text-ink-soft">
             {t.connect.stepped}
           </p>
-          <Button variant="outline" size="lg" className="mt-5" onClick={onClose}>
-            <CheckIcon size={20} />
-            {t.connect.markDone}
-          </Button>
+          <p className="mt-6 text-sm font-semibold text-ink">{t.connect.howLong}</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2.5">
+            {[5, 15, 30].map((minutes) => (
+              <Button
+                key={minutes}
+                variant="outline"
+                size="lg"
+                disabled={saving}
+                onClick={() => counted(minutes)}
+              >
+                <CheckIcon size={18} />
+                {t.connect.minutes(minutes)}
+              </Button>
+            ))}
+          </div>
         </div>
       ) : null}
 

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { Avatar } from "@/components/family/Avatar";
 import { CallCard } from "@/components/family/CallCard";
+import { CountUp } from "@/components/family/CountUp";
 import { FamilyRing } from "@/components/family/FamilyRing";
+import { LiveWords } from "@/components/family/LiveWords";
 import { RadioCard } from "@/components/family/RadioCard";
 import { DialLoader } from "@/components/motion/DialLoader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -12,8 +15,13 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { CheckIcon, ClockIcon, RadioIcon } from "@/components/ui/Icons";
 import { VoiceNote } from "@/components/voice/VoiceNote";
 import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
-import { family, memberById } from "@/lib/fixtures/family";
+import { periodNow } from "@/lib/domain/when";
+import { elders, memberById } from "@/lib/fixtures/family";
 import { getStrings, isUiLang } from "@/lib/i18n";
+import { getStore } from "@/lib/store";
+
+/** A word counts as just arrived for this long after it comes in. */
+const FRESH_FOR_MS = 2 * 60 * 1000;
 
 export const metadata: Metadata = { title: "Family page" };
 
@@ -30,8 +38,20 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
   if (!isUiLang(lang)) notFound();
   const t = getStrings(lang);
 
+  // What the family sees is read when they ask for it, never baked in.
+  await connection();
+  const now = new Date();
+  const family = await getStore().snapshot(now);
+
   const [latest, ...earlier] = family.words;
   const latestFrom = memberById(latest.fromId);
+  const fresh =
+    latest.arrivedAt !== undefined &&
+    now.getTime() - new Date(latest.arrivedAt).getTime() < FRESH_FOR_MS;
+  const newestArrival = family.words.find((word) => word.arrivedAt)?.id ?? null;
+  const arrived = Object.fromEntries(
+    elders.map((elder) => [elder.id, t.family.arrived(nameIn(elder, lang))]),
+  );
 
   return (
     <>
@@ -42,7 +62,7 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
             {t.family.eyebrow}
           </p>
           <h1 className="mt-3 font-display text-4xl font-semibold !leading-tight tracking-tight sm:text-5xl">
-            {t.family.greeting(nameIn(family.you, lang))}
+            {t.family.greeting(nameIn(family.you, lang), periodNow(now))}
           </h1>
           <p className="mt-3 text-lg text-ink-soft">
             {t.family.leftWord(nameIn(latestFrom, lang))}
@@ -51,12 +71,18 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
 
         <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
           <div className="space-y-8">
-            <div className="animate-rise" style={{ animationDelay: "80ms" }}>
+            {/* Keyed by the word, so a new one mounts fresh and can drop in. */}
+            <div
+              key={latest.id}
+              className={fresh ? "" : "animate-rise"}
+              style={fresh ? undefined : { animationDelay: "80ms" }}
+            >
               <CallCard
                 word={latest}
                 from={latestFrom}
                 you={family.you}
                 lang={lang}
+                fresh={fresh}
               />
             </div>
 
@@ -108,6 +134,7 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
                         <VoiceNote
                           seed={word.waveSeed}
                           durationSec={word.durationSec}
+                          src={word.audioUrl}
                           playLabel={t.card.play(name)}
                           pauseLabel={t.card.pause(name)}
                         />
@@ -137,17 +164,19 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
               </h2>
               <div className="mt-4 flex items-end gap-6">
                 <p>
-                  <span className="font-display text-6xl font-semibold !leading-none text-marigold">
-                    {family.week.realCalls}
-                  </span>
+                  <CountUp
+                    value={family.week.realCalls}
+                    className="font-display text-6xl font-semibold !leading-none text-marigold"
+                  />
                   <span className="mt-1 block text-sm text-paper/80">
                     {t.family.realCalls}
                   </span>
                 </p>
                 <p>
-                  <span className="font-display text-6xl font-semibold !leading-none">
-                    {family.week.minutesTogether}
-                  </span>
+                  <CountUp
+                    value={family.week.minutesTogether}
+                    className="font-display text-6xl font-semibold !leading-none"
+                  />
                   <span className="mt-1 block text-sm text-paper/80">
                     {t.family.minutesTogether}
                   </span>
@@ -230,6 +259,7 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
           </aside>
         </div>
       </main>
+      <LiveWords latestId={newestArrival} arrived={arrived} />
       <SiteFooter />
     </>
   );

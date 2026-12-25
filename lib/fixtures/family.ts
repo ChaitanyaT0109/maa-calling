@@ -47,6 +47,7 @@ const amma: Member = {
   lang: "te-IN",
   place: guntur,
   tone: "deep",
+  kin: "mother",
 };
 
 const nanna: Member = {
@@ -57,6 +58,7 @@ const nanna: Member = {
   lang: "te-IN",
   place: guntur,
   tone: "leaf",
+  kin: "father",
 };
 
 const ammamma: Member = {
@@ -79,6 +81,7 @@ const ammamma: Member = {
     kn: "ತೆನಾಲಿ",
   },
   tone: "marigold",
+  kin: "grandmother",
 };
 
 const ammaSaid =

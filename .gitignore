@@ -43,5 +43,6 @@ next-env.d.ts
 # maa calling
 /.ledger/
 /.cache/
+/.data/
 !.env.example
 /.claude/

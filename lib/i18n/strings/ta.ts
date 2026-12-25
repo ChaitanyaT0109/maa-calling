@@ -1,4 +1,12 @@
 import type { Strings } from "../index";
+import type { Period } from "../../domain/when";
+
+const HELLO: Record<Period, string> = {
+  morning: "காலை வணக்கம்",
+  afternoon: "மதிய வணக்கம்",
+  evening: "மாலை வணக்கம்",
+  night: "மாலை வணக்கம்",
+};
 
 /**
  * Interface text, Tamil.
@@ -29,8 +37,8 @@ export const ta: Strings = {
   },
   family: {
     eyebrow: "குடும்பப் பக்கம்",
-    greeting: (name) => `மாலை வணக்கம், ${name}.`,
-    leftWord: (name) => `${name} இன்று காலை உங்களுக்கு ஒரு செய்தி சொல்லியிருக்கிறார்.`,
+    greeting: (name, period) => `${HELLO[period]}, ${name}.`,
+    leftWord: (name) => `${name} உங்களுக்கு ஒரு செய்தி சொல்லியிருக்கிறார்.`,
     earlier: "வீட்டிலிருந்து முன்பு வந்த செய்திகள்",
     heard: "கேட்டாயிற்று",
     weekTitle: "இந்த வாரம், நம்மவர்களுக்குள்",
@@ -51,6 +59,8 @@ export const ta: Strings = {
       long: "ரொம்ப நாளாகிவிட்டது",
     },
     promisedTitle: "நீங்கள் சொன்ன அழைப்புகள்",
+    arrived: (name) => `${name} இப்போதுதான் செய்தி விட்டிருக்கிறார்.`,
+    callCounted: (name) => `கணக்கில் சேர்ந்தது. ${name}: இன்னொரு உண்மையான அழைப்பு.`,
   },
   card: {
     eyebrow: "வீட்டிலிருந்து செய்தி",
@@ -66,6 +76,7 @@ export const ta: Strings = {
     credit: "Saaras கேட்டது, 105B படித்தது",
     play: (name) => `${name} செய்தியைக் கேளுங்கள்`,
     pause: (name) => `${name} செய்தியை நிறுத்துங்கள்`,
+    justIn: "இப்போது வந்தது",
   },
   connect: {
     eyebrow: "உங்கள் அழைப்பு இணைக்கப்படுகிறது",
@@ -78,6 +89,8 @@ export const ta: Strings = {
     ring: (name) => `இப்போதே ${name} உடன் பேசுங்கள்`,
     stepped: "ஆபரேட்டர் லைனிலிருந்து விலகிவிட்டார். இந்த அழைப்பு உங்கள் இருவருக்கு மட்டுமே.",
     markDone: "பேசிவிட்டோம். முடிந்தது",
+    howLong: "எவ்வளவு நேரம் பேசினீர்கள்?",
+    minutes: (n) => `${n} நிமிடம்`,
   },
   reply: {
     eyebrow: "வீட்டுக்குச் செய்தி அனுப்புங்கள்",
@@ -91,6 +104,8 @@ export const ta: Strings = {
     sent: "உங்கள் செய்தி போய்க்கொண்டிருக்கிறது.",
     willHear: (name, language) =>
       `${name} அடுத்த அழைப்பில் இதை ${language} மொழியில் கேட்பார்.`,
+    heardAs: (language) => `${language}: ஆபரேட்டர் சொல்லும் விதத்தில்`,
+    failed: "செய்தி போய்ச் சேரவில்லை. மறுபடி முயலுங்கள்.",
   },
   radio: {
     eyebrow: "ஒவ்வொரு ஞாயிறும்",
@@ -114,5 +129,10 @@ export const ta: Strings = {
     listeningHint: "பேசி முடித்ததும் மறுபடி ஒரு முறை அழுத்துங்கள்.",
     hangUp: "அழைப்பை முடிக்கவும்",
     safety: "ஆபரேட்டர் ஒருபோதும் OTP, பின் எண், பணம் கேட்கமாட்டார்.",
+    sending: "உங்கள் வார்த்தை அனுப்பப்படுகிறது…",
+    sent: (name) => `உங்கள் வார்த்தை புறப்பட்டுவிட்டது. ${name} கேட்பார்.`,
+    micBlocked: "மைக் அணைக்கப்பட்டுள்ளது. யாரிடமாவது சொல்லி இயக்கச் சொல்லுங்கள்.",
+    notHeard: "உங்கள் குரல் கேட்கவில்லை. மறுபடி அழுத்திப் பேசுங்கள்.",
+    failed: "வார்த்தை போய்ச் சேரவில்லை. இன்னொரு முறை முயலுங்கள்.",
   },
 };

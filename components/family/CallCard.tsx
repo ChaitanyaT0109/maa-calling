@@ -18,6 +18,7 @@ export function CallCard({
   you,
   lang,
   interactive = true,
+  fresh = false,
   className = "",
 }: {
   word: Word;
@@ -27,6 +28,8 @@ export function CallCard({
   lang: UiLang;
   /** Set false where the card is only a picture, as in the landing hero. */
   interactive?: boolean;
+  /** It has only just arrived: drop in like a letter and stamp the postmark. */
+  fresh?: boolean;
   className?: string;
 }) {
   const t = getStrings(lang);
@@ -38,13 +41,13 @@ export function CallCard({
 
   return (
     <article
-      className={`grain relative overflow-hidden rounded-card border border-line bg-card p-6 shadow-card sm:p-8 ${className}`}
+      className={`grain relative overflow-hidden rounded-card border border-line bg-card p-6 shadow-card sm:p-8 ${fresh ? "letter-arrive" : ""} ${className}`}
     >
       <Postmark
         place={word.postmark.place}
         date={word.postmark.date}
         size={84}
-        className="pointer-events-none absolute -right-3 -top-1 rotate-[10deg] text-kumkum/45"
+        className="postmark pointer-events-none absolute -right-3 -top-1 rotate-[10deg] text-kumkum/45"
       />
 
       <header className="flex items-center gap-4 pr-24">
@@ -52,6 +55,11 @@ export function CallCard({
         <div className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-marigold-deep">
             {t.card.eyebrow}
+            {fresh ? (
+              <span className="ml-2 rounded-full bg-marigold px-2 py-0.5 tracking-normal text-ink normal-case">
+                {t.card.justIn}
+              </span>
+            ) : null}
           </p>
           <h3 className="mt-0.5 font-display text-2xl font-semibold leading-tight tracking-tight">
             {name}
@@ -72,6 +80,7 @@ export function CallCard({
         <VoiceNote
           seed={word.waveSeed}
           durationSec={word.durationSec}
+          src={word.audioUrl}
           playLabel={t.card.play(name)}
           pauseLabel={t.card.pause(name)}
         />

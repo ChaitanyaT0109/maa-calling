@@ -1,3 +1,12 @@
+import type { Period } from "../../domain/when";
+
+const HELLO: Record<Period, string> = {
+  morning: "Good morning",
+  afternoon: "Good afternoon",
+  evening: "Good evening",
+  night: "Good evening",
+};
+
 /**
  * Interface text, English. This file is the master: its shape is the type
  * every other language must match (see lib/i18n/index.ts).
@@ -28,8 +37,8 @@ export const en = {
   },
   family: {
     eyebrow: "Family page",
-    greeting: (name: string) => `Good evening, ${name}.`,
-    leftWord: (name: string) => `${name} left word for you this morning.`,
+    greeting: (name: string, period: Period) => `${HELLO[period]}, ${name}.`,
+    leftWord: (name: string) => `${name} has left word for you.`,
     earlier: "Earlier word from home",
     heard: "Heard",
     weekTitle: "This week, between people",
@@ -50,6 +59,8 @@ export const en = {
       long: "It has been a while",
     },
     promisedTitle: "Calls you have promised",
+    arrived: (name: string) => `${name} just left word.`,
+    callCounted: (name: string) => `Counted: one more real call with ${name}.`,
   },
   card: {
     eyebrow: "Word from home",
@@ -65,6 +76,7 @@ export const en = {
     credit: "Heard by Saaras, read by 105B",
     play: (name: string) => `Play ${name}'s message`,
     pause: (name: string) => `Pause ${name}'s message`,
+    justIn: "Just arrived",
   },
   connect: {
     eyebrow: "Connecting your call",
@@ -79,6 +91,8 @@ export const en = {
     stepped:
       "The operator has stepped off the line. This call is just the two of you.",
     markDone: "We spoke. Mark it done",
+    howLong: "How long did you talk?",
+    minutes: (n: number) => `${n} min`,
   },
   reply: {
     eyebrow: "Send word home",
@@ -93,6 +107,8 @@ export const en = {
     sent: "Your word is on its way.",
     willHear: (name: string, language: string) =>
       `${name} will hear it in ${language} on the next call.`,
+    heardAs: (language: string) => `In ${language}, as the operator will say it`,
+    failed: "That did not go through. Please try again.",
   },
   radio: {
     eyebrow: "Every Sunday",
@@ -115,5 +131,10 @@ export const en = {
     listeningHint: "Press once more when you have finished.",
     hangUp: "End the call",
     safety: "The operator never asks for an OTP, a PIN or money.",
+    sending: "Sending your word…",
+    sent: (name: string) => `Your word is on its way. ${name} will hear it.`,
+    micBlocked: "The microphone is switched off. Please ask someone to allow it.",
+    notHeard: "I could not hear you. Please press and speak again.",
+    failed: "That did not go through. Please try once more.",
   },
 };

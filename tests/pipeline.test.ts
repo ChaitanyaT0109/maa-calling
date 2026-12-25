@@ -1,0 +1,158 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { periodNow, postmarkFor, receivedLabel } from "../lib/domain/when";
+import { getStrings } from "../lib/i18n";
+import { family, memberById } from "../lib/fixtures/family";
+import { processWord } from "../lib/pipeline/processWord";
+import { buildWordRecord, checkExtraction, moodLabel, type WordCardExtraction } from "../lib/pipeline/wordCard";
+import { clearFixtures, silentWav } from "../lib/sarvam/mock";
+import { FamilyStore } from "../lib/store";
+
+const amma = memberById("amma");
+
+// Friday 25 Dec 2026, 10:00 in India.
+const NOW = new Date("2026-12-25T04:30:00Z");
+
+const reading: WordCardExtraction = {
+  translation: { en: "Nanna, call me on Sunday at six.", hi: "h", te: "model's Telugu", ta: "t", kn: "k" },
+  ask_about: [
+    { en: "The exams", hi: "h", te: "t", ta: "t", kn: "k" },
+    { en: "Sankranti plans", hi: "h", te: "t", ta: "t", kn: "k" },
+    { en: "The ariselu", hi: "h", te: "t", ta: "t", kn: "k" },
+  ],
+  call_time: { mentioned: true, day_offset: 2, hour: 18, minute: 0 },
+  remember: ["Wants a call on Sunday"],
+};
+
+function build(overrides: Partial<Parameters<typeof buildWordRecord>[0]> = {}) {
+  return buildWordRecord({
+    id: "w-amma-test",
+    from: amma,
+    to: family.you,
+    transcript: "నాన్నా, ఆదివారం సాయంత్రం ఆరు గంటలకు ఫోన్ చెయ్యి.",
+    durationSec: 6.4,
+    extraction: reading,
+    urgentProbability: 0.03,
+    moodScore: 2.9,
+    now: NOW,
+    ...overrides,
+  });
+}
+
+describe("wording of time", () => {
+  it("says today, with the time of day, in each language", () => {
+    const label = receivedLabel(new Date("2026-12-25T04:10:00Z"), NOW);
+    expect(label.en).toBe("Today, 9:40 AM");
+    expect(label.hi).toBe("आज, सुबह 9:40");
+    expect(label.te).toBe("ఈ రోజు, ఉదయం 9:40");
+  });
+
+  it("says yesterday across India's midnight, not UTC's", () => {
+    // 11:50 PM on the 24th in India is still the 24th at 18:20 UTC.
+    const label = receivedLabel(new Date("2026-12-24T18:20:00Z"), NOW);
+    expect(label.en).toBe("Yesterday, 11:50 PM");
+  });
+
+  it("greets by India's time of day", () => {
+    expect(periodNow(NOW)).toBe("morning");
+    // 6:30 PM in India is 1 PM UTC.
+    const evening = periodNow(new Date("2026-12-25T13:00:00Z"));
+    expect(evening).toBe("evening");
+    expect(getStrings("en").family.greeting("Karthik", "morning")).toBe("Good morning, Karthik.");
+    expect(getStrings("te").family.greeting("కార్తీక్", evening)).toBe("శుభ సాయంత్రం, కార్తీక్.");
+  });
+
+  it("stamps the place and the day", () => {
+    expect(postmarkFor("Guntur", NOW)).toEqual({ place: "GUNTUR", date: "25 DEC 2026" });
+  });
+});
+
+describe("building a card", () => {
+  it("keeps her own words in her own language, whatever the model wrote", () => {
+    const record = build();
+    expect(record.translation.te).toBe(record.original);
+    expect(record.translation.en).toBe("Nanna, call me on Sunday at six.");
+  });
+
+  it("puts a call time on the card only when the rules accept it", () => {
+    expect(build().bestTime?.en).toBe("Sunday at 6 in the evening");
+    const tooLate = build({
+      extraction: { ...reading, call_time: { mentioned: true, day_offset: 1, hour: 23, minute: 30 } },
+    });
+    expect(tooLate.bestTime).toBeUndefined();
+    const none = build({
+      extraction: { ...reading, call_time: { mentioned: false, day_offset: 0, hour: 0, minute: 0 } },
+    });
+    expect(none.bestTime).toBeUndefined();
+  });
+
+  it("lets the rules, not the model, decide urgency", () => {
+    expect(build().urgency).toEqual({ level: "normal", probability: 0.03 });
+    expect(build({ urgentProbability: 0.82 }).urgency.level).toBe("alert_now");
+    // An emergency word alerts even when the probability is low.
+    expect(build({ transcript: "ఛాతీ నొప్పిగా ఉంది", urgentProbability: 0.1 }).urgency.level).toBe("alert_now");
+  });
+
+  it("words the mood from the score", () => {
+    expect(moodLabel(2.9).en).toBe("Warm");
+    expect(moodLabel(undefined).en).toBe("Calm");
+    expect(moodLabel(9).en).toBe("Happy");
+  });
+
+  it("rejects a reading that is missing a language", () => {
+    const broken = { ...reading, translation: { ...reading.translation, kn: "" } };
+    expect(() => checkExtraction(broken)).toThrow();
+    expect(() => checkExtraction(null)).toThrow();
+  });
+});
+
+describe("the whole path, in mock mode", () => {
+  afterEach(() => clearFixtures());
+
+  it("turns a clip into a card without spending anything", async () => {
+    const record = await processWord({
+      audio: silentWav(),
+      mime: "audio/wav;codecs=1",
+      seconds: 4,
+      from: amma,
+      to: family.you,
+      now: NOW,
+    });
+    expect(record.fromId).toBe("amma");
+    expect(record.askAbout).toHaveLength(3);
+    expect(record.translation.te).toBe(record.original);
+    expect(record.audioType).toBe("audio/wav");
+    expect(record.postmark.place).toBe("GUNTUR");
+  });
+});
+
+describe("the store", () => {
+  it("lays new words and real calls over the sample family", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "maa-store-"));
+    try {
+      const store = new FamilyStore(dir);
+      const before = await store.snapshot(NOW);
+      expect(await store.latest()).toBeNull();
+
+      const record = build({ audioType: "audio/wav" });
+      await store.addWord(record, silentWav());
+      await store.recordCall({ withId: "nanna", minutes: 15, at: NOW });
+
+      const after = await store.snapshot(NOW);
+      expect(after.words[0].id).toBe("w-amma-test");
+      expect(after.words[0].received.en).toBe("Today, 10:00 AM");
+      expect(after.words[0].audioUrl).toBe("/api/words/w-amma-test/audio");
+      expect(after.words).toHaveLength(before.words.length + 1);
+      expect(after.week.realCalls).toBe(before.week.realCalls + 1);
+      expect(after.week.minutesTogether).toBe(before.week.minutesTogether + 15);
+      expect(after.bonds.find((bond) => bond.memberId === "nanna")?.daysSince).toBe(0);
+      expect(await store.latest()).toEqual({ id: "w-amma-test", fromId: "amma" });
+      expect((await store.audio("w-amma-test"))?.type).toBe("audio/wav");
+      expect(await store.audio("nobody")).toBeNull();
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+});

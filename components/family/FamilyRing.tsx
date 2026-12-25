@@ -73,7 +73,7 @@ export function FamilyRing({
               aria-label={`${name}: ${state.label}`}
             >
               <div
-                className={`h-full origin-left rounded-full ${state.bar} transition-transform duration-1000 ease-out`}
+                className={`h-full rounded-full ${state.bar} transition-[width,background-color] duration-1000 ease-out`}
                 style={{ width: `${state.fill * 100}%` }}
               />
             </div>

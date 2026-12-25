@@ -6,7 +6,8 @@ import { OperatorDial } from "@/components/elder/OperatorDial";
 import { DialLoader } from "@/components/motion/DialLoader";
 import { LanguageMenu } from "@/components/site/LanguageMenu";
 import { ShieldIcon } from "@/components/ui/Icons";
-import { elders } from "@/lib/fixtures/family";
+import { nameIn } from "@/lib/domain/display";
+import { elders, family } from "@/lib/fixtures/family";
 import { UI_LANGS, getStrings, isUiLang } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Talk to the operator" };
@@ -51,6 +52,11 @@ async function ElderCall({
     listening: t.elder.listening,
     listeningHint: t.elder.listeningHint,
     hangUp: t.elder.hangUp,
+    sending: t.elder.sending,
+    sent: t.elder.sent(nameIn(family.you, lang)),
+    micBlocked: t.elder.micBlocked,
+    notHeard: t.elder.notHeard,
+    failed: t.elder.failed,
   };
 
   return (
@@ -64,7 +70,7 @@ async function ElderCall({
         <p className="mb-8 animate-rise font-display text-2xl text-ink-soft sm:text-3xl">
           {t.elder.greeting(elder.name[lang])}
         </p>
-        <OperatorDial copy={dialCopy} lang={lang} />
+        <OperatorDial copy={dialCopy} lang={lang} elderId={elder.id} />
       </div>
 
       <footer className="mx-auto w-full max-w-3xl px-5 pb-8 sm:px-8">

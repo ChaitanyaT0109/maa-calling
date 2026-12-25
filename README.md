@@ -8,9 +8,11 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
-> Status: day 1 of 5. The Sarvam clients, the credit ledger, the rules and their tests are in place, and all four screens are designed and running on a made-up family (`lib/fixtures/family.ts`). The live operator and the call pipeline are being wired in this week. This README is updated every day.
+> Status: day 1 of 5. The core loop works end to end on the real APIs: an elder presses the dial and speaks, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`), the operator who talks back and the phone line come next, and what is saved lives in a local file for now. This README is updated every day.
 >
 > Live check, 25 Dec: `npm run smoke` reached Sarvam 105B, Prism, Mayura, Bulbul (both voices) and Saaras in one run, for 0.66 credits. A Telugu sentence spoken by Bulbul came back from Saaras word for word.
+>
+> Live check of the pipeline, 25 Dec: a 7 second Telugu clip became a finished card in 1.4 to 2.3 seconds, for about 0.07 credits. The same clip played into the browser's own recorder went through the dial as well.
 
 ## Screens
 
@@ -51,15 +53,36 @@ Most tools here put an AI on the phone with the elder in place of the family. Ma
 
 The dashboard counts real calls between people, not minutes spent with the AI.
 
+### From her voice to a call card
+
+`lib/pipeline/processWord.ts` does this for every message, in about two seconds:
+
+1. **Saaras v4** writes down what she said, in her own script.
+2. **Sarvam 105B** reads it once and returns JSON in a fixed shape: her message in all five reading languages, three things to ask her about, any time she asked to be called, and what is worth remembering.
+3. **Sarvam Prism** gives a probability that the message is urgent and a score for her mood. Steps 2 and 3 run side by side.
+4. **Rules in code** accept or drop the call time, decide urgency and build the card. Her own words always stay exactly as Saaras heard them.
+
+The family page checks for new word every few seconds. When one arrives, the card drops in like a letter and the postmark is stamped on it.
+
+| Route | What it does |
+|---|---|
+| `POST /api/words` | Takes a voice clip (up to 30 seconds) and returns the finished card |
+| `GET /api/words` | The newest word, so an open page knows when to refresh |
+| `GET /api/words/[id]/audio` | Her voice clip |
+| `POST /api/calls` | Records that a real call happened, and how long it was |
+| `POST /api/replies` | Puts a typed reply into her language with Mayura |
+
+One thing learned while testing: for a parent's message, a model reading the whole sentence does better than line by line translation. Telugu elders call a child "nanna", which word for word means "father". 105B is told about pet names and keeps "Nanna," as she said it.
+
 ## Sarvam products
 
 | Product | What it does here | Code |
 |---|---|---|
 | Voice Agents | The live operator, on the web and on a phone line | `prompts/operator-agent.md` |
-| Saaras v4 | Transcribes code-mixed Telugu and Hindi speech | `lib/sarvam/stt.ts` |
-| Sarvam 105B | Turns a call into structured JSON; writes the bulletin | `lib/sarvam/chat.ts` |
+| Saaras v4 | Writes down what the elder said, in her own script | `lib/sarvam/stt.ts`, `lib/pipeline/processWord.ts` |
+| Sarvam 105B | Turns her message into a call card as structured JSON, in five languages; writes the bulletin | `lib/sarvam/chat.ts`, `lib/pipeline/wordCard.ts` |
 | Sarvam Prism | Calibrated probabilities for urgency, recipient and mood | `lib/sarvam/decisions.ts` |
-| Mayura | Colloquial translation between Telugu, Hindi and English | `lib/sarvam/translate.ts` |
+| Mayura | Puts the family's reply into her everyday language | `lib/sarvam/translate.ts`, `app/api/replies` |
 | Bulbul | Speech for relayed messages and the bulletin | `lib/sarvam/tts.ts` |
 
 ## Rules decide, not the model
@@ -81,20 +104,26 @@ Requires Node 22.
 ```bash
 npm install
 cp .env.example .env.local   # mock mode is on by default, so no key is needed
-npm test                     # rules, ledger and text handling
+npm test                     # rules, ledger, pipeline, store and text handling
 npm run smoke                # one tiny call to each Sarvam product (free in mock mode)
 npm run dev                  # http://localhost:3000
 ```
 
 To use the real APIs, put your key in `.env.local` as `SARVAM_API_KEY` and set `SARVAM_MOCK=0`. `npm run smoke` then spends well under 2 credits and prints what each product returned and what it cost.
 
+To try the loop: open `/te/call/amma`, press the dial, speak for a few seconds and press it again. Keep `/en/family` open in another window and the card arrives there. In mock mode the same thing happens with a sample message and costs nothing.
+
+Words, calls and replies are saved under `.data/` on the machine running the app (set `MAA_DATA_DIR` to move it). That is enough for one machine; a hosted copy needs a database, which is the next piece of work.
+
 ## Layout
 
 ```
-app/           the four screens
+app/           the four screens, and the routes under app/api
 components/    brand marks, voice note, call card, pop-ups and other shared pieces
 docs/          the design system
 lib/sarvam/    one small client per Sarvam product, all metered by the ledger
+lib/pipeline/  from a voice clip to a call card
+lib/store/     what the family has: words, calls and replies
 lib/rules/     call time, urgency and safety rules
 lib/i18n/      languages and interface text
 lib/domain/    the shapes every screen reads

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Cord } from "@/components/brand/Cord";
 import { Avatar } from "@/components/family/Avatar";
 import { Button } from "@/components/ui/Button";
@@ -47,16 +47,46 @@ function Reply({
 }: ReplyProps & { titleId: string }) {
   const [phase, setPhase] = useState<Phase>("writing");
   const [text, setText] = useState("");
+  const [spoken, setSpoken] = useState("");
+  const [failed, setFailed] = useState(false);
+  const open = useRef(true);
   const t = getStrings(lang);
   const elderName = nameIn(elder, lang);
   // The language the elder will hear it in, named in the reader's language.
   const heardIn = t.languages[ownLang(elder)];
 
+  // Set on every mount: in development React mounts, unmounts and mounts
+  // again, and the flag has to end up true.
   useEffect(() => {
-    if (phase !== "sending") return;
-    const done = setTimeout(() => setPhase("sent"), 2400);
-    return () => clearTimeout(done);
-  }, [phase]);
+    open.current = true;
+    return () => {
+      open.current = false;
+    };
+  }, []);
+
+  /** Mayura puts it into her everyday language while the word travels. */
+  const send = async () => {
+    setFailed(false);
+    setPhase("sending");
+    const travel = new Promise((resolve) => setTimeout(resolve, 2400));
+    try {
+      const response = await fetch("/api/replies", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ toId: elder.id, text, lang }),
+      });
+      await travel;
+      if (!open.current) return;
+      if (!response.ok) throw new Error("not sent");
+      const { reply } = (await response.json()) as { reply: { spoken: string } };
+      setSpoken(reply.spoken);
+      setPhase("sent");
+    } catch {
+      if (!open.current) return;
+      setFailed(true);
+      setPhase("writing");
+    }
+  };
 
   return (
     <>
@@ -87,6 +117,11 @@ function Reply({
             placeholder={t.reply.placeholder(elderName)}
             className="mt-4 w-full resize-none rounded-2xl border-[1.5px] border-line bg-paper/60 p-4 font-display text-lg leading-8 text-ink placeholder:text-ink-faint/70 focus:border-marigold focus:outline-none"
           />
+          {failed ? (
+            <p role="alert" className="mt-3 text-sm font-medium text-kumkum-deep">
+              {t.reply.failed}
+            </p>
+          ) : null}
           <div className="mt-4 flex items-center justify-between gap-3">
             <span className="text-sm tabular-nums text-ink-faint">
               {text.length} / 600
@@ -95,7 +130,7 @@ function Reply({
               variant="solid"
               size="lg"
               disabled={text.trim() === ""}
-              onClick={() => setPhase("sending")}
+              onClick={send}
             >
               <LetterIcon size={20} />
               {t.reply.send}
@@ -138,9 +173,20 @@ function Reply({
           <p className="mx-auto mt-2 max-w-sm text-[0.95rem] leading-7 text-ink-soft">
             {t.reply.willHear(elderName, heardIn)}
           </p>
-          <blockquote className="mx-auto mt-5 max-w-sm rounded-2xl bg-paper-deep/70 p-4 text-left font-display text-lg italic leading-8">
-            {text}
-          </blockquote>
+          <figure className="mx-auto mt-5 max-w-sm rounded-2xl bg-paper-deep/70 p-4 text-left">
+            <figcaption className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-faint">
+              {t.reply.heardAs(heardIn)}
+            </figcaption>
+            <blockquote
+              lang={ownLang(elder)}
+              className="mt-2 font-display text-lg font-medium leading-8 text-ink"
+            >
+              {spoken}
+            </blockquote>
+            <p className="mt-3 border-l-[3px] border-marigold/70 pl-3 font-display text-[0.95rem] italic leading-7 text-ink-soft">
+              {text}
+            </p>
+          </figure>
           <Button variant="outline" size="lg" className="mt-6" onClick={onClose}>
             {t.common.done}
           </Button>

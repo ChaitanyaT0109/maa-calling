@@ -109,11 +109,13 @@ Motion has one job: to show two people being connected. If an animation does not
 | A page is loading | The rotary dial turns | Being put through |
 | Scrolling the landing page | Sections rise as they enter | Pacing |
 | Hero | The cord draws itself from Amma to you, then a pulse travels along it | The whole idea in one picture |
+| A new word arrives | The card drops in from above with a slight tilt and settles; a moment later the postmark is stamped onto it. A green note rises at the bottom: "Amma just left word." | A letter landing on the mat |
+| A call is marked as done | The count of real calls and the minutes tick up and swell once; her bar in the family ring fills; a green note says the call was counted | The one number that matters has moved |
 | Call Amma | A pop-up rises, the page behind blurs; dots search, the cord draws in red, turns green, "The line is open", then her avatar rings | The operator plugging in the cord |
 | After "Ring Amma now" | "The operator has stepped off the line" | The AI leaving is part of the design |
 | Send word back | The pop-up shows a pulse carrying your word down the cord, then a green tick | The message is on its way |
 | Voice clip | A soft ring breathes on the play button; bars near the playhead dance | A voice is waiting; a voice is speaking |
-| Elder presses the dial | It turns 300 degrees and springs back, rings turn green, "I am listening" | A real phone, and proof she was heard |
+| Elder presses the dial | It turns 300 degrees and springs back, rings turn green, "I am listening". She presses again, the dial spins while her word is carried, then "Your word is on its way" | A real phone, and proof she was heard |
 | Radio playing | The needle moves along the tuning band; the spoken line lights up | Tuning in |
 | Family ring | Bars fill; a pulse on anyone overdue | Who needs a call |
 

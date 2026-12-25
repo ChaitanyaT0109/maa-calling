@@ -11,6 +11,10 @@ export function setChatFixture(schemaName: string, value: unknown): void {
   chatFixtures.set(schemaName, value);
 }
 
+export function hasChatFixture(schemaName: string): boolean {
+  return chatFixtures.has(schemaName);
+}
+
 export function chatFixture<T>(schemaName: string): T {
   if (!chatFixtures.has(schemaName)) {
     throw new Error(

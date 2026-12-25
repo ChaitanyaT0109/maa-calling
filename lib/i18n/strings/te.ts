@@ -1,4 +1,12 @@
 import type { Strings } from "../index";
+import type { Period } from "../../domain/when";
+
+const HELLO: Record<Period, string> = {
+  morning: "శుభోదయం",
+  afternoon: "శుభ మధ్యాహ్నం",
+  evening: "శుభ సాయంత్రం",
+  night: "శుభ సాయంత్రం",
+};
 
 /** Interface text, Telugu. */
 export const te: Strings = {
@@ -24,8 +32,8 @@ export const te: Strings = {
   },
   family: {
     eyebrow: "కుటుంబ పేజీ",
-    greeting: (name) => `శుభ సాయంత్రం, ${name}.`,
-    leftWord: (name) => `${name} ఈ ఉదయం మీ కోసం మాట చెప్పారు.`,
+    greeting: (name, period) => `${HELLO[period]}, ${name}.`,
+    leftWord: (name) => `${name} మీ కోసం మాట చెప్పారు.`,
     earlier: "ఇంతకుముందు ఇంటి నుంచి వచ్చిన మాటలు",
     heard: "విన్నారు",
     weekTitle: "ఈ వారం, మనవాళ్ల మధ్య",
@@ -46,6 +54,8 @@ export const te: Strings = {
       long: "చాలా రోజులైంది",
     },
     promisedTitle: "మీరు మాట ఇచ్చిన కాల్స్",
+    arrived: (name) => `${name} ఇప్పుడే మాట పంపారు.`,
+    callCounted: (name) => `లెక్కలో చేరింది. ${name}: మరో నిజమైన కాల్.`,
   },
   card: {
     eyebrow: "ఇంటి నుంచి మాట",
@@ -61,6 +71,7 @@ export const te: Strings = {
     credit: "Saaras విన్నది, 105B చదివింది",
     play: (name) => `${name} మాట వినండి`,
     pause: (name) => `${name} మాట ఆపండి`,
+    justIn: "ఇప్పుడే వచ్చింది",
   },
   connect: {
     eyebrow: "మీ కాల్ కలుపుతున్నాం",
@@ -73,6 +84,8 @@ export const te: Strings = {
     ring: (name) => `ఇప్పుడే ${name}కి ఫోన్ చేయండి`,
     stepped: "ఆపరేటర్ లైన్ నుంచి తప్పుకుంది. ఈ కాల్ మీ ఇద్దరిదే.",
     markDone: "మాట్లాడాం. పూర్తయింది",
+    howLong: "ఎంతసేపు మాట్లాడారు?",
+    minutes: (n) => `${n} నిమిషాలు`,
   },
   reply: {
     eyebrow: "ఇంటికి మాట పంపండి",
@@ -87,6 +100,8 @@ export const te: Strings = {
     sent: "మీ మాట దారిలో ఉంది.",
     willHear: (name, language) =>
       `${name} తర్వాతి కాల్‌లో దీన్ని ${language}లో వింటారు.`,
+    heardAs: (language) => `${language}లో, ఆపరేటర్ చెప్పే తీరులో`,
+    failed: "మాట చేరలేదు. మళ్లీ ప్రయత్నించండి.",
   },
   radio: {
     eyebrow: "ప్రతి ఆదివారం",
@@ -109,5 +124,10 @@ export const te: Strings = {
     listeningHint: "మాట్లాడటం అయ్యాక మళ్ళీ ఒకసారి నొక్కండి.",
     hangUp: "కాల్ ముగించండి",
     safety: "ఆపరేటర్ ఎప్పుడూ OTP, పిన్ నంబర్, డబ్బులు అడగదు.",
+    sending: "మీ మాట పంపుతున్నాం…",
+    sent: (name) => `మీ మాట బయలుదేరింది. ${name} వింటారు.`,
+    micBlocked: "మైక్ ఆపి ఉంది. ఎవరినైనా అడిగి ఆన్ చేయించండి.",
+    notHeard: "మీ మాట వినిపించలేదు. మళ్లీ నొక్కి చెప్పండి.",
+    failed: "మాట చేరలేదు. ఇంకోసారి ప్రయత్నించండి.",
   },
 };

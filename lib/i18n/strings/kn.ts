@@ -1,4 +1,12 @@
 import type { Strings } from "../index";
+import type { Period } from "../../domain/when";
+
+const HELLO: Record<Period, string> = {
+  morning: "ಶುಭೋದಯ",
+  afternoon: "ಶುಭ ಮಧ್ಯಾಹ್ನ",
+  evening: "ಶುಭ ಸಂಜೆ",
+  night: "ಶುಭ ಸಂಜೆ",
+};
 
 /**
  * Interface text, Kannada.
@@ -29,8 +37,8 @@ export const kn: Strings = {
   },
   family: {
     eyebrow: "ಕುಟುಂಬ ಪುಟ",
-    greeting: (name) => `ಶುಭ ಸಂಜೆ, ${name}.`,
-    leftWord: (name) => `${name} ಇಂದು ಬೆಳಿಗ್ಗೆ ನಿಮಗಾಗಿ ಒಂದು ಮಾತು ಹೇಳಿದ್ದಾರೆ.`,
+    greeting: (name, period) => `${HELLO[period]}, ${name}.`,
+    leftWord: (name) => `${name} ನಿಮಗಾಗಿ ಒಂದು ಮಾತು ಹೇಳಿದ್ದಾರೆ.`,
     earlier: "ಮನೆಯಿಂದ ಮೊದಲು ಬಂದ ಮಾತುಗಳು",
     heard: "ಕೇಳಿದ್ದೀರಿ",
     weekTitle: "ಈ ವಾರ, ನಮ್ಮವರ ನಡುವೆ",
@@ -51,6 +59,8 @@ export const kn: Strings = {
       long: "ತುಂಬಾ ದಿನ ಆಯಿತು",
     },
     promisedTitle: "ನೀವು ಮಾತು ಕೊಟ್ಟ ಕರೆಗಳು",
+    arrived: (name) => `${name} ಈಗಷ್ಟೇ ಮಾತು ಕಳುಹಿಸಿದ್ದಾರೆ.`,
+    callCounted: (name) => `ಲೆಕ್ಕಕ್ಕೆ ಸೇರಿತು. ${name}: ಇನ್ನೊಂದು ನಿಜವಾದ ಕರೆ.`,
   },
   card: {
     eyebrow: "ಮನೆಯಿಂದ ಮಾತು",
@@ -66,6 +76,7 @@ export const kn: Strings = {
     credit: "Saaras ಕೇಳಿತು, 105B ಓದಿತು",
     play: (name) => `${name} ಮಾತು ಕೇಳಿ`,
     pause: (name) => `${name} ಮಾತು ನಿಲ್ಲಿಸಿ`,
+    justIn: "ಈಗಷ್ಟೇ ಬಂದಿದೆ",
   },
   connect: {
     eyebrow: "ನಿಮ್ಮ ಕರೆ ಜೋಡಿಸಲಾಗುತ್ತಿದೆ",
@@ -78,6 +89,8 @@ export const kn: Strings = {
     ring: (name) => `ಈಗಲೇ ${name} ಅವರಿಗೆ ಕರೆ ಮಾಡಿ`,
     stepped: "ಆಪರೇಟರ್ ಲೈನ್‌ನಿಂದ ಸರಿದಿದ್ದಾರೆ. ಈ ಕರೆ ನಿಮ್ಮಿಬ್ಬರದ್ದು ಮಾತ್ರ.",
     markDone: "ಮಾತಾಡಿದೆವು. ಮುಗಿಯಿತು",
+    howLong: "ಎಷ್ಟು ಹೊತ್ತು ಮಾತಾಡಿದಿರಿ?",
+    minutes: (n) => `${n} ನಿಮಿಷ`,
   },
   reply: {
     eyebrow: "ಮನೆಗೆ ಮಾತು ಕಳುಹಿಸಿ",
@@ -91,6 +104,8 @@ export const kn: Strings = {
     sent: "ನಿಮ್ಮ ಮಾತು ದಾರಿಯಲ್ಲಿದೆ.",
     willHear: (name, language) =>
       `${name} ಮುಂದಿನ ಕರೆಯಲ್ಲಿ ಇದನ್ನು ${language} ಭಾಷೆಯಲ್ಲಿ ಕೇಳುತ್ತಾರೆ.`,
+    heardAs: (language) => `${language}: ಆಪರೇಟರ್ ಹೇಳುವ ರೀತಿಯಲ್ಲಿ`,
+    failed: "ಮಾತು ತಲುಪಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   },
   radio: {
     eyebrow: "ಪ್ರತಿ ಭಾನುವಾರ",
@@ -113,5 +128,10 @@ export const kn: Strings = {
     listeningHint: "ಮಾತು ಮುಗಿದ ಮೇಲೆ ಮತ್ತೊಮ್ಮೆ ಒತ್ತಿ.",
     hangUp: "ಕರೆ ಮುಗಿಸಿ",
     safety: "ಆಪರೇಟರ್ ಎಂದಿಗೂ OTP, ಪಿನ್ ನಂಬರ್, ಹಣ ಕೇಳುವುದಿಲ್ಲ.",
+    sending: "ನಿಮ್ಮ ಮಾತು ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…",
+    sent: (name) => `ನಿಮ್ಮ ಮಾತು ಹೊರಟಿದೆ. ${name} ಕೇಳುತ್ತಾರೆ.`,
+    micBlocked: "ಮೈಕ್ ಆಫ್ ಆಗಿದೆ. ಯಾರಿಗಾದರೂ ಹೇಳಿ ಆನ್ ಮಾಡಿಸಿ.",
+    notHeard: "ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಒತ್ತಿ ಹೇಳಿ.",
+    failed: "ಮಾತು ತಲುಪಲಿಲ್ಲ. ಇನ್ನೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.",
   },
 };
