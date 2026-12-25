@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PauseIcon, PlayIcon } from "@/components/ui/Icons";
 import type { Bulletin } from "@/lib/domain/types";
 import {
@@ -20,7 +20,11 @@ function clock(seconds: number): string {
  * line of the bulletin lights up as it is spoken.
  *
  * The same bulletin exists in every language the family uses. The row of
- * language buttons tunes between them.
+ * language buttons tunes between them, and the line being read carries on
+ * in the new language.
+ *
+ * The reading is recorded once (scripts/bulletin.ts), one clip per line, so
+ * the lines on screen stay in step with the voice without any guessing.
  */
 export function RadioCard({
   bulletin,
@@ -36,11 +40,58 @@ export function RadioCard({
   const [playing, setPlaying] = useState(false);
   const [line, setLine] = useState(0);
   const [heardIn, setHeardIn] = useState<UiLang>(lang);
+  const [within, setWithin] = useState(0);
+  const player = useRef<HTMLAudioElement | null>(null);
   const total = bulletin.lines.length;
+  const recorded = bulletin.voice?.[heardIn];
+  const clips = recorded && recorded.length === total ? recorded : null;
+  const length = clips
+    ? clips.reduce((sum, clip) => sum + clip.seconds, 0)
+    : bulletin.durationSec;
+
+  /** Put the right clip in the player and start it. */
+  const start = (clip: { src: string }) => {
+    const audio = player.current;
+    if (!audio) return;
+    if (!audio.src.endsWith(clip.src)) audio.src = clip.src;
+    audio.play().catch(() => setPlaying(false));
+  };
+
+  // The first press starts the voice inside the press itself, which is what
+  // phones ask for; after that this keeps the player on the current line.
+  useEffect(() => {
+    if (!clips) return;
+    if (playing) start(clips[line]);
+    else player.current?.pause();
+  }, [playing, line, clips]);
+
+  // Leaving the page stops the radio.
+  useEffect(() => {
+    const audio = player.current;
+    return () => {
+      audio?.pause();
+      setPlaying(false);
+    };
+  }, []);
+
+  const toggle = () => {
+    if (!playing && clips) start(clips[line]);
+    setPlaying((value) => !value);
+  };
+
+  const lineEnded = () => {
+    setWithin(0);
+    if (line + 1 >= total) {
+      setPlaying(false);
+      setLine(0);
+    } else {
+      setLine(line + 1);
+    }
+  };
 
   useEffect(() => {
-    if (!playing) return;
-    // Until real audio is wired in, each line holds for a time set by its length.
+    if (!playing || clips) return;
+    // A language with no recording steps through in silence, by line length.
     const hold = 1400 + bulletin.lines[line].text[heardIn].length * 55;
     const next = setTimeout(() => {
       if (line + 1 >= total) {
@@ -51,12 +102,26 @@ export function RadioCard({
       }
     }, hold);
     return () => clearTimeout(next);
-  }, [playing, line, total, bulletin.lines, heardIn]);
+  }, [playing, line, total, bulletin.lines, heardIn, clips]);
 
-  const needle = total > 1 ? (line / (total - 1)) * 100 : 0;
+  const before = clips
+    ? clips.slice(0, line).reduce((sum, clip) => sum + clip.seconds, 0)
+    : 0;
+  const needle = clips
+    ? Math.min(100, ((before + within) / length) * 100)
+    : total > 1
+      ? (line / (total - 1)) * 100
+      : 0;
 
   return (
     <section className="grain overflow-hidden rounded-card bg-leaf text-paper shadow-card">
+      <audio
+        ref={player}
+        preload="none"
+        onEnded={lineEnded}
+        onTimeUpdate={(event) => setWithin(event.currentTarget.currentTime)}
+        className="hidden"
+      />
       <div className="p-6 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -73,12 +138,12 @@ export function RadioCard({
             <p className="mt-1.5 text-sm text-paper/75">
               {bulletin.week[lang]}
               <span aria-hidden="true"> · </span>
-              <span className="tabular-nums">{clock(bulletin.durationSec)}</span>
+              <span className="tabular-nums">{clock(length)}</span>
             </p>
           </div>
           <button
             type="button"
-            onClick={() => setPlaying((value) => !value)}
+            onClick={toggle}
             aria-label={playing ? t.radio.pause : t.radio.play}
             aria-pressed={playing}
             className="relative flex size-16 shrink-0 items-center justify-center rounded-full bg-marigold text-ink transition-transform duration-200 hover:scale-105 active:scale-95"
@@ -108,7 +173,7 @@ export function RadioCard({
             </div>
             <div className="absolute inset-x-3 inset-y-0">
               <span
-                className="absolute inset-y-1 w-[3px] -translate-x-1/2 rounded-full bg-marigold shadow-[0_0_12px_rgb(242_163_27/0.9)] transition-[left] duration-700 ease-out"
+                className="absolute inset-y-1 w-[3px] -translate-x-1/2 rounded-full bg-marigold shadow-[0_0_12px_rgb(242_163_27/0.9)] transition-[left] duration-300 ease-linear"
                 style={{ left: `${needle}%` }}
               />
             </div>
@@ -128,7 +193,10 @@ export function RadioCard({
                 key={code}
                 type="button"
                 lang={code}
-                onClick={() => setHeardIn(code)}
+                onClick={() => {
+                  setHeardIn(code);
+                  setWithin(0);
+                }}
                 aria-pressed={selected}
                 className={`rounded-full px-3 py-1 text-sm font-medium !leading-normal transition-colors ${selected ? "bg-paper text-leaf" : "bg-paper/10 hover:bg-paper/20"}`}
               >

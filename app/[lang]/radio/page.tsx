@@ -49,6 +49,12 @@ async function Radio({ params }: Pick<PageProps<"/[lang]/radio">, "params">) {
         >
           {t.radio.tagsNote}
         </p>
+        <p
+          className="mt-3 animate-rise text-sm leading-6 text-ink-faint"
+          style={{ animationDelay: "240ms" }}
+        >
+          {t.radio.sampleNote}
+        </p>
       </main>
       <SiteFooter />
     </>

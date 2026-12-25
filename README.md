@@ -31,6 +31,8 @@ The guide can be closed at any point, and every screen works without it. The pag
 >
 > Check of the one-minute guide, 25 Dec: started from the home page and walked through all four steps in a browser, with the recorded voice in place of a microphone. The card, the reply in Telugu and the reading aloud all came from the real APIs, and Listen played to the end.
 >
+> Check of the whole site, 25 Dec: every page and flow was opened on the hosted copy at desktop and phone width. It found the red Call button squashed on phones, a radio whose Play button made no sound, a footer naming a product the site does not use yet, and wording left over from an older plan. All are fixed. The radio's bulletin was recorded once (`npm run bulletin`), one clip per line, so the lines on screen stay in step with the voice; Saaras, listening back, heard the words and none of the stage directions.
+>
 > Live check of the hosted copy, 25 Dec: on maa-calling.vercel.app the same clip was heard and read in 1.6 seconds on the server, and the dial showed "your word is on its way" 2.3 seconds after it was pressed to stop. A second visitor asking for that clip got "not found".
 
 ## Screens
@@ -40,7 +42,7 @@ The guide can be closed at any point, and every screen works without it. The pag
 | `/` | New families | The phone rings with "Maa calling", then the idea, with the whole loop playing in a phone frame beside it |
 | `/en/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
 | `/en/call/amma` | The elder | One rotary dial. It opens in English and can be put in her language |
-| `/en/radio` | Everyone | The Sunday bulletin |
+| `/en/radio` | Everyone | The Sunday bulletin, read aloud in five languages (a sample for now) |
 
 The app opens in English. Swap `en` for `hi`, `te`, `ta` or `kn`, or use the language menu in the header. The elder's screen also takes `ml`, `mr`, `bn`, `gu`, `pa` and `od`.
 
@@ -93,7 +95,8 @@ What is live today, and what is not:
 | A typed or spoken reply, heard by her in her language | Live |
 | The operator who talks back | Built in Indus and tested in two typed calls; not yet on the site |
 | A phone number she can ring from any phone | Not yet |
-| The Sunday bulletin, written and spoken from real messages | Not yet; the screen shows a sample |
+| The Sunday bulletin, heard | Live as a sample: a bulletin for the made-up family plays in five languages, performed by Sarvam's latest text-to-speech model |
+| The Sunday bulletin, written from the week's real messages | Not yet |
 | A family of your own | Not yet; everyone uses the sample family, each on a private line |
 
 The dashboard counts real calls between people, not minutes spent with the AI.
@@ -136,7 +139,7 @@ Six are used by features on the live site today. Each has one job, and none is t
 | Sarvam Prism | A probability that her message is urgent, and a score for her mood. Rules act on the numbers | `lib/sarvam/decisions.ts`, `lib/rules/urgency.ts` |
 | Mayura | Puts the family's reply into her everyday language; rewrites a reading that came back in the wrong script | `lib/sarvam/translate.ts`, `app/api/replies` |
 | Dictate | Turns a spoken reply into clean text before it is translated. Her own words never go through it: they stay as Saaras heard them | `lib/sarvam/dictate.ts`, `app/api/dictate` |
-| Bulbul | Reads the family's reply aloud to her, in a voice of her language | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts` |
+| Bulbul | Reads the family's reply aloud to her, in a voice of her language. Performs the Sunday bulletin, with feelings such as "happy" or "whisper" written as directions to the voice | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts`, `scripts/bulletin.ts` |
 
 Built but not yet used by the site's code:
 
@@ -176,6 +179,7 @@ cp .env.example .env.local   # mock mode is on by default, so no key is needed
 npm test                     # rules, ledger, pipeline, both stores and text handling
 npm run smoke                # one tiny call to each Sarvam product (free in mock mode)
 npm run dev                  # http://localhost:3000
+npm run bulletin             # records the Sunday bulletin again (the clips are already in public/radio)
 ```
 
 To use the real APIs, put your key in `.env.local` as `SARVAM_API_KEY` and set `SARVAM_MOCK=0`. `npm run smoke` then spends well under 2 credits and prints what each product returned and what it cost.

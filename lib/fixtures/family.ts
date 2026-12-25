@@ -8,6 +8,7 @@
  * hand-written samples that a native speaker has not yet checked.
  */
 import type { FamilySnapshot, Member } from "../domain/types";
+import { bulletinVoice } from "./bulletinVoice";
 
 const you: Member = {
   id: "karthik",
@@ -344,6 +345,7 @@ export const family: FamilySnapshot = {
   ],
   bulletin: {
     id: "radio-52",
+    voice: bulletinVoice,
     week: {
       en: "Week of 21 December",
       hi: "21 दिसंबर का हफ़्ता",

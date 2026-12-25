@@ -50,6 +50,8 @@ export interface SpeakInput {
   pace?: number;
   /** Ask for a performed reading (bulletin). */
   expressive?: boolean;
+  /** WAV by default; MP3 for clips that are kept and served to browsers. */
+  codec?: "wav" | "mp3";
   note?: string;
 }
 
@@ -134,7 +136,7 @@ async function requestPlain(
     speaker: input.speaker as ConvertRequest["speaker"],
     model: MODELS.tts,
     pace: input.pace,
-    output_audio_codec: "wav",
+    output_audio_codec: input.codec ?? "wav",
   });
   return {
     audio: decodeAudio(response.audios),
@@ -163,7 +165,7 @@ async function requestExpressive(
       speaker: input.speaker,
       model,
       pace: input.pace,
-      output_audio_codec: "wav",
+      output_audio_codec: input.codec ?? "wav",
     }),
     signal: AbortSignal.timeout(EXPRESSIVE_TIMEOUT_MS),
   });
@@ -205,8 +207,9 @@ function cachePath(model: string, text: string, input: SpeakInput): string {
         input.speaker,
         input.pace ?? 1,
         text,
+        ...(input.codec === "mp3" ? ["mp3"] : []),
       ]),
     )
     .digest("hex");
-  return path.join(process.cwd(), ".cache", "tts", `${key}.wav`);
+  return path.join(process.cwd(), ".cache", "tts", `${key}.${input.codec ?? "wav"}`);
 }

@@ -29,7 +29,7 @@ export function CallCardActions({
         <Button
           variant="call"
           size="xl"
-          className="flex-1"
+          className="sm:flex-1"
           onClick={() => setOpen("connect")}
         >
           <PhoneIcon size={22} />

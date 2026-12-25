@@ -100,13 +100,30 @@ const fontVariables = [
   .map((font) => font.variable)
   .join(" ");
 
+const DESCRIPTION =
+  "An AI telephone operator that gets families talking again. She presses one dial and speaks in her own language; you hear her voice and call her back.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://maa-calling.vercel.app",
+  ),
   title: {
     default: "Maa Calling",
     template: "%s | Maa Calling",
   },
-  description:
-    "An AI telephone operator that gets families talking again, in Hindi, Telugu, Tamil, Kannada and more.",
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: "Maa Calling",
+    title: "Maa Calling: the operator is back",
+    description: DESCRIPTION,
+    url: "/",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Maa Calling: the operator is back",
+    description: DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {

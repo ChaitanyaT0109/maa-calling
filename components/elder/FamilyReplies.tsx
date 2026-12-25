@@ -36,6 +36,14 @@ export function FamilyReplies({ elderId, copy }: { elderId: string; copy: Copy }
   /** Replies whose reading would not play. */
   const [silent, setSilent] = useState<string[]>([]);
   const players = useRef<Record<string, HTMLAudioElement | null>>({});
+
+  // Leaving the page stops whatever was being read aloud.
+  useEffect(() => {
+    const all = players.current;
+    return () => {
+      Object.values(all).forEach((player) => player?.pause());
+    };
+  }, []);
   const busy = useRef(false);
 
   useEffect(() => {

@@ -14,8 +14,8 @@ export function SiteFooter() {
           </div>
           <div className="text-sm leading-7 text-paper/70">
             <p>
-              Built with Sarvam Voice Agents, Saaras, Sarvam 105B, Prism,
-              Mayura and Bulbul.
+              Built with Sarvam&apos;s Saaras, 105B, Prism, Mayura, Dictate and
+              Bulbul.
             </p>
             <p>Sarvam Year-End Hackathon 2026, Call Family More track.</p>
             <p className="mt-2 text-paper/50">

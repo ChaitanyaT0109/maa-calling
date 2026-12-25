@@ -83,12 +83,23 @@ export interface BulletinLine {
   text: Localized;
 }
 
+/** One spoken line of a bulletin, as a clip the browser can play. */
+export interface BulletinClip {
+  src: string;
+  seconds: number;
+}
+
 export interface Bulletin {
   id: string;
   week: Localized;
   title: Localized;
   durationSec: number;
   lines: BulletinLine[];
+  /**
+   * The bulletin read aloud: for each language, one clip per line, in order.
+   * A language with no clips is shown as text and steps through in silence.
+   */
+  voice?: Partial<Record<keyof Localized, BulletinClip[]>>;
 }
 
 export interface FamilySnapshot {

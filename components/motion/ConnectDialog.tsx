@@ -189,7 +189,10 @@ function Connecting({
           <p className="mx-auto max-w-sm text-[0.95rem] leading-7 text-ink-soft">
             {t.connect.stepped}
           </p>
-          <p className="mt-6 text-sm font-semibold text-ink">{t.connect.howLong}</p>
+          <p className="mx-auto mt-3 max-w-sm rounded-2xl bg-paper-deep/70 px-4 py-2.5 text-sm leading-6 text-ink-soft">
+            {t.connect.sample}
+          </p>
+          <p className="mt-5 text-sm font-semibold text-ink">{t.connect.howLong}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2.5">
             {[5, 15, 30].map((minutes) => (
               <Button

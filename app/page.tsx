@@ -61,7 +61,7 @@ const steps = [
     icon: RadioIcon,
     title: "Sunday, the family radio",
     body: "Ninety seconds of the week's family news, performed aloud for everyone, in each listener's language.",
-    made: "Sarvam 105B, Bulbul",
+    made: "Bulbul",
   },
 ];
 
@@ -74,12 +74,12 @@ const promises = [
   {
     icon: SparkIcon,
     title: "Rules decide, not the model",
-    body: "The models listen and translate. Code checks every call time, reads it back to her to confirm, and acts on fixed thresholds when something sounds urgent.",
+    body: "The models listen and translate. Code checks every call time, and acts on fixed thresholds when something sounds urgent.",
   },
   {
     icon: ShieldIcon,
     title: "It will never ask for an OTP",
-    body: "No OTP, PIN, bank detail or money, ever, and it says so on the first call. No voice cloning. Every call opens by saying it is an AI and is recorded for the family.",
+    body: "No OTP, PIN, bank detail or money, ever, and her screen says so. No voice cloning: the only voice her family hears is her own. What she says stays on a private line that only her family can open.",
   },
 ];
 
@@ -226,7 +226,7 @@ export default function Home() {
             How it works
           </p>
           <h2 className="reveal mt-4 max-w-2xl font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
-            One phone number. Four small things.
+            One dial. Four small things.
           </h2>
           <ol className="mt-12 grid gap-5 md:grid-cols-2">
             {steps.map((step, index) => (

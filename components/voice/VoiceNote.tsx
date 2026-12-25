@@ -36,6 +36,16 @@ export function VoiceNote({
   const frame = useRef<number | null>(null);
   const startedAt = useRef(0);
 
+  // A page that has been left stays in memory for the way back, so a clip
+  // has to be told to stop: nobody should hear a voice from a screen they left.
+  useEffect(() => {
+    const element = audio.current;
+    return () => {
+      element?.pause();
+      setPlaying(false);
+    };
+  }, []);
+
   useEffect(() => {
     if (!playing || src) return;
     startedAt.current = performance.now() - progress * durationSec * 1000;

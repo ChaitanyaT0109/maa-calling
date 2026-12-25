@@ -97,6 +97,8 @@ export const en = {
     ring: (name: string) => `Ring ${name} now`,
     stepped:
       "The operator has stepped off the line. This call is just the two of you.",
+    sample:
+      "Sample family: no number is dialled from here. Make the call on your own phone, then mark how long you talked.",
     markDone: "We spoke. Mark it done",
     howLong: "How long did you talk?",
     minutes: (n: number) => `${n} min`,
@@ -105,7 +107,7 @@ export const en = {
     eyebrow: "Send word home",
     title: (name: string) => `What should ${name} hear?`,
     hint: (language: string) =>
-      `Write the way you talk. The operator reads it aloud in everyday ${language} on the next call.`,
+      `Write the way you talk. The operator reads it aloud to them in everyday ${language}.`,
     label: (name: string) => `Your message to ${name}`,
     placeholder: (name: string) =>
       `${name}, exams went well. I will call on Sunday evening.`,
@@ -113,7 +115,7 @@ export const en = {
     carrying: (place: string) => `Carrying your word to ${place}`,
     sent: "Your word is on its way.",
     willHear: (name: string, language: string) =>
-      `${name} will hear it in ${language} on the next call.`,
+      `${name} will hear it in ${language}, read aloud on their screen.`,
     heardAs: (language: string) => `In ${language}, as the operator will say it`,
     failed: "That did not go through. Please try again.",
     speak: "Speak it",
@@ -129,6 +131,8 @@ export const en = {
     cardEyebrow: "Sunday family radio",
     intro:
       "The week's family news in ninety seconds, written from what everyone shared and read aloud with feeling. The operator plays it to the elders on Sunday; everyone else can listen here.",
+    sampleNote:
+      "This bulletin is a sample for the made-up family on these pages, performed by Sarvam's latest text-to-speech model.",
     tagsNote:
       "Small tags such as \"happy\" or \"whisper\" are directions to the voice. They are performed, never read out.",
     play: "Play the bulletin",

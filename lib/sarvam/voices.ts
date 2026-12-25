@@ -23,5 +23,18 @@ export const REPLY_VOICES: Record<SpeechLang, string> = {
   od: "barsha_or_stories",
 };
 
+/**
+ * The voice of the Sunday family radio, one presenter for each language the
+ * family page reads in. These are narration voices, which carry a performed
+ * reading better than the everyday ones above.
+ */
+export const RADIO_VOICES: Record<"en" | "hi" | "te" | "ta" | "kn", string> = {
+  en: "simran_en_narration",
+  hi: "simran_hi_narration",
+  te: "kavitha_te_narration",
+  ta: "gokul_ta_narration",
+  kn: "chaitra_kn_narration",
+};
+
 /** A little slower than normal speech: this is read to a parent or grandparent. */
 export const REPLY_PACE = 0.9;
