@@ -108,6 +108,12 @@ export const hi: Strings = {
       `${name} अगली कॉल पर इसे ${language} में सुनेंगे।`,
     heardAs: (language) => `${language} में, जैसा ऑपरेटर बोलेगी`,
     failed: "बात नहीं पहुँच पाई। फिर से कोशिश कीजिए।",
+    speak: "बोलकर लिखिए",
+    stopSpeaking: "रोकिए",
+    tidying: "आपकी बात सँवारी जा रही है…",
+    dictated: "Sarvam Dictate ने सँवारा है। जो चाहें बदल लीजिए।",
+    micBlocked: "इस पेज के लिए माइक बंद है।",
+    notHeard: "कुछ सुनाई नहीं दिया। एक बार फिर कोशिश कीजिए।",
   },
   radio: {
     eyebrow: "हर रविवार",

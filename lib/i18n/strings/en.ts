@@ -116,6 +116,12 @@ export const en = {
       `${name} will hear it in ${language} on the next call.`,
     heardAs: (language: string) => `In ${language}, as the operator will say it`,
     failed: "That did not go through. Please try again.",
+    speak: "Speak it",
+    stopSpeaking: "Stop",
+    tidying: "Tidying what you said…",
+    dictated: "Tidied by Sarvam Dictate. Change anything you like.",
+    micBlocked: "The microphone is switched off for this page.",
+    notHeard: "Nothing was heard. Try once more.",
   },
   radio: {
     eyebrow: "Every Sunday",

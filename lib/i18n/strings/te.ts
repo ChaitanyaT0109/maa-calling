@@ -109,6 +109,12 @@ export const te: Strings = {
       `${name} తర్వాతి కాల్‌లో దీన్ని ${language}లో వింటారు.`,
     heardAs: (language) => `${language}లో, ఆపరేటర్ చెప్పే తీరులో`,
     failed: "మాట చేరలేదు. మళ్లీ ప్రయత్నించండి.",
+    speak: "మాట్లాడి రాయండి",
+    stopSpeaking: "ఆపండి",
+    tidying: "మీ మాటను సరిచేస్తున్నాం…",
+    dictated: "Sarvam Dictate సరిచేసింది. కావాలంటే మార్చుకోండి.",
+    micBlocked: "ఈ పేజీకి మైక్ ఆఫ్‌లో ఉంది.",
+    notHeard: "ఏమీ వినిపించలేదు. మరోసారి ప్రయత్నించండి.",
   },
   radio: {
     eyebrow: "ప్రతి ఆదివారం",

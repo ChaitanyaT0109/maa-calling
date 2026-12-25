@@ -8,6 +8,7 @@ import { CheckIcon, LetterIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
 import type { Member } from "@/lib/domain/types";
 import { getStrings, speechInfo, type SpeechLang, type UiLang } from "@/lib/i18n";
+import { DictateButton } from "./DictateButton";
 import { Modal } from "./Modal";
 
 type Phase = "writing" | "sending" | "sent";
@@ -52,6 +53,8 @@ function Reply({
   const [text, setText] = useState("");
   const [spoken, setSpoken] = useState("");
   const [failed, setFailed] = useState(false);
+  /** The text in the box came from speech, tidied by Dictate. */
+  const [dictated, setDictated] = useState(false);
   const open = useRef(true);
   const t = getStrings(lang);
   const elderName = nameIn(elder, lang);
@@ -125,7 +128,27 @@ function Reply({
               {t.reply.failed}
             </p>
           ) : null}
-          <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+            <DictateButton
+              lang={lang}
+              copy={{
+                speak: t.reply.speak,
+                stop: t.reply.stopSpeaking,
+                tidying: t.reply.tidying,
+                micBlocked: t.reply.micBlocked,
+                notHeard: t.reply.notHeard,
+                failed: t.reply.failed,
+              }}
+              onText={(tidy) => {
+                setText(tidy.slice(0, 600));
+                setDictated(true);
+              }}
+            />
+            {dictated ? (
+              <p className="max-w-[16rem] pt-2.5 text-sm text-leaf">{t.reply.dictated}</p>
+            ) : null}
+          </div>
+          <div className="mt-1 flex items-center justify-between gap-3">
             <span className="text-sm tabular-nums text-ink-faint">
               {text.length} / 600
             </span>

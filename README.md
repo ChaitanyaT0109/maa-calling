@@ -20,6 +20,8 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 >
 > Live check of replies, 25 Dec: a reply typed in English was put into Malayalam by Mayura and read aloud by Bulbul in 4 seconds. Saaras, listening to that reading, wrote back the same sentence. On her screen it played to the end and was marked as heard. A reply sent before this was built had no reading; Bulbul read it the first time Listen was pressed.
 >
+> Live check of spoken replies, 25 Dec: a Telugu sentence with a stray "ఊ" and "నేను" said twice came back from Dictate in about a second with both gone and nothing else changed. English and Hindi samples lost their repeated words the same way.
+>
 > Live check of the hosted copy, 25 Dec: on maa-calling.vercel.app the same clip was heard and read in 1.6 seconds on the server, and the dial showed "your word is on its way" 2.3 seconds after it was pressed to stop. A second visitor asking for that clip got "not found".
 
 ## Screens
@@ -69,7 +71,7 @@ Most tools here put an AI on the phone with the elder in place of the family. Ma
 
 1. **Leave word with the operator.** The elder calls and talks. The operator takes the message, asks one warm question, and offers to book a time for the family to call.
 2. **The call card.** The family gets her voice clip, a translation, three things to ask her about, and the time she is free.
-3. **Send word home.** A reply typed in your own words is put into her language by Mayura and read aloud by Bulbul, in a voice of that language. It waits on her screen with one large Listen button, and is marked as heard when it has played.
+3. **Send word home.** You type a reply in your own words, or speak it and let Dictate take out the "um"s and false starts. It is put into her language by Mayura and read aloud by Bulbul, in a voice of that language. It waits on her screen with one large Listen button, and is marked as heard when it has played.
 4. **Sunday family radio.** A 90 second bulletin of the week's family news, performed aloud in each listener's language.
 
 The dashboard counts real calls between people, not minutes spent with the AI.
@@ -92,7 +94,8 @@ The family page checks for new word every few seconds. When one arrives, the car
 | `GET /api/words` | The newest word, so an open page knows when to refresh |
 | `GET /api/words/[id]/audio` | Her voice clip |
 | `POST /api/calls` | Records that a real call happened, and how long it was |
-| `POST /api/replies` | Puts a typed reply into her language with Mayura and has Bulbul read it aloud |
+| `POST /api/dictate` | Takes a spoken reply (up to 30 seconds) and returns it tidied by Dictate. The clip is not kept |
+| `POST /api/replies` | Puts a reply into her language with Mayura and has Bulbul read it aloud |
 | `GET /api/replies?to=amma` | The replies she has not heard yet, for her screen |
 | `GET /api/replies/[id]/audio` | Bulbul's reading of a reply |
 | `POST /api/replies/[id]/heard` | Marks a reply as heard |
@@ -109,6 +112,7 @@ One thing learned while testing: for a parent's message, a model reading the who
 | Sarvam 105B | Turns her message into a call card as structured JSON, in five languages; writes the bulletin | `lib/sarvam/chat.ts`, `lib/pipeline/wordCard.ts` |
 | Sarvam Prism | Calibrated probabilities for urgency, recipient and mood | `lib/sarvam/decisions.ts` |
 | Mayura | Puts the family's reply into her everyday language; rewrites a reading that came back in the wrong script | `lib/sarvam/translate.ts`, `app/api/replies` |
+| Dictate | Turns a spoken reply into clean text before it is translated. Her own words never go through it: they stay as Saaras heard them | `lib/sarvam/dictate.ts`, `app/api/dictate` |
 | Bulbul | Reads the family's reply aloud to her, in a voice of her language; later, the bulletin | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts` |
 
 ## Rules decide, not the model
