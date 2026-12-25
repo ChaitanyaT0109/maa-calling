@@ -109,6 +109,8 @@ Motion has one job: to show two people being connected. If an animation does not
 | A page is loading | The rotary dial turns | Being put through |
 | Scrolling the landing page | Sections rise as they enter | Pacing |
 | Hero | The cord draws itself from Amma to you, then a pulse travels along it | The whole idea in one picture |
+| Hero, the walkthrough | A phone frame plays the loop in four scenes over sixteen seconds: she speaks, the card arrives, you reply, she hears it. Each scene has one marigold tap, and the list beside it lights up in step. All CSS, no script | Nobody has to click to understand the product |
+| One-minute guide | A dark bar rises at the foot of the real screens, names the one thing to press, and moves on when the screen reports it was done | A first-time visitor always knows the next step |
 | A new word arrives | The card drops in from above with a slight tilt and settles; a moment later the postmark is stamped onto it. A green note rises at the bottom: "Amma just left word." | A letter landing on the mat |
 | A call is marked as done | The count of real calls and the minutes tick up and swell once; her bar in the family ring fills; a green note says the call was counted | The one number that matters has moved |
 | Call Amma | A pop-up rises, the page behind blurs; dots search, the cord draws in red, turns green, "The line is open", then her avatar rings | The operator plugging in the cord |
@@ -120,15 +122,16 @@ Motion has one job: to show two people being connected. If an animation does not
 | Family ring | Bars fill; a pulse on anyone overdue | Who needs a call |
 
 Rules:
-- Enter slower than exit. Nothing longer than 700ms except the cord drawing in and the opening.
+- Enter slower than exit. Nothing longer than 700ms except the cord drawing in, the opening and the walkthrough loop.
 - Pop-ups use the browser's own dialog: focus is trapped, Escape closes, and the backdrop blurs.
-- Everything respects "reduce motion": animations collapse to an instant change, the travelling pulse is hidden, and the opening does not show.
+- Everything respects "reduce motion": animations collapse to an instant change, the travelling pulse is hidden, the opening does not show, and the walkthrough rests on its second scene.
+- A demo that plays by itself goes on the home page; a guide that needs clicks stays at four steps and can always be closed.
 
 ## Screens
 
 | Route | Who it is for | The one thing on it |
 |---|---|---|
-| `/` | Judges and new families | The idea, and a real call card (English) |
+| `/` | Judges and new families | The idea, and the whole loop playing by itself (English) |
 | `/[lang]/family` | The one who should call | Her voice, and the red button |
 | `/[lang]/call/[elder]` | The elder | One dial |
 | `/[lang]/radio` | Everyone | This week's bulletin, in any of the five languages |
@@ -144,6 +147,8 @@ The elder's screen is deliberately bare: one action, type at 36px and above, her
 `components/motion` Opening, Modal, ConnectDialog, ReplyDialog, DialLoader, NavLink
 `components/elder` OperatorDial
 `components/site` SiteHeader, LanguageMenu, SiteFooter
+`components/home` Walkthrough
+`components/tour` TourGuide (its steps live in `lib/tour/steps.ts`)
 
 Screens read the shapes in `lib/domain/types.ts`. Today those come from `lib/fixtures/family.ts`, a made-up family; the live pipeline will supply the same shapes.
 

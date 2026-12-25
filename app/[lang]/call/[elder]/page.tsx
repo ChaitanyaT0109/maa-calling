@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { FamilyReplies } from "@/components/elder/FamilyReplies";
 import { OperatorDial } from "@/components/elder/OperatorDial";
 import { DialLoader } from "@/components/motion/DialLoader";
+import { TourGuide } from "@/components/tour/TourGuide";
 import { LanguageMenu } from "@/components/site/LanguageMenu";
 import { ShieldIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
@@ -84,6 +85,8 @@ async function ElderCall({
           <p className="mt-2 max-w-md text-center text-base text-ink-faint">{t.note}</p>
         ) : null}
       </div>
+
+      <TourGuide page="elder" lang={lang} elderId={elder.id} elderName={elder.name.en} />
 
       <footer className="mx-auto w-full max-w-3xl px-5 pb-8 sm:px-8">
         <p className="flex items-center justify-center gap-3 rounded-2xl border border-line bg-card px-5 py-4 text-center text-lg text-ink-soft shadow-card">

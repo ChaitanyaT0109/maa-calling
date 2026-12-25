@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DialMark } from "@/components/brand/DialMark";
 import { Waveform } from "@/components/voice/Waveform";
+import { reportToTour } from "@/lib/tour/report";
 
 type Phase = "idle" | "dialling" | "listening" | "sending" | "sent" | "problem";
 
@@ -97,6 +98,7 @@ export function OperatorDial({
     try {
       const response = await fetch("/api/words", { method: "POST", body: form });
       if (response.ok) {
+        reportToTour("word-sent");
         setPhase("sent");
         later(() => setPhase("idle"), REST_AFTER_MS);
       } else {

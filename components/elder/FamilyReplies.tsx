@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, LetterIcon } from "@/components/ui/Icons";
+import { reportToTour } from "@/lib/tour/report";
 
 interface Reply {
   id: string;
@@ -71,6 +72,7 @@ export function FamilyReplies({ elderId, copy }: { elderId: string; copy: Copy }
 
   const markHeard = (id: string) => {
     setHeard((ids) => (ids.includes(id) ? ids : [...ids, id]));
+    reportToTour("reply-heard");
     void fetch(`/api/replies/${encodeURIComponent(id)}/heard`, { method: "POST" }).catch(() => {
       // It will still be waiting next time, which is the safe way to fail.
     });

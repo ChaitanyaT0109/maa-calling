@@ -12,6 +12,7 @@ import { RadioCard } from "@/components/family/RadioCard";
 import { DialLoader } from "@/components/motion/DialLoader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { TourGuide } from "@/components/tour/TourGuide";
 import { CheckIcon, ClockIcon, RadioIcon } from "@/components/ui/Icons";
 import { VoiceNote } from "@/components/voice/VoiceNote";
 import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
@@ -261,6 +262,12 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
         </div>
       </main>
       <LiveWords latestId={newestArrival} arrived={arrived} />
+      <TourGuide
+        page="family"
+        lang={lang}
+        elderId={latestFrom.id}
+        elderName={latestFrom.name.en}
+      />
       <SiteFooter />
     </>
   );

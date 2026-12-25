@@ -8,7 +8,14 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
-**Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. Open [Amma's side](https://maa-calling.vercel.app/en/call/amma), press the dial and say a few words in English or in any of ten Indian languages. The page opens in English and works out which language you spoke; the menu at the top puts it in your own. Then open the [family page](https://maa-calling.vercel.app/en/family) in the same browser: your message is there as a call card, in your own voice. What you record is on a private line that only your browser can see.
+**Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. The home page plays the whole loop by itself in sixteen seconds. Then press **Try it yourself, 1 minute** ([direct link](https://maa-calling.vercel.app/en/call/amma?tour=1)): a guide at the foot of the real screens walks you through it in four steps.
+
+1. You are Amma. Press the dial and say a few words in English or in any of ten Indian languages. No microphone? The guide offers a recorded voice, which goes down the same path.
+2. The family page shows what arrived: your voice, your words in their own script, a reading, and what to ask.
+3. Send word back. Type it, or say it.
+4. Back on her side, press Listen and hear the reply read aloud in her language.
+
+The guide can be closed at any point, and every screen works without it. The page opens in English and works out which language you spoke; the menu at the top puts it in your own. What you record is on a private line that only your browser can see.
 
 > Status: day 1 of 5. The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, and she hears it read aloud in her language. Marking the call as done raises the count of real calls. The family itself is still a made-up one (`lib/fixtures/family.ts`). The operator who talks back now exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line. This README is updated every day.
 >
@@ -22,13 +29,15 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 >
 > Live check of spoken replies, 25 Dec: a Telugu sentence with a stray "ఊ" and "నేను" said twice came back from Dictate in about a second with both gone and nothing else changed. English and Hindi samples lost their repeated words the same way.
 >
+> Check of the one-minute guide, 25 Dec: started from the home page and walked through all four steps in a browser, with the recorded voice in place of a microphone. The card, the reply in Telugu and the reading aloud all came from the real APIs, and Listen played to the end.
+>
 > Live check of the hosted copy, 25 Dec: on maa-calling.vercel.app the same clip was heard and read in 1.6 seconds on the server, and the dial showed "your word is on its way" 2.3 seconds after it was pressed to stop. A second visitor asking for that clip got "not found".
 
 ## Screens
 
 | Route | For | What is on it |
 |---|---|---|
-| `/` | New families | The phone rings with "Maa calling", then the idea and a real call card |
+| `/` | New families | The phone rings with "Maa calling", then the idea, with the whole loop playing in a phone frame beside it |
 | `/en/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
 | `/en/call/amma` | The elder | One rotary dial. It opens in English and can be put in her language |
 | `/en/radio` | Everyone | The Sunday bulletin |
@@ -194,6 +203,7 @@ lib/pipeline/  from a voice clip to a call card
 lib/store/     what the family has: words, calls and replies, in files or in Supabase
 lib/supabase/  a small client for Supabase's database and storage
 supabase/      the database setup
+lib/tour/      the one-minute guide: which step comes next, as plain tested logic
 lib/rules/     call time, urgency and safety rules
 lib/i18n/      languages and interface text
 lib/domain/    the shapes every screen reads

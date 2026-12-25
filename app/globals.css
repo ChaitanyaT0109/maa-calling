@@ -331,6 +331,164 @@ dialog.modal[open]::backdrop {
   }
 }
 
+/*
+ * The home page walkthrough: four scenes on a 16 second loop inside a phone
+ * frame, each with one tap. --wt is when a scene, or a part of one, starts.
+ * Scene two is plain markup underneath the others, so it is what shows when
+ * motion is turned off: every animated part rests at its hidden state.
+ */
+.wt-scene {
+  position: absolute;
+  inset: 0;
+  background: var(--color-paper);
+  opacity: 0;
+  animation: wt-scene 16s linear infinite;
+  animation-delay: var(--wt, 0s);
+}
+.wt-drop,
+.wt-type,
+.wt-on,
+.wt-off,
+.wt-tap,
+.wt-step {
+  animation-duration: 16s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-delay: var(--wt, 0s);
+}
+.wt-drop {
+  animation-name: wt-drop;
+}
+.wt-type {
+  animation-name: wt-type;
+  animation-timing-function: steps(24);
+}
+.wt-on {
+  opacity: 0;
+  animation-name: wt-on;
+}
+.wt-off {
+  animation-name: wt-off;
+}
+.wt-tap {
+  opacity: 0;
+  animation-name: wt-tap;
+}
+.wt-step {
+  animation-name: wt-step;
+}
+.wt-bar {
+  animation: wt-bar 0.7s ease-in-out infinite alternate;
+}
+@keyframes wt-scene {
+  0%,
+  24% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes wt-drop {
+  0%,
+  3% {
+    opacity: 0;
+    transform: translateY(-56px) rotate(-3deg);
+  }
+  9%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wt-type {
+  0%,
+  3% {
+    width: 0;
+  }
+  14%,
+  100% {
+    width: 11rem;
+  }
+}
+@keyframes wt-on {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes wt-off {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes wt-tap {
+  0%,
+  14% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  17% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  21%,
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+@keyframes wt-step {
+  0%,
+  24% {
+    background: var(--color-marigold-tint);
+  }
+  25%,
+  100% {
+    background: transparent;
+  }
+}
+@keyframes wt-bar {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/*
+ * The one-minute guide sits at the foot of the screen. While it is up, the
+ * page leaves room for it and short notes rise above it.
+ */
+html[data-tour] body {
+  padding-bottom: 13rem;
+}
+html[data-tour] .toast {
+  bottom: 13.5rem;
+}
+@media (min-width: 40rem) {
+  html[data-tour] body {
+    padding-bottom: 8.5rem;
+  }
+  html[data-tour] .toast {
+    bottom: 9rem;
+  }
+}
+.toast-in {
+  animation: toast-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
 /* A short note that rises from the bottom of the page. */
 .toast {
   position: fixed;
@@ -523,6 +681,14 @@ html[data-opened] .opening {
 @media (prefers-reduced-motion: reduce) {
   .opening {
     display: none;
+  }
+  /* The walkthrough rests on scene two, with its step marked. */
+  .wt-scene,
+  .wt-tap {
+    display: none;
+  }
+  .wt-step:nth-child(2) {
+    background: var(--color-marigold-tint);
   }
   .cord-pulse {
     display: none;

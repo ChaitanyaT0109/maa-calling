@@ -8,6 +8,7 @@ import { CheckIcon, LetterIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
 import type { Member } from "@/lib/domain/types";
 import { getStrings, speechInfo, type SpeechLang, type UiLang } from "@/lib/i18n";
+import { reportToTour } from "@/lib/tour/report";
 import { DictateButton } from "./DictateButton";
 import { Modal } from "./Modal";
 
@@ -87,6 +88,7 @@ function Reply({
       const { reply } = (await response.json()) as { reply: { spoken: string } };
       setSpoken(reply.spoken);
       setPhase("sent");
+      reportToTour("reply-sent");
     } catch {
       if (!open.current) return;
       setFailed(true);

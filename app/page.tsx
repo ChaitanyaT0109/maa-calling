@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 import { Cord } from "@/components/brand/Cord";
 import { DialMark } from "@/components/brand/DialMark";
 import { Avatar } from "@/components/family/Avatar";
-import { CallCard } from "@/components/family/CallCard";
 import { RadioCard } from "@/components/family/RadioCard";
+import { Walkthrough } from "@/components/home/Walkthrough";
 import { Opening } from "@/components/motion/Opening";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -42,8 +42,8 @@ const steps = [
   {
     icon: PhoneIcon,
     title: "She leaves word with the operator",
-    body: "Amma calls one number from any phone and talks in Telugu or Hindi. No app, no typing, no smartphone.",
-    made: "Sarvam Voice Agents",
+    body: "Amma presses one dial and talks, in any of ten Indian languages. Nothing to learn, nothing to type.",
+    made: "Saaras",
   },
   {
     icon: HeartIcon,
@@ -54,8 +54,8 @@ const steps = [
   {
     icon: LetterIcon,
     title: "You send word home",
-    body: "Write the way you talk. The operator reads it to her in everyday Telugu on her next call.",
-    made: "Mayura, Bulbul",
+    body: "Type it or just say it, the way you talk. She hears it read aloud in her own language.",
+    made: "Dictate, Mayura, Bulbul",
   },
   {
     icon: RadioIcon,
@@ -122,15 +122,25 @@ export default function Home() {
                 line.
               </p>
               <div
-                className="mt-9 flex animate-rise flex-col gap-3 sm:flex-row"
+                className="mt-9 flex animate-rise flex-col gap-3 sm:flex-row sm:flex-wrap"
                 style={after(240)}
               >
-                <ButtonLink href="/en/family" variant="call" size="xl">
+                <ButtonLink
+                  href="/en/call/amma?tour=1"
+                  variant="call"
+                  size="xl"
+                  className="whitespace-nowrap"
+                >
                   <PhoneIcon size={22} />
-                  Open the family page
+                  Try it yourself, 1 minute
                 </ButtonLink>
-                <ButtonLink href="/en/call/amma" variant="outline" size="xl">
-                  See Amma&apos;s side
+                <ButtonLink
+                  href="/en/family"
+                  variant="outline"
+                  size="xl"
+                  className="whitespace-nowrap"
+                >
+                  Open the family page
                 </ButtonLink>
               </div>
 
@@ -174,22 +184,9 @@ export default function Home() {
               </div>
             </div>
 
-            <div
-              className="relative animate-rise lg:pl-4"
-              style={after(200)}
-            >
-              <div
-                aria-hidden="true"
-                className="absolute -inset-x-4 -bottom-6 top-10 -z-10 rotate-2 rounded-[2rem] bg-marigold/25"
-              />
-              <CallCard
-                word={word}
-                from={amma}
-                you={family.you}
-                lang="en"
-                interactive={false}
-                className="-rotate-1 shadow-lift transition-transform duration-500 hover:rotate-0"
-              />
+            {/* The whole loop, playing by itself: nobody has to click to understand it. */}
+            <div className="relative animate-rise lg:pt-6" style={after(200)}>
+              <Walkthrough />
             </div>
           </div>
         </section>
