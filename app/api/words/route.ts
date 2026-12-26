@@ -17,6 +17,7 @@ import { ExtractionError } from "@/lib/pipeline/wordCard";
 import { BudgetError } from "@/lib/sarvam/ledger";
 import { STT_REST_MAX_SECONDS } from "@/lib/sarvam/stt";
 import { getStore } from "@/lib/store";
+import { factsToOffer, MEMORY_RULES } from "@/lib/rules/memory";
 import { needsOf } from "@/lib/store/shared";
 
 /** Hosts cap a request at about 4.5 MB; thirty seconds of speech is far under this. */
@@ -85,7 +86,20 @@ export async function POST(request: Request) {
   if (busy) return problem(429, "busy", "Another word is being read. Try again in a moment.");
   busy = true;
   try {
+    // What she said in earlier messages on this line, for the card to remember.
+    // If it cannot be read, her word still goes through, just without it.
+    const now = new Date();
+    const since = new Date(now.getTime() - MEMORY_RULES.days * 24 * 60 * 60 * 1000);
+    const kept = await store.rememberedBy(line, from.id, since).catch((error) => {
+      console.error("Earlier facts could not be read:", error);
+      return [];
+    });
+    const sample = (family.base.pastFacts ?? [])
+      .filter((fact) => fact.fromId === from.id)
+      .map((fact) => ({ text: fact.text, at: new Date(now.getTime() - fact.daysAgo * 24 * 60 * 60 * 1000).toISOString() }));
     const record = await processWord({
+      now,
+      earlier: factsToOffer([...kept, ...sample], now),
       audio: bytes,
       mime,
       seconds,

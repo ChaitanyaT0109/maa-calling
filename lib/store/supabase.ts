@@ -13,6 +13,7 @@ import {
   buildSnapshot,
   type CallRecord,
   type Clip,
+  factsIn,
   type NeedRecord,
   newCall,
   newPromise,
@@ -24,6 +25,7 @@ import {
   type Store,
   type WaitingReply,
 } from "./shared";
+import type { EarlierFact } from "../rules/memory";
 
 const BUCKET = "voice";
 /** The family page shows the newest words; older ones stay in the table. */
@@ -102,6 +104,9 @@ interface NeedRow {
   done_by: string | null;
   created_at: string;
 }
+
+/** How many of her recent words are looked through for facts. */
+const FACT_WORDS_READ = 12;
 
 /** How many needs a page reads. */
 const NEEDS_READ = 30;
@@ -357,6 +362,15 @@ export class SupabaseStore implements Store {
       await this.db.insert("promises", row);
     }
     return record;
+  }
+
+  async rememberedBy(line: string, fromId: string, since: Date): Promise<EarlierFact[]> {
+    // Her own words on this line only, and only the part of each that holds what was noted.
+    const rows = await this.db.select<{ arrived_at: string; remember: string[] | null }>(
+      "words",
+      `select=arrived_at,remember:record->remember&line=${eq(line)}&from_id=${eq(fromId)}&arrived_at=gte.${encodeURIComponent(since.toISOString())}&order=arrived_at.desc&limit=${FACT_WORDS_READ}`,
+    );
+    return factsIn(rows.map((row) => ({ arrivedAt: row.arrived_at, remember: Array.isArray(row.remember) ? row.remember : [] })));
   }
 
   async addNeeds(line: string, needs: NeedRecord[]): Promise<void> {

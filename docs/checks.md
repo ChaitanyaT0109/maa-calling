@@ -2,6 +2,18 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 26 Dec 2026, morning: what her card remembers
+
+Checked on real readings through Sarvam 105B, then on the screens of a local copy.
+
+- First wording: the new field asked for "an empty string in every language" when nothing was remembered. Of 12 real readings, 7 came back with the whole translation empty. The same messages on the reading as it was before: 10 of 10 usable. The field was changed to a list that can be empty, and the schema now refuses a blank language.
+- After the change, six Telugu messages three times each: 18 of 18 usable, none in the wrong script, 0.9 to 1.9 seconds each (about 0.2 seconds more than before), about Rs 0.027 a reading against about Rs 0.022 before needs and memory were added.
+- "Call me on Sunday at 6", with "knee was hurting" from two weeks ago beside it: the knee was the third topic, marked remembered, 6 times of 6. With no earlier facts: no remembered topic, 3 of 3.
+- "My knee is fine now", and "I went to the temple on Friday" with an earlier "going to the temple on Friday": the reading chose the matching fact 6 times of 6 although told not to. The rule that compares the fact with what she said dropped it 6 times of 6.
+- Facts noted: a visit to the doctor gave "My BP is high" and "I have to go to the doctor again next week". In an earlier run one reading of "call me on Sunday" noted "Going to the temple on Sunday", which she never said. The rule that a noted fact must share a subject word with her own words was written for that, and a test holds that sentence out. Facts the reading was only shown were copied into its notes in 3 of the 18 readings and dropped each time.
+- Also changed after these runs: the example in the instructions was "The exams, and how they went", and some readings then asked about exams nobody mentioned. The example is now "The week, and how it has been".
+- On the screens, in mock mode: the recorded voice in the one-minute guide gave a card whose third topic was "The knee pain from two weeks ago" with the remembered mark, at 375, 768, 1280 and 1920 px, in English, Telugu and Hindi. Nothing scrolls sideways.
+
 ## 26 Dec 2026, morning: things she needs, and the scam shield
 
 Checked through the real APIs, in focused headless Chrome on a local copy, then on the hosted copy.

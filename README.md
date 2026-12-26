@@ -47,7 +47,7 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 | Question | The short answer | Where to check it |
 |---|---|---|
-| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 229 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
+| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 245 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
 | Sarvam depth | Six products, each with one job on the main path. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, and Dictate tidies a spoken reply. The same 105B reading finds what she says she needs, and Prism also weighs every word sent to her, so nothing that asks her for money or a code is read aloud. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
 | Usefulness | The resolution is "call home more", and the app counts only that: real calls between two people, never minutes with the AI. She needs no app store, no typing, no sign-in and no English. | [Why](#why), and the Calls tab. |
 | Originality | It starts with the elder, where most tools start with the young person, and the AI's whole job is to get off the line. The model is the trunk-call operator: you leave word, and a time is kept. A promise to call is a booking slip, stamped "Line through" only when the real call is counted. | [A promise to call](#a-promise-to-call), the Calls tab, and the 1975 booking slip on the home page. |
@@ -55,7 +55,7 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 ## Where it stands
 
-Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, and a shield on word sent to her.
+Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, and a memory: her card can bring up something she said in an earlier message.
 
 The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
 
@@ -65,8 +65,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 
 ### What is next, in order
 
-1. **Memory.** What she said in an earlier call, so her card can suggest asking about it. Her recent facts go into the reading 105B already makes, so it costs no extra call.
-2. **The operator who talks back**, on her page, as an extra beside the dial and never instead of it. It costs Rs 3.50 a minute, where everything else a family does costs about Rs 9 a month ([What a family costs](#what-a-family-costs)).
+1. **The operator who talks back**, on her page, as an extra beside the dial and never instead of it. It costs Rs 3.50 a minute, where everything else a family does costs about Rs 9 a month ([What a family costs](#what-a-family-costs)).
 
 ## Screens
 
@@ -133,6 +132,7 @@ What is live today, and what is not:
 | The Call button ringing her own number | Live in a family of your own, where a number has been given. The sample family dials nothing |
 | Relatives asking to join from a link posted in the family group | Live |
 | Things she says she needs, found in her words and ticked off by the family | Live |
+| Memory: one thing she said in an earlier message, brought up on her next card | Live |
 | Word home that asks her for a code or for money is held back, and the sender told why | Live |
 | The operator who talks back | Built in Indus and tested in two typed calls; not yet on the site |
 | A phone number she can ring from any phone | Not yet |
@@ -191,7 +191,7 @@ Six are used by features on the live site today. Each has one job, and none is t
 | Product | Its job here | Code |
 |---|---|---|
 | Saaras v4 | Writes down what the elder said, in the script of the language she spoke, and works out which language that was on the English dial | `lib/sarvam/stt.ts`, `lib/pipeline/processWord.ts` |
-| Sarvam 105B | Turns her message into a call card as structured JSON: readings in five languages, things to ask, the call time, and the things she says she needs | `lib/sarvam/chat.ts`, `lib/pipeline/wordCard.ts` |
+| Sarvam 105B | Turns her message into a call card as structured JSON: readings in five languages, things to ask, the call time, the things she says she needs, and one thing from an earlier message worth asking about | `lib/sarvam/chat.ts`, `lib/pipeline/wordCard.ts` |
 | Sarvam Prism | A probability that her message is urgent, and a score for her mood. For word sent to her, a probability that it asks her for money, or for a code or bank details. Rules act on the numbers | `lib/sarvam/decisions.ts`, `lib/rules/urgency.ts`, `lib/pipeline/screen.ts`, `lib/rules/scam.ts` |
 | Mayura | Puts the family's reply into her everyday language; rewrites a reading that came back in the wrong script; writes her name in her own script when a family is set up | `lib/sarvam/translate.ts`, `app/api/replies` |
 | Dictate | Turns a spoken reply into clean text before it is translated. Her own words never go through it: they stay as Saaras heard them | `lib/sarvam/dictate.ts`, `app/api/dictate` |
@@ -212,6 +212,7 @@ The models listen and extract. Code makes every decision that could go wrong.
 - **Call times** are checked in code (not in the past, inside waking hours, within a week) and read back to the elder in her language before anything is saved: `lib/rules/callTime.ts`.
 - **Urgency** acts on fixed probability thresholds, with a plain keyword check for emergencies underneath in case the model misses one: `lib/rules/urgency.ts`.
 - **Safety.** The operator never asks for an OTP, PIN, bank detail or money, says so, and every operator line in testing is checked against that list: `lib/rules/safety.ts`. No voice cloning.
+- **Memory** is picked and checked in code: which earlier facts a reading sees, whether the one it chose was really among them, and whether a new fact is in her words at all: `lib/rules/memory.ts` ([how](#what-her-card-remembers)).
 - **Word sent to her** meets the same list before anything is translated or spoken. Prism adds a probability where a word list cannot decide, and fixed thresholds act on it: `lib/rules/scam.ts` ([how](#things-she-needs-and-what-she-is-never-read)).
 
 ## Things she needs, and what she is never read
@@ -229,6 +230,20 @@ A held word is never kept and never spoken. The sender sees "Not sent", the reas
 
 On 26 Dec, 16 real examples in English, Telugu, Hindi and Bengali were put to Prism, 8 kind and 8 not. All 16 came out right: the kind ones scored 0.07 or lower and the others 0.95 or higher. A Bengali request for money was held though no rule here knows Bengali, and so was "a message with six numbers will come, read them to me", which names no code at all. Sixteen examples are a check, not a guarantee, which is why the rules come first. Code: `lib/rules/scam.ts`, `lib/pipeline/screen.ts`, `tests/scam.test.ts`.
 
+## What her card remembers
+
+Two weeks ago she said her knee was hurting. Today she only says "call me on Sunday". Her card still suggests, as its third thing to ask: "The knee pain from two weeks ago", marked *remembered*.
+
+There is no new model in this and no extra call. Every reading already notes up to three facts about her own life. The recent ones (30 days, five at most, newest first) are listed under her next message, and the same 105B reading may word one of them as a topic. Code decides the rest (`lib/rules/memory.ts`, `lib/pipeline/wordCard.ts`):
+
+- A remembered topic must name a fact the reading was really shown, and a card carries at most one, in third place, so two topics always come from today.
+- If today's message is about the same thing ("my knee is fine now"), her newer words win and the old fact is not brought up.
+- A fact is noted only if it shares a subject word with the English reading of what she said. One that shares none was made up, and is dropped. Forgetting is the safe mistake.
+- A fact the reading was only shown is never noted again, so nothing is remembered for ever.
+- Facts are read by line and by person: one family's memory never reaches another's, or another elder's card.
+
+On 26 Dec this was run on real readings, six Telugu messages three times each. All 18 came back usable. "Call me on Sunday" remembered the knee 6 times of 6. "My knee is fine now" and "I went to the temple on Friday" each had a matching earlier fact; the reading still picked it 6 times of 6, and the rule dropped it every time. An earlier run had noted a temple visit she never mentioned; the rule about her own words was written for that, and a test holds it. The first wording of this field broke 7 readings of 12 (it asked for an empty answer, and the translations came back empty as well); the field is now a list that can simply be empty, and every reading language must be filled in. The sample family starts with three such facts, so the one-minute guide shows a remembered topic on its first card.
+
 ## What a family costs
 
 A family would use this every day, so each step is kept cheap. These are averages from this project's own ledger of real calls on 26 Dec. One credit is one rupee, before GST.
@@ -237,6 +252,7 @@ A family would use this every day, so each step is kept cheap. These are average
 |---|---|---|
 | She leaves a word | Saaras, 105B, Prism, and now and then Mayura to repair a script | Rs 0.09 |
 | Finding what she needs in that word | None: it is in the same 105B reading | Nothing more |
+| Remembering something from an earlier message | None: the same 105B reading, a little longer | Under Rs 0.005 more |
 | The family sends word back | Mayura, Bulbul | Rs 0.19 |
 | The scam shield on that word | Prism, two questions | Under Rs 0.002. Nothing when a rule holds it |
 | A promise to call | Bulbul reads a sentence made by rule | Rs 0.09 |

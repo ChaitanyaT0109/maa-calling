@@ -12,6 +12,7 @@ import {
   type CallRecord,
   type Clip,
   EMPTY,
+  factsIn,
   type FamilyData,
   type NeedRecord,
   newCall,
@@ -23,6 +24,7 @@ import {
   type Store,
   type WaitingReply,
 } from "./shared";
+import type { EarlierFact } from "../rules/memory";
 
 type Lines = Record<string, FamilyData>;
 
@@ -194,6 +196,16 @@ export class FileStore implements Store {
       kept.push(record);
     });
     return record;
+  }
+
+  async rememberedBy(line: string, fromId: string, since: Date): Promise<EarlierFact[]> {
+    const { words } = await this.line(line);
+    const from = since.toISOString();
+    return factsIn(
+      words
+        .filter((word) => word.fromId === fromId && word.arrivedAt >= from)
+        .sort((a, b) => b.arrivedAt.localeCompare(a.arrivedAt)),
+    );
   }
 
   async addNeeds(line: string, needs: NeedRecord[]): Promise<void> {

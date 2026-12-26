@@ -162,6 +162,13 @@ export interface Need {
   doneBy?: string;
 }
 
+/** A sample fact from an earlier message, kept as days ago so it never goes stale. */
+export interface PastFact {
+  fromId: string;
+  text: string;
+  daysAgo: number;
+}
+
 /** A sample need, kept as days ago so the sample family always has some. */
 export interface PastNeed {
   id: string;
@@ -223,8 +230,10 @@ export interface FamilySnapshot {
   keptInARow: number;
   /** Only the sample family has these; a snapshot turns them into slips. */
   pastPromises?: PastPromise[];
-  /** Things she has said she needs: those still open first, then those taken care of. */
+  /** Things she has said she needs, newest word first. */
   needs: Need[];
+  /** Only the sample family has these: what its elders said in earlier weeks, for the memory to draw on. */
+  pastFacts?: PastFact[];
   /** Only the sample family has these. */
   pastNeeds?: PastNeed[];
 }

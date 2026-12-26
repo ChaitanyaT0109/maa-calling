@@ -435,6 +435,13 @@ export const family: FamilySnapshot = {
     { id: "p-sample-5", byId: "karthik", toId: "ammamma", daysFromNow: -9, time: "11:00" },
   ],
   needs: [],
+  // What the sample family's elders said in earlier weeks. A visitor's new
+  // word is read with these beside it, so its card can remember one.
+  pastFacts: [
+    { fromId: "amma", text: "Her knee was hurting", daysAgo: 14 },
+    { fromId: "nanna", text: "He retires from work in March", daysAgo: 9 },
+    { fromId: "ammamma", text: "New neighbours moved in next door", daysAgo: 26 },
+  ],
   // Two things the sample family's elders have mentioned, for a visitor to tick.
   pastNeeds: [
     {

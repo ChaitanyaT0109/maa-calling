@@ -23,6 +23,7 @@ import {
   type SpeechLang,
 } from "../i18n/languages";
 import { chatJson } from "../sarvam/chat";
+import type { OfferedFact } from "../rules/memory";
 import { isMock } from "../sarvam/config";
 import { decide } from "../sarvam/decisions";
 import { BudgetError } from "../sarvam/ledger";
@@ -72,6 +73,19 @@ const MOCK_READING = {
   call_time: { mentioned: false, day_offset: 0, hour: 0, minute: 0 },
   remember: [],
   needs: [],
+  // Mock runs always choose the first earlier fact. The rules drop it when none was offered.
+  earlier: [
+    {
+      fact: 1,
+      topic: {
+      en: "The knee pain from two weeks ago",
+      hi: "दो हफ़्ते पहले का घुटने का दर्द",
+      te: "రెండు వారాల క్రితం మోకాలి నొప్పి",
+      ta: "இரண்டு வாரங்களுக்கு முன் இருந்த முழங்கால் வலி",
+        kn: "ಎರಡು ವಾರಗಳ ಹಿಂದಿನ ಮೊಣಕಾಲು ನೋವು",
+      },
+    },
+  ],
 };
 
 type Reading = { ok: true; extraction: WordCardExtraction } | { ok: false; why: string };
@@ -112,6 +126,8 @@ export async function processWord(input: {
    */
   spoken?: SpeechLang | "detect";
   now?: Date;
+  /** Facts from her earlier messages, already picked by lib/rules/memory.ts. */
+  earlier?: OfferedFact[];
 }): Promise<WordRecord> {
   const now = input.now ?? new Date();
   const asked = input.spoken ?? speechLangFor(input.from.lang);
@@ -140,7 +156,7 @@ export async function processWord(input: {
     setChatFixture(WORD_CARD_SCHEMA_NAME, MOCK_READING);
   }
 
-  const prompt = wordCardPrompt({ from: input.from, to: input.to, transcript, now, spoken });
+  const prompt = wordCardPrompt({ from: input.from, to: input.to, transcript, now, spoken, earlier: input.earlier });
   const readStarted = Date.now();
   const [firstReading, weighed] = await Promise.all([
     readOnce(prompt, `word ${id}`),
@@ -227,6 +243,7 @@ export async function processWord(input: {
     now,
     spoken,
     audioType: baseType(input.mime),
+    earlier: input.earlier,
   });
   record.timings = { hearMs, readMs, totalMs: Date.now() - started };
   return record;

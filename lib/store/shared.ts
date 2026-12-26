@@ -4,6 +4,7 @@
  */
 import type { CallEntry, FamilySnapshot, Need, SentReply, Word } from "../domain/types";
 import type { Localized } from "../i18n/languages";
+import type { EarlierFact } from "../rules/memory";
 import { daysApart, istMoment, receivedLabel } from "../domain/when";
 import { keptInARow, SLIP_RULES, toSlips } from "../rules/slips";
 import { family } from "../fixtures/family";
@@ -29,6 +30,15 @@ export interface ReplyRecord {
   fromId?: string;
   /** When she pressed Listen. Older replies, and tables without the column, have none. */
   heardAt?: string;
+}
+
+/** The facts a set of her word records noted, each with when she said it. */
+export function factsIn(records: { arrivedAt: string; remember?: string[] }[]): EarlierFact[] {
+  return records.flatMap((record) =>
+    (record.remember ?? [])
+      .filter((text): text is string => typeof text === "string")
+      .map((text) => ({ text, at: record.arrivedAt })),
+  );
 }
 
 /** Something an elder said she needs, and whether someone has taken care of it. */
@@ -129,6 +139,8 @@ export interface Store {
     line: string,
     input: { byId: string; toId: string; at: Date; said?: string; wordId?: string; replyId?: string; now?: Date },
   ): Promise<PromiseRecord>;
+  /** The facts noted from one elder's messages on this line since a moment, newest first. */
+  rememberedBy(line: string, fromId: string, since: Date): Promise<EarlierFact[]>;
   /** Keeps the needs a reading found. Nothing happens for an empty list. */
   addNeeds(line: string, needs: NeedRecord[]): Promise<void>;
   /**
@@ -324,6 +336,7 @@ export function buildSnapshot(data: FamilyData, now: Date, base: FamilySnapshot 
   delete frame.pastCalls;
   delete frame.pastPromises;
   delete frame.pastNeeds;
+  delete frame.pastFacts;
   return {
     ...frame,
     needs: [...needs.filter((need) => shown.has(need.id)), ...base.needs],

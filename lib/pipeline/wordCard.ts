@@ -23,6 +23,7 @@ import {
   type UiLang,
 } from "../i18n/languages";
 import { decideCallTime } from "../rules/callTime";
+import { agoLabel, inHerWords, sameSubject, type OfferedFact } from "../rules/memory";
 import { decideUrgency } from "../rules/urgency";
 
 /** A card as it is kept: the wording of "when" is worked out at read time. */
@@ -46,13 +47,16 @@ export interface WordCardExtraction {
   remember: string[];
   /** Things she said she needs. A reading made before this was asked for has none. */
   needs: Localized[];
+  /** One of her earlier facts, worded as a topic, when the reading chose one. `fact` counts from 1. */
+  earlier?: { fact: number; topic: Localized };
 }
 
 export const WORD_CARD_SCHEMA_NAME = "word_card";
 
 const perLanguage = {
   type: "object",
-  properties: Object.fromEntries(UI_LANGS.map((lang) => [lang, { type: "string" }])),
+  // Never empty: a reading with a blank language is refused and asked for again.
+  properties: Object.fromEntries(UI_LANGS.map((lang) => [lang, { type: "string", minLength: 1 }])),
   required: [...UI_LANGS],
   additionalProperties: false,
 } as const;
@@ -75,8 +79,18 @@ export const WORD_CARD_SCHEMA = {
     },
     remember: { type: "array", items: { type: "string" }, maxItems: 3 },
     needs: { type: "array", items: perLanguage, maxItems: 3 },
+    earlier: {
+      type: "array",
+      maxItems: 1,
+      items: {
+        type: "object",
+        properties: { fact: { type: "integer" }, topic: perLanguage },
+        required: ["fact", "topic"],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ["translation", "ask_about", "call_time", "remember", "needs"],
+  required: ["translation", "ask_about", "call_time", "remember", "needs", "earlier"],
   additionalProperties: false,
 } as const;
 
@@ -87,6 +101,8 @@ export function wordCardPrompt(input: {
   now: Date;
   /** The language the message was spoken in. Left out, it is the speaker's usual one. */
   spoken?: SpeechLang;
+  /** Facts noted from the speaker's earlier messages, as lib/rules/memory.ts picked them. */
+  earlier?: OfferedFact[];
 }): { system: string; user: string } {
   const spoken = speechInfo(input.spoken ?? speechLangFor(input.from.lang)).name;
   const days = comingDays(input.now)
@@ -110,7 +126,7 @@ export function wordCardPrompt(input: {
     "- A request such as 'phone me' or 'call once' is addressed to the listener. Keep it as a request to the listener.",
     "- Keep names of people, places, festivals and food as they are. Add nothing that was not said.",
     "",
-    "ask_about: exactly three short topics the listener could ask about when they call back. Each is a noun phrase of at most nine words, in all five languages, written without he or she (for example 'The exams, and how they went').",
+    "ask_about: exactly three short topics the listener could ask about when they call back. Each is a noun phrase of at most nine words, in all five languages, written without he or she (for example 'The week, and how it has been').",
     "- Take them from what was said. Do not use the call itself as a topic, and do not use where people live unless the speaker mentioned it.",
     "- If the message gives fewer than three, fill the rest with simple, safe questions about the speaker's own days: how the week has been, health, what was cooked at home. Never invent a visit, an event or a plan.",
     "",
@@ -120,12 +136,21 @@ export function wordCardPrompt(input: {
     "- hour and minute use the 24-hour clock. If only a part of the day is named, use 9:00 for morning, 14:00 for afternoon, 18:00 for evening and 20:00 for night.",
     "- If nothing is mentioned, set mentioned to false and the three numbers to 0.",
     "",
-    "remember: up to three short facts in English worth remembering for later calls (plans, health, events). An empty list if there are none.",
+    "remember: up to three short facts in English about the speaker's own life that would be worth asking about in a later call: the speaker's health, plans, or something coming up. An empty list if there are none.",
+    "- Write each as one short plain sentence with no name in it, using the speaker's own nouns.",
+    "- Not the wish to be called, not things to be bought or done (those go in needs), and not facts about the listener.",
+    "- Only from this transcript. Never copy a fact from the list of earlier facts.",
     "",
     "needs: things the speaker says she or he has run out of, wants brought or bought, or wants done: groceries, a medicine, a bill to pay, something to repair. At most three.",
     "- Each is a short name for the thing, of at most six words, in all five languages, each in its own script: 'Rice', 'Eye drops', 'The electricity bill'.",
     "- Name each thing once, as the thing itself and not as an instruction: 'Eye drops', never also 'Bring the eye drops'.",
     "- Only what was actually said. A wish to be called or visited is not a need. If nothing of the kind was said, an empty list.",
+    "",
+    "earlier: a list with at most one entry, about the numbered facts from the speaker's earlier messages when any are listed below the transcript. An empty list if no facts are listed or none fits.",
+    "- If one of them is still worth asking about when the listener calls (health, a plan, something that was coming up), give one entry: fact is its number, and topic is a short topic about it in all five languages, each in its own script, written like ask_about and saying roughly when it was: 'The knee pain from two weeks ago'.",
+    "- A fact is not eligible if this transcript mentions the same subject at all (the fact is about a knee and the transcript mentions the knee): the transcript is newer than the fact. Then choose another fact, or none.",
+    "- Choose the one a caring child would most want to ask about. The topics in ask_about come from this transcript only, never from the earlier facts.",
+    "- translation, ask_about and everything else are filled in exactly as they would be with no earlier facts.",
   ].join("\n");
 
   const user = [
@@ -138,6 +163,13 @@ export function wordCardPrompt(input: {
     "",
     "Transcript:",
     input.transcript,
+    ...(input.earlier && input.earlier.length > 0
+      ? [
+          "",
+          "Facts noted from this speaker's earlier messages (not from this one):",
+          ...input.earlier.map((fact, index) => `${index + 1}. (${agoLabel(fact.daysAgo)}) ${fact.text}`),
+        ]
+      : []),
   ].join("\n");
 
   return { system, user };
@@ -213,7 +245,7 @@ export function inOwnScript(text: string, lang: UiLang): boolean {
  * often the language that was spoken. That must never reach a card.
  */
 export function misplacedLanguages(extraction: WordCardExtraction): UiLang[] {
-  const texts = [extraction.translation, ...extraction.ask_about];
+  const texts = [extraction.translation, ...extraction.ask_about, ...(extraction.earlier ? [extraction.earlier.topic] : [])];
   return UI_LANGS.filter((lang) => texts.some((text) => !inOwnScript(text[lang], lang)));
 }
 
@@ -240,6 +272,7 @@ export async function repairReading(
     ...extraction,
     translation: await fix(extraction.translation),
     ask_about: await Promise.all(extraction.ask_about.map(fix)),
+    ...(extraction.earlier ? { earlier: { ...extraction.earlier, topic: await fix(extraction.earlier.topic) } } : {}),
   };
 }
 
@@ -259,6 +292,9 @@ export function checkExtraction(value: unknown): WordCardExtraction {
   if (!Array.isArray(data.ask_about) || data.ask_about.length < 1 || !data.ask_about.every(isLocalized)) {
     throw new ExtractionError("The reading did not include things to ask about.");
   }
+  // The reading gives a list of at most one; a reading made before memory has none.
+  const listed = (value as { earlier?: unknown }).earlier;
+  const earlier = (Array.isArray(listed) ? listed[0] : undefined) as { fact?: unknown; topic?: unknown } | undefined;
   const time = data.call_time;
   const numbers = time ? [time.day_offset, time.hour, time.minute] : [];
   if (!time || typeof time.mentioned !== "boolean" || !numbers.every(Number.isFinite)) {
@@ -273,6 +309,10 @@ export function checkExtraction(value: unknown): WordCardExtraction {
       : [],
     // A need that is not in all five languages is dropped, never guessed at.
     needs: Array.isArray(data.needs) ? data.needs.filter(isLocalized).slice(0, 3) : [],
+    // A remembered topic is kept only when it is whole: chosen, numbered, and worded in all five languages.
+    ...(earlier && typeof earlier.fact === "number" && Number.isInteger(earlier.fact) && earlier.fact >= 1 && isLocalized(earlier.topic)
+      ? { earlier: { fact: earlier.fact, topic: earlier.topic } }
+      : {}),
   };
 }
 
@@ -293,6 +333,8 @@ export function buildWordRecord(input: {
   audioType?: string;
   /** The language the message was spoken in. Left out, it is the speaker's usual one. */
   spoken?: SpeechLang;
+  /** The earlier facts the reading was shown, in the order it was shown them. */
+  earlier?: OfferedFact[];
 }): WordRecord {
   const spoken = input.spoken ?? speechLangFor(input.from.lang);
   // Her own words are never replaced by a model's rewrite of them. When she
@@ -331,6 +373,36 @@ export function buildWordRecord(input: {
   // A stable number from the id, so the same clip always draws the same wave.
   const waveSeed = [...input.id].reduce((sum, ch) => (sum * 31 + ch.charCodeAt(0)) % 9973, 7);
 
+  // A remembered topic counts only if it names a fact the reading was really
+  // shown. It takes the third place, so two topics always come from today.
+  const chosen = input.extraction.earlier;
+  const fromToday = input.extraction.ask_about.map((text) => ({ text, from: "this message" as const }));
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  // It is also dropped when today's topics already say the same thing.
+  const fact = chosen ? input.earlier?.[chosen.fact - 1] : undefined;
+  // And when today's message is about the same thing as the fact: her newer words win.
+  const remembered =
+    chosen &&
+    fact &&
+    !fromToday.some((item) => plain(item.text.en) === plain(chosen.topic.en)) &&
+    !sameSubject(fact.text, input.extraction.translation.en)
+      ? chosen.topic
+      : undefined;
+  // What is noted for later comes from this message only: a fact the reading was shown is never noted again.
+  const shown = new Set((input.earlier ?? []).map((fact) => plain(fact.text)));
+  // And it has to be in her words: a fact that shares no subject word with the English reading of what she said is not kept.
+  const remember = input.extraction.remember.filter(
+    (fact) => !shown.has(plain(fact)) && inHerWords(fact, input.extraction.translation.en),
+  );
+  // Today's topics that only repeat the remembered fact make way for it.
+  const askAbout =
+    remembered && fact
+      ? [
+          ...fromToday.filter((item) => !sameSubject(fact.text, item.text.en)).slice(0, 2),
+          { text: remembered, from: "earlier call" as const },
+        ]
+      : fromToday;
+
   return {
     id: input.id,
     fromId: input.from.id,
@@ -341,7 +413,7 @@ export function buildWordRecord(input: {
     original: input.transcript,
     spokenLang: spoken,
     translation,
-    askAbout: input.extraction.ask_about.map((text) => ({ text, from: "this message" as const })),
+    askAbout,
     bestTime,
     bestTimeAt,
     urgency: { level: urgency.level, probability: urgency.probability ?? 0 },
@@ -349,7 +421,7 @@ export function buildWordRecord(input: {
     heard: false,
     waveSeed,
     audioType: input.audioType,
-    remember: input.extraction.remember,
+    remember,
     needs: input.extraction.needs,
   };
 }
