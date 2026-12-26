@@ -2,6 +2,20 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 26 Dec 2026, morning: booking slips, her number, asking to join
+
+Checked in focused headless Chrome on a local copy, then on the hosted copy, with a second browser and two more devices standing in for relatives.
+
+- Her word "call me on Sunday evening at 6", spoken on a Saturday, came back from the pipeline as "Tomorrow at 6 in the evening" with the moment kept. Her card offered "I'll call tomorrow at 6 in the evening"; one press wrote the slip, her card changed to "Promised: Tomorrow, 6:00 PM", and the Telugu sentence waited on her screen. The word sent back said it was worded by rule.
+- A promise for twenty minutes ahead showed as "It is time" with the Call button. Counting a 15 minute call stamped it "Line through", and "3 promises kept in a row" became 4.
+- Times that cannot be promised were refused: before 7 in the morning, five minutes from now, nine days away.
+- The slip to come downloaded as a calendar entry with the right start time.
+- Today and Calls were opened at 375, 768, 1280 and 1920 px in English and Telugu. None scrolls sideways.
+- Her number: a wrong number was refused, a right one saved and shown on her card. The Call button became a phone link to that number, and the pop-up named it. The page her own phone gets did not contain it.
+- The group link led a second browser to the asking page. Before and after asking, that browser was a visitor and could read nothing of the family. When the organiser pressed "Let Anu in", its page opened the family by itself, as Anu.
+- Anu, a reader, could not make a group link, answer a request or change the number (403 each). A third device was told no and stayed a visitor. A request with no name, a made-up code, her personal link used as a group code, and a request from another site were all refused. Making a new group link cancelled the old one.
+- The sample family's one-minute guide passed end to end after each push.
+
 ## 25 Dec 2026, night: a real family on the hosted copy
 
 The new tables were added to the hosted database, and a test family was taken through the live site in a focused headless Chrome, with two more devices standing in for her phone and a sister's.
