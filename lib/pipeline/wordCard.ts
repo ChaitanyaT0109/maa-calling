@@ -352,9 +352,14 @@ export function buildWordRecord(input: {
   const spoken = input.spoken ?? speechLangFor(input.from.lang);
   // Her own words are never replaced by a model's rewrite of them. When she
   // spoke one of the reading languages, that reading is simply what she said.
-  const translation: Localized = isUiLang(spoken)
-    ? { ...input.extraction.translation, [spoken]: input.transcript }
-    : { ...input.extraction.translation };
+  // A talk with the operator is the exception: her side of it is many short
+  // lines ("yes, that is right", "no, nothing else"), so the reading in her
+  // language is the one message she wants passed on. Her lines stay whole in
+  // `original`, and the card shows both.
+  const translation: Localized =
+    isUiLang(spoken) && input.via !== "operator"
+      ? { ...input.extraction.translation, [spoken]: input.transcript }
+      : { ...input.extraction.translation };
 
   let bestTime: Localized | undefined;
   let bestTimeAt: string | undefined;

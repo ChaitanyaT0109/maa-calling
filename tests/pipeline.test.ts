@@ -42,6 +42,27 @@ function build(overrides: Partial<Parameters<typeof buildWordRecord>[0]> = {}) {
   });
 }
 
+describe("her words and the reading in her own language", () => {
+  it("left on the dial, the reading in her language is exactly what she said", () => {
+    const card = build();
+    expect(card.translation.te).toBe(card.original);
+    expect(card.translation.en).toBe(reading.translation.en);
+  });
+
+  it("told to the operator, the reading in her language is her message put together, and her lines stay whole", () => {
+    const said = "This message is for Karthik. At six in the evening. Yes, that is right. No, nothing else.";
+    const card = build({ transcript: said, spoken: "en", via: "operator" });
+    expect(card.original).toBe(said);
+    expect(card.translation.en).toBe(reading.translation.en);
+    expect(card.via).toBe("operator");
+  });
+
+  it("the dial in English still keeps her own words as the English reading", () => {
+    const said = "Karthik, call me on Sunday.";
+    expect(build({ transcript: said, spoken: "en" }).translation.en).toBe(said);
+  });
+});
+
 describe("wording of time", () => {
   it("says today, with the time of day, in each language", () => {
     const label = receivedLabel(new Date("2026-12-25T04:10:00Z"), NOW);

@@ -43,7 +43,10 @@ export function CallCard({
   const ownName = ownScriptName(from, lang);
   // A word that came through the dial knows the language it was spoken in.
   const spokenIn = word.spokenLang ?? ownLang(from);
-  const needsTranslation = spokenIn !== lang;
+  // A reading is shown under her words when it is in another language, and
+  // after a talk with the operator, where it is her message put together.
+  const needsTranslation =
+    spokenIn !== lang || (word.via === "operator" && word.translation[lang] !== word.original);
   const percent = Math.round(word.urgency.probability * 100);
 
   return (
@@ -149,7 +152,7 @@ export function CallCard({
           <ClockIcon size={18} className="text-marigold-deep" />
           <span className="text-ink-soft">{t.card.freeAt}</span>
           <strong className="font-semibold">{word.bestTime[lang]}</strong>
-          {needsTranslation && isUiLang(spokenIn) ? (
+          {spokenIn !== lang && isUiLang(spokenIn) ? (
             <span lang={spokenIn} className="text-ink-faint">
               {word.bestTime[spokenIn]}
             </span>

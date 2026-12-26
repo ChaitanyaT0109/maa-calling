@@ -2,6 +2,13 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 26 Dec 2026, night: the operator in English, on the hosted copy
+
+- A fifth real talk, the first in English, with a recorded caller made by the computer's own voice (no Sarvam call). It used the day's last two minutes: the count went from 8 to 10 of 10 and her button then rested, as it should.
+- The operator answered in English throughout. She read back "you want Karthik to call you this Sunday at 6:00 PM and ask him when he is coming home", and the talk ran 88 seconds. The family's card arrived marked "told to the operator, 1 min 28 s", with the time (tomorrow at 6 in the evening), a player for her voice and a promise button.
+- Fault found: the card's text for an English reader was her raw lines run together, ending "Yes, that is right. Thank you. No nothing else thank you." The rule that a reading in her own language is exactly what she said is right for the dial and wrong for a talk. After a talk the reading is now kept as the message put together, her lines stay whole above it, and the card shows both. Three tests hold it. Checked with a scripted talk in English and in Telugu on a development copy; a real talk with the fix has not been made, because the day's minutes were used.
+- Seen and left: she asked "Is that right?" three times. The recorded caller cannot answer what it is asked, so part of that is the test. Her three things to ask were general ones (the week, health) plus the remembered knee; the question about coming home is in the message itself.
+
 ## 26 Dec 2026, late night: every page at four widths
 
 - A script opened every page and sheet on a development copy with stand-in models, at 375, 768, 1280 and 1920 px: the home page, her dial in six languages, Today in five, Family, Calls, the radio, the set-up page, the page for a link that cannot be used, asking to join, a missing page, and the reply, call and promise sheets, a held word, a scripted talk with the operator and a paper read back. 112 views in all. For each it looked for sideways scroll, anything past an edge, cut text, things to press under 40 px tall on a phone, text under 11.5 px, and pictures that failed to load.
