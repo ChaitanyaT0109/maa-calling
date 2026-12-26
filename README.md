@@ -266,7 +266,7 @@ A bill in English, a prescription in a doctor's hand, a letter from the bank: pa
 
 The sample family has two made-up papers, a bill and a threatening notice, behind "No paper at hand?", so the whole path can be seen from a laptop with no camera.
 
-On 26 Dec five made-up pages went through for real, two of them on the live site from the screen and two by upload: a bilingual bill, a threatening notice, a Telugu invitation, and the bill again as a rough picture (tilted, in perspective, a little blurred, heavily compressed, 29 KB). All were read and explained correctly, the notice got the warning, and no long number reached the explanation ([notes](docs/checks.md)). Not checked: a real phone photo of a real paper, and handwriting.
+On 26 Dec four made-up pages went through for real on the live site, two from her screen and two by upload: a bilingual bill, a threatening notice, a Telugu invitation, and the bill again as a rough picture (tilted, in perspective, a little blurred, heavily compressed, 29 KB). All were read and explained correctly, the notice got the warning, and no long number reached the explanation ([notes](docs/checks.md)). Not checked: a real phone photo of a real paper, and handwriting.
 
 ## The operator who talks back
 
