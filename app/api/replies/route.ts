@@ -3,7 +3,9 @@
  *
  *   POST  what a family member wrote. Mayura puts it into the language the
  *         elder speaks, and Bulbul reads it aloud in a voice of that
- *         language. Both are kept for her.
+ *         language. Both are kept for her. Word that asks her for a code or
+ *         for money is held back first (lib/rules/scam.ts): it is never
+ *         kept, never spoken, and the sender is told why.
  *   GET   the replies an elder has not heard yet (?to=amma), for her screen.
  */
 import { lineFor, openLineFor, whoIs } from "@/lib/auth/session";
@@ -18,6 +20,8 @@ import {
   speechLangFor,
 } from "@/lib/i18n";
 import { readAloud } from "@/lib/pipeline/readAloud";
+import { screen } from "@/lib/pipeline/screen";
+import { heldByRule, screenWordHome } from "@/lib/rules/scam";
 import { BudgetError } from "@/lib/sarvam/ledger";
 import { translate } from "@/lib/sarvam/translate";
 import { getStore } from "@/lib/store";
@@ -48,8 +52,14 @@ export async function POST(request: Request) {
   }
   const into = asked !== "" && isSpeechLang(asked) ? asked : speechLangFor(to.lang);
 
+  // The rules are free, so they run before anything is paid for.
+  const byRule = heldByRule(text);
+  if (byRule) return Response.json({ error: "held", why: byRule }, { status: 422 });
+
   try {
     const line = await openLineFor(who);
+    // Prism weighs the word while Mayura translates it, so a kind word waits no longer than before.
+    const weighing = screen(text);
     const spoken = await translate({
       text,
       // The writer may mix languages; let Mayura work out which unless we know.
@@ -62,7 +72,11 @@ export async function POST(request: Request) {
       writer: family.you.gender,
       note: `reply to ${to.id}`,
     });
-
+    const verdict = await weighing;
+    if (verdict.held) return Response.json({ error: "held", why: verdict.why }, { status: 422 });
+    // Her own language is checked too: the rules know it even when they do not know the writer's.
+    const inHerWords = screenWordHome(spoken, { secret: 0, money: 0 });
+    if (inHerWords.held) return Response.json({ error: "held", why: inHerWords.why }, { status: 422 });
     // The reply is worth keeping even if it cannot be spoken just now. It is
     // read aloud the first time she presses Listen instead.
     let voice: Uint8Array | undefined;
