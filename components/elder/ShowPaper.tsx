@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CameraIcon, ShieldIcon, SpeakerIcon } from "@/components/ui/Icons";
+import { arriveAt } from "@/lib/arrive";
+
+/** The home page can point straight at this part of her page, as #paper. */
+const arrive = arriveAt("paper");
 
 export interface PaperCopy {
   show: string;
@@ -152,7 +156,7 @@ export function ShowPaper({
   const open = phase !== "idle";
 
   return (
-    <div lang={lang} className="mt-8 flex w-full max-w-md flex-col items-center border-t border-dashed border-ink/20 pt-7 text-center">
+    <div id="paper" ref={arrive} lang={lang} className="mt-8 flex w-full max-w-md scroll-mt-24 flex-col items-center border-t border-dashed border-ink/20 pt-7 text-center">
       <input
         ref={input}
         type="file"

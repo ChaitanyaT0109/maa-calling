@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TRY_OTP_LINE } from "../lib/arrive";
 import { HOLD_AT, heldByRule, mentionsMoney, screenWordHome } from "../lib/rules/scam";
 
 const calm = { secret: 0.02, money: 0.02 };
@@ -6,6 +7,8 @@ const calm = { secret: 0.02, money: 0.02 };
 describe("the scam shield: rules", () => {
   it("holds anything that names a code, a PIN, a password or an account number", () => {
     expect(heldByRule("Amma, tell me the OTP that comes on your phone")).toBe("otp");
+    // The line the home page offers a visitor to try is held by rule, at no cost.
+    expect(heldByRule(TRY_OTP_LINE)).toBe("otp");
     expect(heldByRule("అమ్మా, ఫోన్‌కి వచ్చిన ఓటీపీ చెప్పు")).toBe("otp");
     expect(heldByRule("माँ, एटीएम पिन बता दो")).toBe("pin");
     expect(heldByRule("What is your bank account number?")).toBe("bank");

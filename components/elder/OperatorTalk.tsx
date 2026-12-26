@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { HeadsetIcon, MoonIcon, PhoneOffIcon } from "@/components/ui/Icons";
 import { startMockTalk, TalkRefused, type Talk, type TalkRole } from "@/lib/operator/talk";
 import { mergeTalk } from "@/lib/rules/operator";
+import { arriveAt } from "@/lib/arrive";
+
+/** The home page can point straight at this part of her page, as #operator. */
+const arrive = arriveAt("operator");
 
 export interface OperatorCopy {
   or: string;
@@ -203,7 +207,7 @@ export function OperatorTalk({
   const open = phase !== "idle";
 
   return (
-    <div lang={lang} className="mt-8 flex w-full max-w-md flex-col items-center border-t border-dashed border-ink/20 pt-7 text-center">
+    <div id="operator" ref={arrive} lang={lang} className="mt-8 flex w-full max-w-md scroll-mt-24 flex-col items-center border-t border-dashed border-ink/20 pt-7 text-center">
       {resting ? (
         <>
           <p className="inline-flex min-h-14 items-center gap-3 rounded-full border-[1.5px] border-line bg-paper-deep/70 px-6 text-xl font-semibold text-ink-faint">

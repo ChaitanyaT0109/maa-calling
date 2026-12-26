@@ -12,7 +12,7 @@ Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Famil
 
 **Watch it: [the demo video, 1 minute 33 seconds](https://drive.google.com/file/d/1_eHlQfo-bNb0w6Q3YNDhlKPWMKftU0Gy/view)**. Recorded on the live site: she speaks, the card arrives, he calls and replies, she hears it, and the family radio plays. The narrator is Sarvam's own text to speech. The family is made up and Amma's voice is a sample.
 
-**Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. The home page plays the whole loop by itself in sixteen seconds. Then press **Try it yourself, 1 minute** ([direct link](https://maa-calling.vercel.app/en/call/amma?tour=1)): a guide at the foot of the real screens walks you through it in four steps.
+**Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. The home page plays the whole loop by itself in sixteen seconds. Then press **Try the sample family, 1 minute** ([direct link](https://maa-calling.vercel.app/en/call/amma?tour=1)): a guide at the foot of the real screens walks you through it in four steps. Under it, the home page has five things to try, each a link straight to its real screen: the whole loop, [talk to the operator](https://maa-calling.vercel.app/en/call/amma#operator), [show a paper](https://maa-calling.vercel.app/en/call/amma#paper), [try to ask her for an OTP](https://maa-calling.vercel.app/en/family#try-otp) and [promise a call](https://maa-calling.vercel.app/en/family#promise).
 
 1. You are Amma. Press the dial and say a few words in English or in any of ten Indian languages. No microphone? The guide offers a recorded voice, which goes down the same path.
 2. The family page shows what arrived: your voice, your words in their own script, a reading, and what to ask.

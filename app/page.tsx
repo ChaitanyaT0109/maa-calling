@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Cord } from "@/components/brand/Cord";
 import { DialMark } from "@/components/brand/DialMark";
-import { Avatar } from "@/components/family/Avatar";
 import { RadioCard } from "@/components/family/RadioCard";
+import { TrunkLine } from "@/components/home/TrunkLine";
 import { Walkthrough } from "@/components/home/Walkthrough";
 import { Opening } from "@/components/motion/Opening";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -11,6 +10,9 @@ import { SetUpDoor } from "@/components/home/SetUpDoor";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import {
+  CameraIcon,
+  ClockIcon,
+  HeadsetIcon,
   HeartIcon,
   LetterIcon,
   PhoneIcon,
@@ -64,6 +66,62 @@ const steps = [
     body: "Ninety seconds of the week's family news, performed aloud for everyone, in each listener's language.",
     made: "Bulbul",
   },
+];
+
+/** Things a visitor can try. Each opens the real screen in the sample family. */
+const tries = [
+  {
+    icon: PhoneIcon,
+    title: "The whole loop",
+    body: "She speaks, you read, you answer, she hears. A guide walks you through it in a minute.",
+    made: "Saaras, 105B, Prism, Mayura, Bulbul",
+    href: "/en/call/amma?tour=1",
+    tint: "bg-kumkum-tint text-kumkum-deep",
+  },
+  {
+    icon: HeadsetIcon,
+    title: "Talk to the operator",
+    body: "She asks who it is for and when they should call. She has ten minutes a day in all, so she may be resting.",
+    made: "Voice Agents",
+    href: "/en/call/amma#operator",
+    tint: "bg-leaf-tint text-leaf",
+  },
+  {
+    icon: CameraIcon,
+    title: "Show a paper",
+    body: "A bill she cannot read is read and explained to her in her language. A sample bill is ready if you have none.",
+    made: "Document AI",
+    href: "/en/call/amma#paper",
+    tint: "bg-marigold-tint text-marigold-deep",
+  },
+  {
+    icon: ShieldIcon,
+    title: "Try to ask her for an OTP",
+    body: "Send it and see. Word that asks her for a code or for money is never read to her, and you are told why.",
+    made: "Rules first, then Prism",
+    href: "/en/family#try-otp",
+    tint: "bg-kumkum-tint text-kumkum-deep",
+  },
+  {
+    icon: ClockIcon,
+    title: "Promise a call",
+    body: "Say when you will call. The promise becomes a booking slip, stamped when you keep it.",
+    made: "A rule, no model",
+    href: "/en/family#promise",
+    tint: "bg-paper-deep text-ink",
+  },
+];
+
+/** The eight Sarvam products the code really calls, and the one job each has. */
+const products = [
+  { name: "Saaras", job: "Hears her", body: "Her spoken message in any of ten Indian languages, written down as she said it." },
+  { name: "Sarvam 105B", job: "Reads her words", body: "One reading makes the card: her message in five languages, what to ask her, when to call, what she needs." },
+  { name: "Sarvam Prism", job: "Weighs", body: "How urgent she sounds, and whether word sent to her is asking for money or a code." },
+  { name: "Mayura", job: "Carries your reply across", body: "Your reply, put into her everyday language." },
+  { name: "Bulbul", job: "Speaks to her", body: "Reads your reply, her papers and the Sunday bulletin aloud in a voice of her language." },
+  { name: "Dictate", job: "Tidies what you say", body: "A spoken reply becomes clean text before it is translated." },
+  { name: "Document AI", job: "Reads her papers", body: "The photo of a bill or a notice, read off the page so it can be explained to her." },
+  { name: "Voice Agents", job: "Is the operator", body: "A short talk on her page: who is it for, and when should they call?" },
 ];
 
 const promises = [
@@ -133,56 +191,14 @@ export default function Home() {
                   className="whitespace-nowrap"
                 >
                   <PhoneIcon size={22} />
-                  Try it yourself, 1 minute
-                </ButtonLink>
-                <ButtonLink
-                  href="/en/family"
-                  variant="outline"
-                  size="xl"
-                  className="whitespace-nowrap"
-                >
-                  Open the family page
+                  Try the sample family, 1 minute
                 </ButtonLink>
                 <SetUpDoor />
               </div>
 
-              <p
-                className="mt-6 flex animate-rise flex-wrap items-center gap-x-2 gap-y-2 text-sm text-ink-faint"
-                style={after(280)}
-              >
-                <span>Read it in</span>
-                {UI_LANGS.map((code) => (
-                  <Link
-                    key={code}
-                    href={`/${code}/family`}
-                    lang={code}
-                    className="rounded-full border border-line bg-card/70 px-3.5 py-2 font-medium !leading-normal text-ink transition-colors hover:border-marigold hover:bg-marigold-tint"
-                  >
-                    {languageInfo(code).nativeName}
-                  </Link>
-                ))}
-              </p>
-
-              {/* The one idea, drawn: two people and the cord between them. */}
-              <div
-                className="mt-12 flex max-w-lg animate-rise items-center gap-3"
-                style={after(320)}
-              >
-                <div className="flex flex-col items-center gap-1.5">
-                  <Avatar member={amma} size="md" />
-                  <span className="text-xs font-medium text-ink-faint">
-                    {amma.place.en}
-                  </span>
-                </div>
-                <div className="mb-5 min-w-0 flex-1">
-                  <Cord draw pulse className="text-kumkum" />
-                </div>
-                <div className="flex flex-col items-center gap-1.5">
-                  <Avatar member={family.you} size="md" />
-                  <span className="text-xs font-medium text-ink-faint">
-                    {family.you.place.en}
-                  </span>
-                </div>
+              {/* The one idea, drawn: her door, your window, and the line between them. */}
+              <div className="mt-12 max-w-lg animate-rise" style={after(320)}>
+                <TrunkLine from={amma.place.en} to={family.you.place.en} />
               </div>
             </div>
 
@@ -191,6 +207,51 @@ export default function Home() {
               <Walkthrough />
             </div>
           </div>
+        </section>
+
+        {/* Things to try */}
+        <section id="try" className="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pb-20 sm:px-8 lg:pb-28">
+          <p className="reveal text-xs font-semibold uppercase tracking-[0.22em] text-marigold-deep">
+            Try each thing
+          </p>
+          <h2 className="reveal mt-4 max-w-3xl font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
+            Five things to try, a minute or less each.
+          </h2>
+          <p className="reveal mt-5 max-w-2xl text-lg leading-8 text-ink-soft">
+            Each one opens the real screen, in a made-up family that is yours
+            alone while you look.
+          </p>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+            {tries.map((item, index) => (
+              <li
+                key={item.title}
+                className={`reveal ${index < 2 ? "lg:col-span-3" : "lg:col-span-2"}`}
+              >
+                <Link
+                  href={item.href}
+                  className="group grain flex h-full flex-col rounded-card border border-line bg-card p-6 shadow-card transition-transform duration-300 hover:-translate-y-1"
+                >
+                  <span className="flex items-center gap-3">
+                    <span className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${item.tint}`}>
+                      <item.icon size={22} />
+                    </span>
+                    <span className="font-display text-xl font-semibold tracking-tight">
+                      {item.title}
+                    </span>
+                  </span>
+                  <span className="mt-4 block flex-1 leading-7 text-ink-soft">{item.body}</span>
+                  <span className="mt-5 flex items-center justify-between gap-3">
+                    <span className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-faint">
+                      {item.made}
+                    </span>
+                    <span className="whitespace-nowrap text-sm font-semibold text-kumkum-deep underline-offset-4 group-hover:underline">
+                      Try it
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
 
         {/* Why */}
@@ -257,7 +318,41 @@ export default function Home() {
           </ol>
         </section>
 
+        {/* Built with Sarvam */}
+        <section id="sarvam" className="grain scroll-mt-24 bg-leaf text-paper">
+          <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+            <p className="reveal text-xs font-semibold uppercase tracking-[0.22em] text-marigold">
+              Built with Sarvam
+            </p>
+            <h2 className="reveal mt-4 max-w-3xl font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
+              Eight Sarvam products. One job each.
+            </h2>
+            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {products.map((product) => (
+                <li
+                  key={product.name}
+                  className="reveal rounded-card border border-paper/20 bg-paper/[0.07] p-5"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-marigold">
+                    {product.name}
+                  </p>
+                  <p className="mt-2 font-display text-2xl font-semibold tracking-tight">
+                    {product.job}
+                  </p>
+                  <p className="mt-2 leading-7 text-paper/85">{product.body}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="reveal mt-10 max-w-3xl text-lg leading-8 text-paper/90">
+              The models listen, read and speak. Rules in code make every
+              decision that could go wrong: when to raise an alarm, what is
+              never read to her, and how long the operator may talk.
+            </p>
+          </div>
+        </section>
+
         {/* Languages */}
+        <div aria-hidden="true" className="h-20 lg:h-28" />
         <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 lg:pb-28">
           <div className="reveal grain rounded-[2.5rem] border border-line bg-card p-8 shadow-card sm:p-12">
             <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">

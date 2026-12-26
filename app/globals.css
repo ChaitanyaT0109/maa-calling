@@ -911,3 +911,59 @@ html[data-opened] .opening {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * The trunk line on the home page: the wire draws itself once, and one of
+ * the two birds shifts on it now and then. Her word travelling along the
+ * wire is drawn in the picture itself (components/home/TrunkLine.tsx).
+ */
+@keyframes trunk-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes trunk-hop {
+  0%,
+  86%,
+  100% {
+    transform: translate(0, 0);
+  }
+  90% {
+    transform: translate(3px, -5px);
+  }
+  94% {
+    transform: translate(6px, 0.4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .trunk-wire {
+    stroke-dasharray: 1;
+    animation: trunk-draw 1.6s ease-out both;
+    animation-delay: calc(0.5s + var(--opening-wait, 0ms));
+  }
+  .trunk-bird {
+    animation: trunk-hop 7s ease-in-out infinite;
+  }
+}
+
+/*
+ * A part of a page that a link pointed at by name (lib/arrive.ts): it is
+ * marked for a moment so the eye finds it.
+ */
+@keyframes arrived {
+  from {
+    background-color: var(--color-marigold-tint);
+    box-shadow: 0 0 0 10px var(--color-marigold-tint);
+  }
+  to {
+    background-color: transparent;
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+.arrived {
+  border-radius: 1.25rem;
+  animation: arrived 1.5s ease-out 2;
+}

@@ -23,6 +23,7 @@ export function LanguageMenu({
   label,
   onDark = false,
   speaking = false,
+  compact = false,
 }: {
   current: SpeechLang;
   /** Name of the control, in the reader's language. */
@@ -30,6 +31,8 @@ export function LanguageMenu({
   onDark?: boolean;
   /** List all eleven spoken languages instead of the five reading ones. */
   speaking?: boolean;
+  /** On a phone, only the globe: for a header that has more to fit beside it. */
+  compact?: boolean;
 }) {
   const choices: readonly SpeechLang[] = speaking ? SPEECH_LANGS : UI_LANGS;
   const router = useRouter();
@@ -72,7 +75,9 @@ export function LanguageMenu({
       <select
         value={current}
         onChange={(event) => change(event.target.value)}
-        className="h-10 cursor-pointer appearance-none rounded-full bg-transparent pl-8 pr-7 text-sm font-medium !leading-normal focus:outline-none sm:pl-9 sm:pr-8"
+        className={`h-10 cursor-pointer appearance-none rounded-full bg-transparent text-sm font-medium !leading-normal focus:outline-none sm:w-auto sm:pl-9 sm:pr-8 sm:text-inherit ${
+          compact ? "w-[3.25rem] pl-0 pr-0 text-transparent" : "pl-8 pr-7"
+        }`}
       >
         {choices.map((code) => (
           <option key={code} value={code} lang={speechInfo(code).tag} className="text-ink">

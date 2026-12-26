@@ -60,9 +60,12 @@ export function SiteHeader({
               </nav>
             ) : (
               <nav aria-label="Main" className="flex items-center gap-2.5 whitespace-nowrap sm:gap-6">
-                <NavLink href={`/${lang}/family`}>
-                  <Label short={t.nav.familyShort} full={t.nav.family} />
-                </NavLink>
+                {/* On a narrow phone the page's own buttons lead there, and the header keeps to what fits. */}
+                <span className="inline-flex max-[419px]:hidden">
+                  <NavLink href={`/${lang}/family`}>
+                    <Label short={t.nav.familyShort} full={t.nav.family} />
+                  </NavLink>
+                </span>
                 {/* Her screen opens in the language you are reading in: English unless you chose another. */}
                 {sample ? (
                   <span className="hidden md:inline-flex">
@@ -75,7 +78,7 @@ export function SiteHeader({
               </nav>
             )}
             <AccountLink signIn={t.nav.signIn} />
-            <LanguageMenu current={lang} label={t.nav.language} />
+            <LanguageMenu current={lang} label={t.nav.language} compact={!tabs} />
           </div>
         </div>
       </header>
