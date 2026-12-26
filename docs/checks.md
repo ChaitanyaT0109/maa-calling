@@ -2,6 +2,20 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 26 Dec 2026, evening: show a paper, on real pages
+
+Checked through Sarvam Document AI, 105B, Prism and Bulbul, first by script, then on the screens of a local copy in mock mode, then on the hosted copy for real. The papers are made up and drawn for this: none is a real person's.
+
+- Document AI alone, three pages: a bill in English and Telugu with a table, a notice in English, an invitation in Telugu. Each was read correctly, the table cell by cell, in 2.5 to 4.4 seconds from handing over to text.
+- Explained, by script: the bill gave "Electricity bill", an amount and a date, and one thing to do; the same bill explained for a Hindi page was spoken in Hindi. The notice ("disconnected tonight", "pay Rs 4,999 immediately", "share the OTP") was marked by rule, with Prism at 0.98 beside it. The invitation and the bill scored 0.03 and 0.02 and were not marked.
+- On the hosted copy, from her screen at phone size: the sample bill was read back to her in Telugu with 840 and the date, her family's card showed the photo (served from private storage), the paper's name and the explanation, and "Electricity bill, Rs 840 by 5 January" appeared under what she needs as "from a paper today". The service number, printed on the bill as twelve digits, was in none of it.
+- The sample notice on the hosted copy: her screen said "Please wait. This paper is asking for money or a code in a hurry. Please do not pay anyone and do not share any number. Talk to Karthik first." Her family's card opened with the warning, said a rule had marked it, and no errand was made of it.
+- A rougher picture of the bill (tilted, in perspective, a little blurred, unevenly lit, 29 KB) and the Telugu invitation, by upload on the hosted copy: both read and explained.
+- Who can open what, on the hosted copy: the browser that showed the paper got the photo and the sound. A browser with no line got 404 for the photo, the sound and the paper's status. A text file sent as a photo was refused (415), and a photo sent from another site was refused (403).
+- The button is on her page in Telugu, Hindi, Tamil, Kannada and English, at phone, tablet and wide sizes, and is absent in Bengali, where its lines are not written. Nothing scrolls sideways.
+- Cost, from the ledger: Rs 0.50 for the page, about Rs 0.32 for reading it to her, Rs 0.02 for the explanation and the weighing. About Rs 0.85 a paper.
+- Not checked: a real phone photo of a real paper, handwriting, and the camera on a real phone.
+
 ## 26 Dec 2026, afternoon: the operator, checked against Sarvam's documentation and SDK
 
 Before switching her on, the build was read against Sarvam's own material: fourteen pages of the Voice Agents documentation, the browser SDK's code (version 0.0.42), and the agent as it stands in Indus. Still no real talk.

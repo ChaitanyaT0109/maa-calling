@@ -33,6 +33,10 @@ The guide can be closed at any point, and every screen works without it. The pag
   <img src="docs/screens/not-sent-phone.jpg" width="232" alt="The reply sheet after someone wrote a message asking Amma for an OTP: a red card headed Not sent that gives the reason, with a Call Amma button underneath">
 </p>
 <p>
+  <img src="docs/screens/paper-read-phone.jpg" width="232" alt="Her screen after she showed a paper: a small picture of the bill, and in large Telugu letters what it says, with a Listen again button and a line saying it was shown to Karthik">
+  <img src="docs/screens/paper-warning-phone.jpg" width="232" alt="Her screen after she showed a threatening notice: Please wait, and a red box telling her not to pay anyone or share any number and to talk to Karthik first">
+</p>
+<p>
   <img src="docs/screens/today-laptop.jpg" width="708" alt="Today on a laptop: her card on the left, and on the right the week in real calls and the word sent back">
 </p>
 <p>
@@ -262,7 +266,7 @@ A bill in English, a prescription in a doctor's hand, a letter from the bank: pa
 
 The sample family has two made-up papers, a bill and a threatening notice, behind "No paper at hand?", so the whole path can be seen from a laptop with no camera.
 
-Not checked: a real phone photo of a real paper, and handwriting. The samples are clean pages drawn for this, with a slight tilt.
+On 26 Dec five made-up pages went through for real, two of them on the live site from the screen and two by upload: a bilingual bill, a threatening notice, a Telugu invitation, and the bill again as a rough picture (tilted, in perspective, a little blurred, heavily compressed, 29 KB). All were read and explained correctly, the notice got the warning, and no long number reached the explanation ([notes](docs/checks.md)). Not checked: a real phone photo of a real paper, and handwriting.
 
 ## The operator who talks back
 
@@ -292,7 +296,7 @@ A family would use this every day, so each step is kept cheap. These are average
 | The family sends word back | Mayura, Bulbul | Rs 0.19 |
 | The scam shield on that word | Prism, two questions | Under Rs 0.002. Nothing when a rule holds it |
 | A promise to call | Bulbul reads a sentence made by rule | Rs 0.09 |
-| She shows a paper | Document AI (Rs 0.50 a page), 105B, Prism, Bulbul | About Rs 0.80 |
+| She shows a paper | Document AI (Rs 0.50 a page), Bulbul reading it to her (about Rs 0.32), 105B, Prism | About Rs 0.85 |
 | Speaking a reply, not typing it | Dictate | Rs 0.06 more |
 
 One word each way, every day, comes to about Rs 9 a month. That is also why the operator who talks back, at Rs 3.50 a minute, is an extra with a daily limit and not the everyday path. The dial is. One two-minute talk costs Rs 7, about as much as three weeks of dial messages both ways.
