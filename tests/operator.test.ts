@@ -4,6 +4,8 @@
  * down before it starts, and that her side of a talk becomes the usual card.
  */
 import { afterEach, describe, expect, it } from "vitest";
+import { KEPT_RATE, wavFromPcm16 } from "../lib/audio/pcm";
+import { wavSeconds } from "../lib/audio/wav";
 import { family } from "../lib/fixtures/family";
 import { countTalk, lineMark, mayTalk, talksToday, wasStarted } from "../lib/operator/budget";
 import { OPERATOR_LANGS, operatorConfig, operatorMode, operatorRules } from "../lib/operator/config";
@@ -154,5 +156,31 @@ describe("her side of a talk", () => {
     const dial = await readSaid({ transcript: said, spoken: "en", from: amma, to: family.you, now: NOW, durationSec: 5 });
     expect(dial.via).toBeUndefined();
     delete process.env.SARVAM_MOCK;
+  });
+});
+
+describe("her voice from a talk", () => {
+  it("is kept as a telephone-quality clip of the right length", () => {
+    // Two seconds of 16 kHz sound, handed over in 20 ms pieces as the microphone does.
+    const piece = new Uint8Array(640);
+    new DataView(piece.buffer).setInt16(0, 1000, true);
+    new DataView(piece.buffer).setInt16(2, 3000, true);
+    const wav = wavFromPcm16(Array.from({ length: 100 }, () => piece), 16000);
+    expect(String.fromCharCode(...wav.slice(0, 4))).toBe("RIFF");
+    expect(new DataView(wav.buffer).getUint32(24, true)).toBe(KEPT_RATE);
+    expect(wav.length).toBe(44 + 2 * KEPT_RATE * 2);
+    expect(wavSeconds(wav)).toBeCloseTo(2, 1);
+    // Neighbouring samples are averaged, not dropped.
+    expect(new DataView(wav.buffer).getInt16(44, true)).toBe(2000);
+  });
+
+  it("fits two minutes well inside one request", () => {
+    const second = new Uint8Array(32000);
+    expect(wavFromPcm16(Array.from({ length: 120 }, () => second), 16000).length).toBeLessThan(2 * 1024 * 1024);
+  });
+
+  it("makes an empty clip from nothing, and ignores a stray last byte", () => {
+    expect(wavFromPcm16([], 16000).length).toBe(44);
+    expect(wavFromPcm16([new Uint8Array(5)], 16000).length).toBe(44 + 2);
   });
 });

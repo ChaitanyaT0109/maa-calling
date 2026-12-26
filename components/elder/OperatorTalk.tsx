@@ -64,9 +64,6 @@ export function OperatorTalk({
   const said = useRef<{ role: TalkRole; text: string }[]>([]);
   const startedAt = useRef(0);
   const finishing = useRef(false);
-  const recorder = useRef<MediaRecorder | null>(null);
-  const mic = useRef<MediaStream | null>(null);
-  const pieces = useRef<Blob[]>([]);
   const endButton = useRef<HTMLButtonElement>(null);
 
   /** Asks the server whether the operator is free. Anything unclear counts as not offered. */
@@ -99,43 +96,6 @@ export function OperatorTalk({
     };
   }, [read]);
 
-  const letGo = () => {
-    mic.current?.getTracks().forEach((track) => track.stop());
-    mic.current = null;
-  };
-
-  /** Her side of the sound, kept so the card can carry her voice. Best effort: a talk without it still makes a card. */
-  const keepHerVoice = async () => {
-    try {
-      if (typeof MediaRecorder === "undefined") return;
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      mic.current = stream;
-      pieces.current = [];
-      const taking = new MediaRecorder(stream);
-      taking.ondataavailable = (event) => {
-        if (event.data.size > 0) pieces.current.push(event.data);
-      };
-      taking.start();
-      recorder.current = taking;
-    } catch {
-      recorder.current = null;
-    }
-  };
-  const herVoice = () =>
-    new Promise<Blob | null>((resolve) => {
-      const taking = recorder.current;
-      recorder.current = null;
-      if (!taking || taking.state !== "recording") {
-        letGo();
-        return resolve(null);
-      }
-      taking.onstop = () => {
-        letGo();
-        resolve(pieces.current.length > 0 ? new Blob(pieces.current, { type: taking.mimeType }) : null);
-      };
-      taking.stop();
-    });
-
   const fail = (message: string) => {
     setTrouble(message);
     setPhase("problem");
@@ -148,7 +108,8 @@ export function OperatorTalk({
     talk.current = null;
     const seconds = Math.max(1, (performance.now() - startedAt.current) / 1000);
     await current?.stop();
-    const clip = await herVoice();
+    // Her side of the sound, kept by the talk's own microphone. A talk without it still makes a card.
+    const clip = current?.voice?.() ?? null;
     const all = said.current;
     void ask();
     if (!current || !all.some((line) => line.role === "you")) return fail(copy.notHeard);
@@ -167,7 +128,7 @@ export function OperatorTalk({
     } catch {
       fail(copy.failed);
     }
-    // herVoice and fail only touch refs and setters, which never change.
+    // fail only touches setters, which never change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ask, copy.failed, copy.notHeard, elderId, lang]);
 
@@ -193,12 +154,10 @@ export function OperatorTalk({
         // Sarvam's SDK is loaded only now, when she has asked for the operator.
         const { startLiveTalk } = await import("@/lib/operator/liveTalk");
         talk.current = await startLiveTalk({ languageName, events });
-        void keepHerVoice();
       }
       startedAt.current = performance.now();
       setPhase("talking");
     } catch (error) {
-      letGo();
       const why = error instanceof TalkRefused ? error.why : "unreachable";
       if (why === "resting" || why === "had_one") {
         setStatus(why);
@@ -226,7 +185,6 @@ export function OperatorTalk({
   useEffect(
     () => () => {
       void talk.current?.stop();
-      mic.current?.getTracks().forEach((track) => track.stop());
     },
     [],
   );

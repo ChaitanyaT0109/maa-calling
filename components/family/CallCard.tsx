@@ -89,7 +89,8 @@ export function CallCard({
         </div>
       </header>
 
-      <div className="mt-6 rounded-2xl bg-paper-deep/60 px-4 py-3.5">
+      {/* A talk with the operator may arrive without her sound. Then no player is shown: an empty one would pretend. */}
+      <div className={`mt-6 rounded-2xl bg-paper-deep/60 px-4 py-3.5 ${word.via === "operator" && !word.audioUrl ? "hidden" : ""}`}>
         <VoiceNote
           seed={word.waveSeed}
           durationSec={word.durationSec}

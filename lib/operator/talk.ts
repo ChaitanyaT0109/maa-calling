@@ -18,6 +18,8 @@ export interface Talk {
   /** The talk's reference, which the card made from it is tied to. */
   ref: string;
   stop(): Promise<void>;
+  /** Her side of the sound, once the talk has stopped. A scripted talk has none. */
+  voice?(): Blob | null;
 }
 
 /** Why a talk could not start, in the words her page has a sentence for. */

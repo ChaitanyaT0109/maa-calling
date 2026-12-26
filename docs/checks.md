@@ -2,6 +2,25 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 26 Dec 2026, afternoon: the operator, checked against Sarvam's documentation and SDK
+
+Before switching her on, the build was read against Sarvam's own material: fourteen pages of the Voice Agents documentation, the browser SDK's code (version 0.0.42), and the agent as it stands in Indus. Still no real talk.
+
+What matched:
+- Pointing the SDK at this site with an empty key, so that a route here adds the key, is the pattern Sarvam's Web SDK page gives for browsers.
+- The route's answer (`url`, `reference_id`) is exactly what the SDK's code expects, and the address it gets is signed, single-use and opened by the browser itself.
+- A minute is a 60 second pulse and each talk is rounded up, so a two-minute talk is Rs 7 as the ledger writes it. The rate covers the models; only telephony, numbers and simulated test runs are billed on top, and a talk in a browser uses none of those.
+- The agent has a committed version (v1), which is what the SDK asks for when no version is named.
+
+What was wrong or missing, and is fixed:
+- The SDK tells the page when the agent ends a talk, but not when the line simply closes. Her page would have sat on the talk screen until its own clock ran out. It now watches for the line closing.
+- When a talk failed to start, the SDK's clean-up reported an "end", and her page would have said "I could not hear you" before the real reason. Fixed.
+- Her voice was to be kept by a second recorder on the microphone. On some phones a second recorder silences the first, which would have made her inaudible to the operator. Her side is now kept from the talk's own microphone, as it passes.
+- A card from a talk with no sound kept showed a player that played nothing. It now shows none.
+
+What the site cannot settle, and has to be done in Indus first:
+- "Max call length" on the agent's current draft is "No limit". The two-minute clock on her page can be bypassed by anyone who edits the page, so without the agent's own limit one talk could run long and cost more than the two minutes written down for it. The agent needs that limit set to 2, committed, and that version named in `SARVAM_AGENT_VERSION`.
+
 ## 26 Dec 2026, afternoon: the operator who talks back, built but not yet switched on
 
 Checked with a scripted talk in mock mode, in focused headless Chrome on a local copy. No real talk has been made: the agent's key is not on any server yet, so nothing here says how the real agent behaves on the site.
