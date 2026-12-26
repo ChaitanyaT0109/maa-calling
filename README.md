@@ -29,13 +29,17 @@ The guide can be closed at any point, and every screen works without it. The pag
   <img src="docs/screens/word-back-phone.jpg" width="232" alt="The word the family sent back, in English and in Telugu, marked as heard by Amma, with the Sarvam models that made it named underneath">
 </p>
 <p>
+  <img src="docs/screens/needs-phone.jpg" width="232" alt="Today on a phone, lower down: a list headed Amma needs, with knee ointment ticked and struck through, marked as taken care of by you, and a Tell Amma button beside it">
+  <img src="docs/screens/not-sent-phone.jpg" width="232" alt="The reply sheet after someone wrote a message asking Amma for an OTP: a red card headed Not sent that gives the reason, with a Call Amma button underneath">
+</p>
+<p>
   <img src="docs/screens/today-laptop.jpg" width="708" alt="Today on a laptop: her card on the left, and on the right the week in real calls and the word sent back">
 </p>
 <p>
   <img src="docs/screens/calls-laptop.jpg" width="708" alt="The Calls tab on a laptop: three real calls and 47 minutes this week, each call listed, and who is due a call">
 </p>
 
-Taken on the live site on 25 Dec. The family shown is a sample.
+Taken on the live site on 25 and 26 Dec. The family shown is a sample.
 
 ## At a glance
 

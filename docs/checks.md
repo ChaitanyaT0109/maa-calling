@@ -13,6 +13,7 @@ Checked through the real APIs, in focused headless Chrome on a local copy, then 
 - "Amma, tell me the OTP that comes on your phone" showed "Not sent" with the reason, on a phone and a laptop, in English, Telugu and Hindi. "Change my words" kept what was written, and a kind word then went through. "Call Amma" on that card opened the call. A fault found here and fixed: closing the reply sheet also closed the call sheet it had just opened.
 - On a 360 by 640 phone the sheet now stays inside the screen and scrolls to its last button. Before, a tall sheet ran off the bottom; the promise sheet had the same fault on that size and is fixed by the same change.
 - Telugu word about "pinni", an aunt, was not mistaken for a PIN.
+- On the hosted copy: a spoken Telugu test clip ("the rice is finished, the eye drops too") came back in 2.6 seconds with Rice and Eye drops kept in five languages. One was ticked; another visitor asking to tick the other got 404. The whole screen check above was repeated there and passed, with a kind word still reaching her after Prism had weighed it. "Can you lend me some money until Friday?" was held by Prism in 1.6 seconds, and the six-numbers message in 1.4. The one-minute guide passed afterwards.
 
 ## 26 Dec 2026, morning: booking slips, her number, asking to join
 
