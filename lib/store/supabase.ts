@@ -47,6 +47,11 @@ function clipPath(line: string, id: string, type: string): string {
   return `${line}/${id}.${audioExtension(type)}`;
 }
 
+/** The photo of a paper she showed, in the same private bucket, under the line it was shown on. */
+function photoPath(line: string, id: string, type: string): string {
+  return `${line}/papers/${id}.${type === "image/png" ? "png" : "jpg"}`;
+}
+
 /** Bulbul's reading of a reply sits beside the line's other clips. */
 function voicePath(line: string, id: string): string {
   return `${line}/replies/${id}.wav`;
@@ -362,6 +367,22 @@ export class SupabaseStore implements Store {
       await this.db.insert("promises", row);
     }
     return record;
+  }
+
+  async findWord(line: string, id: string): Promise<WordRecord | null> {
+    const [row] = await this.db.select<{ record: WordRecord }>("words", `select=record&id=${eq(id)}&line=${eq(line)}&limit=1`);
+    return row?.record ?? null;
+  }
+
+  async addPaperPhoto(line: string, id: string, photo: Uint8Array, type: string): Promise<void> {
+    await this.db.upload(BUCKET, photoPath(line, id, type), photo, type);
+  }
+
+  async paperPhoto(line: string | null, id: string, type: string): Promise<Clip | null> {
+    if (line === null) return null;
+    // A link is made only for a photo that is there: asking for one that is not answers null.
+    const url = await this.db.sign(BUCKET, photoPath(line, id, type), CLIP_LINK_SECONDS);
+    return url ? { type, url } : null;
   }
 
   async rememberedBy(line: string, fromId: string, since: Date): Promise<EarlierFact[]> {

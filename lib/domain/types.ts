@@ -8,6 +8,7 @@
  */
 import type { Localized, SpeechLang } from "../i18n/languages";
 import type { UrgencyLevel } from "../rules/urgency";
+import type { PaperKind } from "../rules/paper";
 import type { Lang } from "../sarvam/config";
 
 /** Avatar colours. None is red: red is kept for the call button. */
@@ -34,6 +35,22 @@ export interface Member {
   phone?: string;
 }
 
+/** A paper she photographed for her family: what it is, and what she was told about it. */
+export interface Paper {
+  kind: PaperKind;
+  /** A short name for it, in each reading language. */
+  title: Localized;
+  /** The words read aloud to her, and the language they were in. */
+  told: string;
+  toldLang: SpeechLang;
+  /** MIME type of the photo kept for her family. */
+  imageType: string;
+  /** Set when she was told to wait and ask first: by a rule, or by Prism's probability. */
+  warn?: "rule" | "prism";
+  /** Prism's probability that the paper presses her to pay or share details. */
+  pressure?: number;
+}
+
 /** A message an elder left with the operator. */
 export interface Word {
   id: string;
@@ -52,8 +69,10 @@ export interface Word {
   translation: Localized;
   /** Things worth asking about, drawn from this message and earlier calls. */
   askAbout: { text: Localized; from: "this message" | "earlier call" }[];
-  /** Set when she told this to the operator in a talk, and did not leave it on the dial. */
-  via?: "operator";
+  /** Set when she told this to the operator in a talk, or showed a paper, and did not leave it on the dial. */
+  via?: "operator" | "paper";
+  /** A paper she photographed, when this is one. The reading is in `translation`. */
+  paper?: Paper;
   /** The time the elder said suits them, after the rules accepted it. */
   bestTime?: Localized;
   /** That same time as a moment (ISO), so a call can be promised for it with one press. */

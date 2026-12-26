@@ -642,6 +642,17 @@ html[data-tour] .toast {
   }
 }
 
+/* Her paper being read: a line of light passes down the photo and back. */
+.paper-scan {
+  top: 6%;
+  animation: paper-scan 1.6s ease-in-out infinite alternate;
+}
+@keyframes paper-scan {
+  to {
+    top: 92%;
+  }
+}
+
 /* A telephone at rest: now and then the receiver stirs, as if about to ring. */
 .quiet-ring {
   transform-box: fill-box;
@@ -866,6 +877,7 @@ html[data-opened] .opening {
   }
   .tick-draw,
   .need-strike,
+  .paper-scan,
   .need-pop,
   .quiet-ring,
   .slip-thump,

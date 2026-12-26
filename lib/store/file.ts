@@ -198,6 +198,29 @@ export class FileStore implements Store {
     return record;
   }
 
+  async findWord(line: string, id: string): Promise<WordRecord | null> {
+    return (await this.line(line)).words.find((word) => word.id === id) ?? null;
+  }
+
+  private photo(line: string, id: string, type: string): string {
+    return path.join(this.dir, "papers", line, `${id}.${type === "image/png" ? "png" : "jpg"}`);
+  }
+
+  async addPaperPhoto(line: string, id: string, photo: Uint8Array, type: string): Promise<void> {
+    const file = this.photo(line, id, type);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, photo);
+  }
+
+  async paperPhoto(line: string | null, id: string, type: string): Promise<Clip | null> {
+    if (line === null) return null;
+    try {
+      return { data: await fs.readFile(this.photo(line, id, type)), type };
+    } catch {
+      return null;
+    }
+  }
+
   async rememberedBy(line: string, fromId: string, since: Date): Promise<EarlierFact[]> {
     const { words } = await this.line(line);
     const from = since.toISOString();

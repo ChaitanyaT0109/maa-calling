@@ -115,6 +115,12 @@ export interface Store {
   addWord(line: string, record: WordRecord, audio?: Uint8Array): Promise<void>;
   /** A word's voice clip, only for the line it was left on. */
   audio(line: string | null, id: string): Promise<Clip | null>;
+  /** One word on this line, as kept, or null. */
+  findWord(line: string, id: string): Promise<WordRecord | null>;
+  /** Keeps the photo of a paper under the id its word will have. */
+  addPaperPhoto(line: string, id: string, photo: Uint8Array, type: string): Promise<void>;
+  /** That photo, for the line it was shown on, or null. */
+  paperPhoto(line: string | null, id: string, type: string): Promise<Clip | null>;
   /** A real call between two people: the only thing the dashboard counts. */
   recordCall(line: string, input: { withId: string; minutes: number; at?: Date }): Promise<CallRecord>;
   /** Keeps a reply and, when there is one, Bulbul's reading of it (a WAV clip). */

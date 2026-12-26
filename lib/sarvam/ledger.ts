@@ -21,9 +21,10 @@ export type Product =
   | "dictate"
   | "translate"
   | "tts"
-  | "voice_agent";
+  | "voice_agent"
+  | "doc_ai";
 
-export type Unit = "tokens" | "seconds" | "chars" | "runs";
+export type Unit = "tokens" | "seconds" | "chars" | "runs" | "pages";
 
 export interface LedgerEntry {
   /** ISO timestamp. */

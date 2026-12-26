@@ -35,6 +35,22 @@ export interface ElderStrings {
   replyHeard: string;
   /** A line under the dial, only where the page has something more to say. */
   note?: string;
+  /** Show a paper. Written in the five reading languages. */
+  paper?: {
+    show: string;
+    hint: string;
+    reading: string;
+    readForYou: string;
+    listen: string;
+    shown: (name: string) => string;
+    waitTitle: string;
+    toldAtOnce: (name: string) => string;
+    unreadable: string;
+    enough: string;
+    close: string;
+    sampleBill: string;
+    sampleNotice: string;
+  };
   /** The second way in, a talk with the operator. Only in the languages she speaks. */
   operator?: {
     or: string;

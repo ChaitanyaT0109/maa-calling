@@ -9,6 +9,7 @@ import { CallCard } from "@/components/family/CallCard";
 import { FamilyRing } from "@/components/family/FamilyRing";
 import { LiveWords } from "@/components/family/LiveWords";
 import { NeedsList, type NeedGroup } from "@/components/family/NeedsList";
+import { PaperCard } from "@/components/family/PaperCard";
 import { SlipActions } from "@/components/family/SlipActions";
 import { WeekBlock } from "@/components/family/WeekBlock";
 import { WordBack } from "@/components/family/WordBack";
@@ -106,8 +107,10 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
       ? whenLabel(new Date(nextSlip.at), now, lang, { today: t.slip.today, tomorrow: t.slip.tomorrow })
       : undefined;
   // What she has said she needs, under each elder's name, in the order she said them.
-  const saidWhen = (at: Date) => {
+  const papers = new Set(family.words.filter((word) => word.paper).map((word) => word.id));
+  const saidWhen = (at: Date, fromPaper: boolean) => {
     const days = daysFromToday(at, now);
+    if (fromPaper) return days === 0 ? t.needs.paperToday : days === -1 ? t.needs.paperYesterday : t.needs.paperOn(dayLabel(at, lang));
     return days === 0 ? t.needs.saidToday : days === -1 ? t.needs.saidYesterday : t.needs.saidOn(dayLabel(at, lang));
   };
   const needGroups: NeedGroup[] = view.elders
@@ -123,7 +126,7 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
               id: need.id,
               thing: need.text[lang],
               own: own === lang ? undefined : need.text[own],
-              said: saidWhen(new Date(need.at)),
+              said: saidWhen(new Date(need.at), Boolean(need.wordId && (papers.has(need.wordId) || /-p-/.test(need.wordId)))),
               done: Boolean(need.doneAt),
               doneLabel: !need.doneAt
                 ? undefined
@@ -191,15 +194,19 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
                 className={fresh ? "" : "animate-rise"}
                 style={fresh ? undefined : { animationDelay: "80ms" }}
               >
-                <CallCard
-                  word={latest}
-                  from={latestFrom}
-                  you={family.you}
-                  lang={lang}
-                  fresh={fresh}
-                  sample={view.sample}
-                  promised={promisedToHer}
-                />
+                {latest.paper ? (
+                  <PaperCard word={latest} from={latestFrom} you={family.you} lang={lang} fresh={fresh} sample={view.sample} promised={promisedToHer} />
+                ) : (
+                  <CallCard
+                    word={latest}
+                    from={latestFrom}
+                    you={family.you}
+                    lang={lang}
+                    fresh={fresh}
+                    sample={view.sample}
+                    promised={promisedToHer}
+                  />
+                )}
               </div>
             ) : (
               <section className="animate-rise rounded-card border border-dashed border-line bg-card p-8 text-center shadow-card sm:p-12">
@@ -281,6 +288,7 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
                         />
                       </div>
                       <p className="mt-4 border-l-[3px] border-marigold/70 pl-4 font-display text-lg italic leading-8 text-ink-soft">
+                        {word.paper ? <span className="font-semibold not-italic text-ink">{word.paper.title[lang]}. </span> : null}
                         {word.translation[lang]}
                       </p>
                     </li>

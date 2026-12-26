@@ -14,6 +14,8 @@ export const PRICES = {
   /** Credits per 1,000 characters. */
   translate: { perThousandChars: 2 },
   tts: { perThousandChars: 2 },
+  /** Document AI, per page. Parse reads a page into text. */
+  docAi: { parsePerPage: 0.5 },
   /** Voice Agents round each call up to a whole minute. */
   voiceAgent: { perMinute: 3.5, simulatedRun: 2 },
 } as const;

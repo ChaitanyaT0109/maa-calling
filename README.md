@@ -47,8 +47,8 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 | Question | The short answer | Where to check it |
 |---|---|---|
-| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 262 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
-| Sarvam depth | Six products, each with one job on the main path. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, and Dictate tidies a spoken reply. The same 105B reading finds what she says she needs, and Prism also weighs every word sent to her, so nothing that asks her for money or a code is read aloud. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
+| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 276 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
+| Sarvam depth | Seven products, each with one job. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, Dictate tidies a spoken reply, and Document AI reads a paper she photographs. The same 105B reading finds what she says she needs, and Prism also weighs every word sent to her, so nothing that asks her for money or a code is read aloud. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
 | Usefulness | The resolution is "call home more", and the app counts only that: real calls between two people, never minutes with the AI. She needs no app store, no typing, no sign-in and no English. | [Why](#why), and the Calls tab. |
 | Originality | It starts with the elder, where most tools start with the young person, and the AI's whole job is to get off the line. The model is the trunk-call operator: you leave word, and a time is kept. A promise to call is a booking slip, stamped "Line through" only when the real call is counted. | [A promise to call](#a-promise-to-call), the Calls tab, and the 1975 booking slip on the home page. |
 | Polish | English by default, five reading languages and ten spoken ones. Laid out for phone, tablet and laptop. Its own drawings and motion. It says plainly what is not built yet. | [Screens](#screens), the table of [what is live and what is not](#how-it-works), and `docs/design-system.md`. |
@@ -133,6 +133,7 @@ What is live today, and what is not:
 | Relatives asking to join from a link posted in the family group | Live |
 | Things she says she needs, found in her words and ticked off by the family | Live |
 | Memory: one thing she said in an earlier message, brought up on her next card | Live |
+| Show a paper: she photographs a bill or a letter, hears what it says, and her family gets it | Live in Telugu, Hindi, Tamil, Kannada and English |
 | Word home that asks her for a code or for money is held back, and the sender told why | Live |
 | The operator who talks back | Built into her page as a second way in, with a daily limit, and checked end to end with a scripted talk. It switches on when the agent's key is set on the server. No real talk has been run through the site yet ([how it works](#the-operator-who-talks-back)) |
 | A phone number she can ring from any phone | Not yet |
@@ -163,6 +164,9 @@ The family page checks for new word every few seconds. When one arrives, the car
 | `POST /api/dictate` | Takes a spoken reply (up to 30 seconds) and returns it tidied by Dictate. The clip is not kept |
 | `POST /api/replies` | Puts a reply into her language with Mayura and has Bulbul read it aloud. Word that asks her for a code or for money is held back first and answers 422 with the reason |
 | `POST /api/needs` | Ticks something she needs as taken care of, or unticks it |
+| `POST /api/papers` | Takes a photo of one page, keeps it for her family, and hands it to Document AI to be read |
+| `GET /api/papers/[id]` | For her page while the paper is read. When it is, explains it, weighs it and has it spoken, once |
+| `GET /api/papers/[id]/image`, `/audio` | The photo, for her family only; and what she was told, as sound |
 | `GET /api/replies?to=amma` | The replies she has not heard yet, for her screen |
 | `GET /api/replies/[id]/audio` | Bulbul's reading of a reply |
 | `POST /api/replies/[id]/heard` | Marks a reply as heard |
@@ -196,6 +200,7 @@ Six are used by features on the live site today. Each has one job, and none is t
 | Mayura | Puts the family's reply into her everyday language; rewrites a reading that came back in the wrong script; writes her name in her own script when a family is set up | `lib/sarvam/translate.ts`, `app/api/replies` |
 | Dictate | Turns a spoken reply into clean text before it is translated. Her own words never go through it: they stay as Saaras heard them | `lib/sarvam/dictate.ts`, `app/api/dictate` |
 | Bulbul | Reads the family's reply aloud to her, in a voice of her language. Performs the Sunday bulletin, with feelings such as "happy" or "whisper" written as directions to the voice | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts`, `scripts/bulletin.ts` |
+| Document AI (Sarvam Vision) | Reads the photo of a paper she shows: a bill, a prescription, a letter, printed or filled in by hand, in her language and English together | `lib/sarvam/docai.ts`, `lib/pipeline/paper.ts`, `lib/rules/paper.ts` |
 
 Built into the site's code, and waiting for its key before it is switched on:
 
@@ -203,7 +208,7 @@ Built into the site's code, and waiting for its key before it is switched on:
 |---|---|
 | Voice Agents | The operator is an agent in Indus, with five languages and a voice for each (`prompts/operator-agent.md`). Her page talks to her through Sarvam's own browser SDK, kept in `vendor/sarvam-voice-agents-sdk`; the key stays on the server (`app/api/operator/line`), and her side of the talk becomes the usual card (`app/api/operator/word`). Until the key is set, her page shows only the dial |
 
-Four were left out on purpose. Content Studio works by cloning a voice, and this project promises an elder that hers will never be cloned. Cowork is not something the app's code calls. Document AI and the open-weight models on Token Factory were weighed for this project and found no job that a family here needs done: a product is used only where it does something plain code and the six above cannot.
+Three were left out on purpose. Content Studio works by cloning a voice, and this project promises an elder that hers will never be cloned. Cowork is not something the app's code calls. The open-weight models on Token Factory were weighed for this project and found no job that a family here needs done: memory was the candidate, and it is done inside the 105B reading. A product is used only where it does something plain code and the others cannot.
 
 ## Rules decide, not the model
 
@@ -244,6 +249,21 @@ There is no new model in this and no extra call. Every reading already notes up 
 
 On 26 Dec this was run on real readings, six Telugu messages three times each. All 18 came back usable. "Call me on Sunday" remembered the knee 6 times of 6. "My knee is fine now" and "I went to the temple on Friday" each had a matching earlier fact; the reading still picked it 6 times of 6, and the rule dropped it every time. An earlier run had noted a temple visit she never mentioned; the rule about her own words was written for that, and a test holds it. The first wording of this field broke 7 readings of 12 (it asked for an empty answer, and the translations came back empty as well); the field is now a list that can simply be empty, and every reading language must be filled in. The sample family starts with three such facts, so the one-minute guide shows a remembered topic on its first card.
 
+## Show a paper
+
+A bill in English, a prescription in a doctor's hand, a letter from the bank: papers arrive at her house that she cannot read. Under her dial there is a button that opens the camera. She photographs the page, and a few seconds later she hears what it says, in her language, in two short sentences. Her family gets the photo and the explanation on Today, and the thing to do ("Electricity bill, Rs 840 by 5 January") joins the list of what she needs.
+
+- **Reading.** Sarvam Document AI reads the photo (`lib/sarvam/docai.ts`). It is a job: the page is handed over, asked about every second or two, and comes back as text in reading order. Three made-up sample pages took 2.5 to 4.4 seconds each.
+- **Explaining.** One 105B reading says what kind of paper it is, names it, and writes the two sentences in her language and in the five reading languages. It is told to say what the paper says, never what she must do.
+- **Long numbers stay on the paper.** A run of nine or more digits (an account, card, Aadhaar, service or phone number) is cut to its last four in everything written, and left out altogether of what is spoken. Dates and rupee amounts are untouched. The photo, which has it all, opens only for her family, on the line it was shown on.
+- **A paper that presses her.** A notice that threatens over a payment, a prize, a KYC demand, anything that asks for a code: such a paper is not explained as something to do. She hears, in words written in code and not by a model, "Please do not pay anyone and do not share any number. Talk to Karthik first", and her family's card opens with the warning. Rules decide; Sarvam Prism adds a probability for wording no list knows (`lib/rules/paper.ts`).
+- **Limits.** One page at a time, five papers a day on a line, inside the same ledger as every other charge. Her photo is made smaller in her own browser before it is sent.
+- **What Sarvam keeps.** Its documentation says Document AI keeps uploaded pages and results for 45 days by default. The family's card says so.
+
+The sample family has two made-up papers, a bill and a threatening notice, behind "No paper at hand?", so the whole path can be seen from a laptop with no camera.
+
+Not checked: a real phone photo of a real paper, and handwriting. The samples are clean pages drawn for this, with a slight tilt.
+
 ## The operator who talks back
 
 Under her dial there is a second, smaller way in: a short talk with the operator, a Sarvam voice agent who asks who the word is for and when they should call. The dial stays first, because it is the cheap and simple one.
@@ -272,6 +292,7 @@ A family would use this every day, so each step is kept cheap. These are average
 | The family sends word back | Mayura, Bulbul | Rs 0.19 |
 | The scam shield on that word | Prism, two questions | Under Rs 0.002. Nothing when a rule holds it |
 | A promise to call | Bulbul reads a sentence made by rule | Rs 0.09 |
+| She shows a paper | Document AI (Rs 0.50 a page), 105B, Prism, Bulbul | About Rs 0.80 |
 | Speaking a reply, not typing it | Dictate | Rs 0.06 more |
 
 One word each way, every day, comes to about Rs 9 a month. That is also why the operator who talks back, at Rs 3.50 a minute, is an extra with a daily limit and not the everyday path. The dial is. One two-minute talk costs Rs 7, about as much as three weeks of dial messages both ways.

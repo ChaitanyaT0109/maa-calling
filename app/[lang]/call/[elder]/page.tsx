@@ -5,6 +5,7 @@ import { Logo } from "@/components/brand/Logo";
 import { FamilyReplies } from "@/components/elder/FamilyReplies";
 import { OperatorDial } from "@/components/elder/OperatorDial";
 import { OperatorTalk } from "@/components/elder/OperatorTalk";
+import { ShowPaper } from "@/components/elder/ShowPaper";
 import { DialLoader } from "@/components/motion/DialLoader";
 import { TourGuide } from "@/components/tour/TourGuide";
 import { LanguageMenu } from "@/components/site/LanguageMenu";
@@ -117,6 +118,20 @@ async function ElderCall({
         <OperatorDial copy={dialCopy} lang={lang} elderId={elder.id} />
         {t.note ? (
           <p className="mt-2 max-w-md text-center text-base text-ink-faint">{t.note}</p>
+        ) : null}
+        {/* Show a paper: one press opens the camera. In the five languages its lines are written in. */}
+        {t.paper && reading ? (
+          <ShowPaper
+            copy={{
+              ...t.paper,
+              shown: t.paper.shown(nameIn(you, reading)),
+              toldAtOnce: t.paper.toldAtOnce(nameIn(you, reading)),
+              failed: dialCopy.failed,
+            }}
+            lang={lang}
+            elderId={elder.id}
+            sample={sample}
+          />
         ) : null}
         {/* The second way in. It shows only once her page has asked and been told the operator is free. */}
         {t.operator && OPERATOR_LANGS[lang] ? (

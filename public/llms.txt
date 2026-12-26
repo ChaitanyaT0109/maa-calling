@@ -18,6 +18,7 @@
 - Mayura: puts the family's reply into her everyday language.
 - Dictate: tidies a spoken reply before it is translated.
 - Bulbul: reads the reply aloud to her, and performs the Sunday bulletin.
+- Document AI (Sarvam Vision): reads the photo of a paper she shows, a bill, a prescription or a letter, so it can be explained to her and to her family.
 
 ## What is live, and what is not
 
@@ -25,6 +26,7 @@
 - Live: a promise to call, written as a booking slip. She is told in her language. The slip is stamped only when the real call is counted, and says so when the time passes without one.
 - Live: things she says she needs, listed for the family to tick off. Found by the same reading that makes her card, at no extra cost.
 - Live: memory. One thing she said in an earlier message can come up on her next card, marked as remembered. Same 105B reading, no new model; rules in code check it.
+- Live: show a paper. She photographs a page she cannot read; she hears what it says in her language, and her family gets the photo and the explanation. Long numbers are never spoken, and a paper that presses her to pay or share a code gets a warning in place of an explanation.
 - Live: a scam shield. Word sent to her that asks for a code, a PIN, bank details or money is never read aloud; the sender is told why. Rules decide first, then Prism.
 - Live: a family of your own, with a one-minute set-up, a single-use link for her, and adding more people. Google sign-in is built and waits for its keys on the hosted copy; until then a family starts on the device it is set up on.
 - Built, not yet switched on: an operator who talks back, as a second button under her dial. A Sarvam voice agent, two minutes a talk, a hard daily limit, and the talk becomes the usual card. It waits for the agent's key on the server; no real talk has been run through the site yet.
