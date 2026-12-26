@@ -51,7 +51,9 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 ## Where it stands
 
-Day 1 of 5 (25 Dec). The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
+Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. Today's work is the first item under "What is next": call promises as booking slips.
+
+The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
 
 A family of your own is live too: a one-minute set-up, one single-use link for her, and adding more people. Anyone who only wants to look uses a sample family (`lib/fixtures/family.ts`), each visitor on a private line. The operator who talks back exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line.
 
