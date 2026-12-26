@@ -2,7 +2,8 @@
  * What both stores have in common: the shapes they keep, and how what is
  * stored on a line is laid over the sample family.
  */
-import type { CallEntry, FamilySnapshot, SentReply, Word } from "../domain/types";
+import type { CallEntry, FamilySnapshot, Need, SentReply, Word } from "../domain/types";
+import type { Localized } from "../i18n/languages";
 import { daysApart, istMoment, receivedLabel } from "../domain/when";
 import { keptInARow, SLIP_RULES, toSlips } from "../rules/slips";
 import { family } from "../fixtures/family";
@@ -28,6 +29,33 @@ export interface ReplyRecord {
   fromId?: string;
   /** When she pressed Listen. Older replies, and tables without the column, have none. */
   heardAt?: string;
+}
+
+/** Something an elder said she needs, and whether someone has taken care of it. */
+export interface NeedRecord {
+  id: string;
+  fromId: string;
+  text: Localized;
+  wordId?: string;
+  createdAt: string;
+  doneAt?: string;
+  doneBy?: string;
+}
+
+/** How many needs a page shows. */
+export const NEEDS_SHOWN = 8;
+/** A need that was taken care of stays on the page this long. */
+const DONE_SHOWN_DAYS = 7;
+
+/** The needs a reading found in one word, as records of their own. */
+export function needsOf(record: Pick<WordRecord, "id" | "fromId" | "arrivedAt" | "needs">): NeedRecord[] {
+  return (record.needs ?? []).map((text, index) => ({
+    id: `${record.id}-n${index + 1}`,
+    fromId: record.fromId,
+    text,
+    wordId: record.id,
+    createdAt: record.arrivedAt,
+  }));
 }
 
 /** A call someone promised an elder. Whether it was kept is worked out from the calls, not stored. */
@@ -60,6 +88,7 @@ export interface FamilyData {
   replies: ReplyRecord[];
   /** Lines kept before promises existed have none. */
   promises?: PromiseRecord[];
+  needs?: NeedRecord[];
 }
 
 export interface Store {
@@ -100,6 +129,18 @@ export interface Store {
     line: string,
     input: { byId: string; toId: string; at: Date; said?: string; wordId?: string; replyId?: string; now?: Date },
   ): Promise<PromiseRecord>;
+  /** Keeps the needs a reading found. Nothing happens for an empty list. */
+  addNeeds(line: string, needs: NeedRecord[]): Promise<void>;
+  /**
+   * Ticks a need as taken care of, or unticks it. `seed` is the need itself,
+   * for one of the sample family's that this line has not kept yet. False
+   * when the line has no such need.
+   */
+  markNeed(
+    line: string,
+    id: string,
+    mark: { done: boolean; byId: string; at?: Date; seed?: NeedRecord },
+  ): Promise<boolean>;
   /** One promise on this line, or null. */
   findPromise(line: string | null, id: string): Promise<PromiseRecord | null>;
   /** Which of these replies on this line she has heard, for a page that is waiting to say so. */
@@ -250,11 +291,43 @@ export function buildSnapshot(data: FamilyData, now: Date, base: FamilySnapshot 
     })),
   ];
   const allSlips = toSlips(promised, [...own, ...seeded], now);
+  // Needs: what the line has kept, and the sample family's own where the line has not touched them.
+  const kept = data.needs ?? [];
+  const sampleNeeds: NeedRecord[] = (base.pastNeeds ?? [])
+    .filter((need) => !kept.some((mine) => mine.id === need.id))
+    .map((need) => ({
+      id: need.id,
+      fromId: need.fromId,
+      text: need.text,
+      createdAt: new Date(now.getTime() - need.daysAgo * 24 * 60 * 60 * 1000).toISOString(),
+    }));
+  const needs: Need[] = [...kept, ...sampleNeeds]
+    .filter((need) => !need.doneAt || daysApart(new Date(need.doneAt), now) < DONE_SHOWN_DAYS)
+    .map((need) => ({
+      id: need.id,
+      fromId: need.fromId,
+      text: need.text,
+      at: need.createdAt,
+      ...(need.wordId ? { wordId: need.wordId } : {}),
+      ...(need.doneAt ? { doneAt: need.doneAt, doneBy: need.doneBy } : {}),
+    }))
+    // What still needs doing comes first, newest first; then what was done, most recent first.
+    .sort((a, b) =>
+      a.doneAt && b.doneAt
+        ? b.doneAt.localeCompare(a.doneAt)
+        : a.doneAt
+          ? 1
+          : b.doneAt
+            ? -1
+            : b.at.localeCompare(a.at),
+    );
   const frame = { ...base };
   delete frame.pastCalls;
   delete frame.pastPromises;
+  delete frame.pastNeeds;
   return {
     ...frame,
+    needs: [...needs, ...base.needs].slice(0, NEEDS_SHOWN),
     slips: [...allSlips, ...base.slips].slice(0, SLIP_RULES.shown),
     keptInARow: keptInARow(allSlips),
     words: [...fresh, ...base.words],

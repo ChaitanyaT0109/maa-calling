@@ -13,6 +13,7 @@ import {
   buildSnapshot,
   type CallRecord,
   type Clip,
+  type NeedRecord,
   newCall,
   newPromise,
   newReply,
@@ -92,6 +93,41 @@ interface PromiseRow {
   reply_id?: string | null;
 }
 
+interface NeedRow {
+  id: string;
+  from_member: string;
+  text: NeedRecord["text"];
+  word_id: string | null;
+  done_at: string | null;
+  done_by: string | null;
+  created_at: string;
+}
+
+/** How many needs a page reads. */
+const NEEDS_READ = 30;
+
+function toNeed(row: NeedRow): NeedRecord {
+  return {
+    id: row.id,
+    fromId: row.from_member,
+    text: row.text,
+    createdAt: row.created_at,
+    ...(row.word_id ? { wordId: row.word_id } : {}),
+    ...(row.done_at ? { doneAt: row.done_at, doneBy: row.done_by ?? undefined } : {}),
+  };
+}
+
+const needRow = (line: string, need: NeedRecord) => ({
+  id: need.id,
+  family_id: line,
+  from_member: need.fromId,
+  text: need.text,
+  word_id: need.wordId ?? null,
+  done_at: need.doneAt ?? null,
+  done_by: need.doneBy ?? null,
+  created_at: need.createdAt,
+});
+
 /** How many promises a page reads. */
 const PROMISES_READ = 30;
 
@@ -114,7 +150,7 @@ export class SupabaseStore implements Store {
 
   async snapshot(line: string | null, now: Date = new Date(), base?: FamilySnapshot): Promise<FamilySnapshot> {
     if (line === null) return buildSnapshot({ words: [], calls: [], replies: [] }, now, base);
-    const [words, calls, replies, promises] = await Promise.all([
+    const [words, calls, replies, promises, needs] = await Promise.all([
       this.db.select<{ record: WordRecord }>(
         "words",
         `select=record&line=${eq(line)}&order=arrived_at.desc&limit=${WORDS_SHOWN}`,
@@ -130,6 +166,10 @@ export class SupabaseStore implements Store {
         "promises",
         `select=*&family_id=${eq(line)}&status=neq.cancelled&order=at.desc&limit=${PROMISES_READ}`,
       ),
+      this.db.select<NeedRow>(
+        "needs",
+        `select=*&family_id=${eq(line)}&order=created_at.desc&limit=${NEEDS_READ}`,
+      ),
     ]);
     return buildSnapshot(
       {
@@ -142,6 +182,7 @@ export class SupabaseStore implements Store {
         })),
         replies: replies.map(toReply),
         promises: promises.map(toPromise),
+        needs: needs.map(toNeed),
       },
       now,
       base,
@@ -316,6 +357,27 @@ export class SupabaseStore implements Store {
       await this.db.insert("promises", row);
     }
     return record;
+  }
+
+  async addNeeds(line: string, needs: NeedRecord[]): Promise<void> {
+    for (const need of needs) await this.db.insert("needs", needRow(line, need));
+  }
+
+  async markNeed(
+    line: string,
+    id: string,
+    mark: { done: boolean; byId: string; at?: Date; seed?: NeedRecord },
+  ): Promise<boolean> {
+    const patch = mark.done
+      ? { done_at: (mark.at ?? new Date()).toISOString(), done_by: mark.byId }
+      : { done_at: null, done_by: null };
+    // Only a need on this line is changed, and what comes back says whether there was one.
+    const changed = await this.db.change<NeedRow>("needs", `id=${eq(id)}&family_id=${eq(line)}`, patch);
+    if (changed.length > 0) return true;
+    if (!mark.seed || mark.seed.id !== id) return false;
+    // One of the sample family's, ticked on this line for the first time.
+    await this.db.insert("needs", { ...needRow(line, mark.seed), ...patch });
+    return true;
   }
 
   async findPromise(line: string | null, id: string): Promise<PromiseRecord | null> {

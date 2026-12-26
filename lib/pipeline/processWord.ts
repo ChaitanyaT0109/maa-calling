@@ -71,6 +71,7 @@ const MOCK_READING = {
   ],
   call_time: { mentioned: false, day_offset: 0, hour: 0, minute: 0 },
   remember: [],
+  needs: [],
 };
 
 type Reading = { ok: true; extraction: WordCardExtraction } | { ok: false; why: string };

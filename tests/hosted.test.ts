@@ -71,14 +71,45 @@ describe("the store in Supabase", () => {
     await store.snapshot("ours", NOW);
     await store.latest("ours");
 
-    // Words, calls, the family's own replies and its promises for the page, then the newest word.
-    expect(seen).toHaveLength(5);
-    seen.splice(3, 1); // the promises are asked for by family, which is the line, checked in tests/slips.test.ts
+    // Words, calls, the family's own replies, its promises and her needs for the page, then the newest word.
+    expect(seen).toHaveLength(6);
+    // The promises and her needs are asked for by family, which is the line: tests/slips.test.ts and below.
+    const byFamily = seen.splice(3, 2);
+    for (const call of byFamily) expect(call.path).toContain("family_id=eq.ours");
     for (const call of seen) {
       expect(call.headers.apikey).toBe("test-key");
       expect(call.headers.authorization).toBe("Bearer test-key");
       expect(call.path).toContain("line=eq.ours");
     }
+  });
+
+  it("keeps her needs under the family, and ticks only one that is this family's", async () => {
+    const five = { en: "Rice", hi: "Rice", te: "Rice", ta: "Rice", kn: "Rice" };
+    const need = { id: "w-amma-1-n1", fromId: "amma", text: five, wordId: "w-amma-1", createdAt: NOW.toISOString() };
+    const { seen, db } = standIn((call) => ({ json: call.method === "PATCH" ? [{ id: need.id }] : {} }));
+    const store = new SupabaseStore(db);
+    await store.addNeeds("ours", [need]);
+    expect(seen[0]).toMatchObject({ method: "POST", path: "/rest/v1/needs" });
+    expect(seen[0].body).toMatchObject({ id: need.id, family_id: "ours", from_member: "amma", word_id: "w-amma-1", done_at: null });
+
+    expect(await store.markNeed("ours", need.id, { done: true, byId: "karthik", at: NOW })).toBe(true);
+    expect(seen[1].method).toBe("PATCH");
+    expect(seen[1].path).toContain(`id=eq.${need.id}`);
+    expect(seen[1].path).toContain("family_id=eq.ours");
+    expect(seen[1].body).toEqual({ done_at: NOW.toISOString(), done_by: "karthik" });
+  });
+
+  it("says no for a need the family does not have, and keeps a sample one the first time", async () => {
+    const { seen, db } = standIn((call) => ({ json: call.method === "PATCH" ? [] : {} }));
+    const store = new SupabaseStore(db);
+    expect(await store.markNeed("ours", "someone-elses", { done: true, byId: "karthik", at: NOW })).toBe(false);
+    expect(seen).toHaveLength(1);
+
+    const five = { en: "Glasses", hi: "Glasses", te: "Glasses", ta: "Glasses", kn: "Glasses" };
+    const seed = { id: "n-sample-2", fromId: "ammamma", text: five, createdAt: NOW.toISOString() };
+    expect(await store.markNeed("ours", seed.id, { done: true, byId: "karthik", at: NOW, seed })).toBe(true);
+    expect(seen[2]).toMatchObject({ method: "POST", path: "/rest/v1/needs" });
+    expect(seen[2].body).toMatchObject({ id: "n-sample-2", family_id: "ours", done_by: "karthik", done_at: NOW.toISOString() });
   });
 
   it("asks for nothing at all when the visitor has no line", async () => {

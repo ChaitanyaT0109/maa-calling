@@ -35,6 +35,8 @@ export interface WordRecord extends Omit<Word, "received"> {
   remember: string[];
   /** How long each step took, for the README's measured results. */
   timings?: { hearMs: number; readMs: number; totalMs: number };
+  /** Things she said she needs, as the reading named them. They are kept as their own records. */
+  needs?: Localized[];
 }
 
 export interface WordCardExtraction {
@@ -42,6 +44,8 @@ export interface WordCardExtraction {
   ask_about: Localized[];
   call_time: { mentioned: boolean; day_offset: number; hour: number; minute: number };
   remember: string[];
+  /** Things she said she needs. A reading made before this was asked for has none. */
+  needs: Localized[];
 }
 
 export const WORD_CARD_SCHEMA_NAME = "word_card";
@@ -70,8 +74,9 @@ export const WORD_CARD_SCHEMA = {
       additionalProperties: false,
     },
     remember: { type: "array", items: { type: "string" }, maxItems: 3 },
+    needs: { type: "array", items: perLanguage, maxItems: 3 },
   },
-  required: ["translation", "ask_about", "call_time", "remember"],
+  required: ["translation", "ask_about", "call_time", "remember", "needs"],
   additionalProperties: false,
 } as const;
 
@@ -116,6 +121,11 @@ export function wordCardPrompt(input: {
     "- If nothing is mentioned, set mentioned to false and the three numbers to 0.",
     "",
     "remember: up to three short facts in English worth remembering for later calls (plans, health, events). An empty list if there are none.",
+    "",
+    "needs: things the speaker says she or he has run out of, wants brought or bought, or wants done: groceries, a medicine, a bill to pay, something to repair. At most three.",
+    "- Each is a short name for the thing, of at most six words, in all five languages, each in its own script: 'Rice', 'Eye drops', 'The electricity bill'.",
+    "- Name each thing once, as the thing itself and not as an instruction: 'Eye drops', never also 'Bring the eye drops'.",
+    "- Only what was actually said. A wish to be called or visited is not a need. If nothing of the kind was said, an empty list.",
   ].join("\n");
 
   const user = [
@@ -261,6 +271,8 @@ export function checkExtraction(value: unknown): WordCardExtraction {
     remember: Array.isArray(data.remember)
       ? data.remember.filter((fact): fact is string => typeof fact === "string").slice(0, 3)
       : [],
+    // A need that is not in all five languages is dropped, never guessed at.
+    needs: Array.isArray(data.needs) ? data.needs.filter(isLocalized).slice(0, 3) : [],
   };
 }
 
@@ -338,5 +350,6 @@ export function buildWordRecord(input: {
     waveSeed,
     audioType: input.audioType,
     remember: input.extraction.remember,
+    needs: input.extraction.needs,
   };
 }

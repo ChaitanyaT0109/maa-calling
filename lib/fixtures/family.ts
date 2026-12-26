@@ -434,6 +434,34 @@ export const family: FamilySnapshot = {
     { id: "p-sample-4", byId: "karthik", toId: "amma", daysFromNow: -6, time: "19:30" },
     { id: "p-sample-5", byId: "karthik", toId: "ammamma", daysFromNow: -9, time: "11:00" },
   ],
+  needs: [],
+  // Two things the sample family's elders have mentioned, for a visitor to tick.
+  pastNeeds: [
+    {
+      id: "n-sample-1",
+      fromId: "amma",
+      daysAgo: 1,
+      text: {
+        en: "Ointment for her knee",
+        hi: "घुटने का मरहम",
+        te: "మోకాలి నొప్పికి మందు",
+        ta: "முழங்கால் வலிக்கு மருந்து",
+        kn: "ಮೊಣಕಾಲು ನೋವಿಗೆ ಮುಲಾಮು",
+      },
+    },
+    {
+      id: "n-sample-2",
+      fromId: "ammamma",
+      daysAgo: 3,
+      text: {
+        en: "New reading glasses",
+        hi: "पढ़ने का नया चश्मा",
+        te: "కొత్త చదువు కళ్ళద్దాలు",
+        ta: "புதிய படிக்கும் கண்ணாடி",
+        kn: "ಹೊಸ ಓದುವ ಕನ್ನಡಕ",
+      },
+    },
+  ],
 };
 
 export function memberById(id: string): Member {

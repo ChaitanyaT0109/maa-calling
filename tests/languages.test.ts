@@ -125,6 +125,7 @@ describe("a message keeps the language it was spoken in", () => {
     ask_about: [{ en: "The week", hi: "h", te: "t", ta: "t", kn: "k" }],
     call_time: { mentioned: false, day_offset: 0, hour: 0, minute: 0 },
     remember: [],
+    needs: [],
   };
   const build = (spoken: SpeechLang | undefined, transcript: string, extraction = reading) =>
     buildWordRecord({
@@ -199,6 +200,7 @@ describe("a reading in the wrong script never reaches a card", () => {
     ],
     call_time: { mentioned: false, day_offset: 0, hour: 0, minute: 0 },
     remember: [],
+    needs: [],
   };
 
   it("knows each reading language's script", () => {

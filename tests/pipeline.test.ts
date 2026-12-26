@@ -24,6 +24,7 @@ const reading: WordCardExtraction = {
   ],
   call_time: { mentioned: true, day_offset: 2, hour: 18, minute: 0 },
   remember: ["Wants a call on Sunday"],
+  needs: [],
 };
 
 function build(overrides: Partial<Parameters<typeof buildWordRecord>[0]> = {}) {

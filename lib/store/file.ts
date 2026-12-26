@@ -13,6 +13,7 @@ import {
   type Clip,
   EMPTY,
   type FamilyData,
+  type NeedRecord,
   newCall,
   newPromise,
   newReply,
@@ -193,6 +194,37 @@ export class FileStore implements Store {
       kept.push(record);
     });
     return record;
+  }
+
+  async addNeeds(line: string, needs: NeedRecord[]): Promise<void> {
+    if (needs.length === 0) return;
+    await this.change(line, (data) => {
+      (data.needs ??= []).push(...needs);
+    });
+  }
+
+  markNeed(
+    line: string,
+    id: string,
+    mark: { done: boolean; byId: string; at?: Date; seed?: NeedRecord },
+  ): Promise<boolean> {
+    return this.change(line, (data) => {
+      const kept = (data.needs ??= []);
+      let need = kept.find((item) => item.id === id);
+      if (!need && mark.seed && mark.seed.id === id) {
+        need = { ...mark.seed };
+        kept.push(need);
+      }
+      if (!need) return false;
+      if (mark.done) {
+        need.doneAt = (mark.at ?? new Date()).toISOString();
+        need.doneBy = mark.byId;
+      } else {
+        delete need.doneAt;
+        delete need.doneBy;
+      }
+      return true;
+    });
   }
 
   async findPromise(line: string | null, id: string): Promise<PromiseRecord | null> {

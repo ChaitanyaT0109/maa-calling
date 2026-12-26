@@ -146,6 +146,30 @@ export interface SentReply {
   heardAt?: string;
 }
 
+/** Something an elder said she needs: rice, a medicine, a bill to pay. */
+export interface Need {
+  id: string;
+  /** Who needs it. */
+  fromId: string;
+  /** In each reading language, as a short name for the thing. */
+  text: Localized;
+  /** The word it was heard in, when there is one. */
+  wordId?: string;
+  /** ISO time it was first heard. */
+  at: string;
+  /** Set once someone in the family has taken care of it. */
+  doneAt?: string;
+  doneBy?: string;
+}
+
+/** A sample need, kept as days ago so the sample family always has some. */
+export interface PastNeed {
+  id: string;
+  fromId: string;
+  text: Localized;
+  daysAgo: number;
+}
+
 export type SlipStatus = "open" | "due" | "kept" | "missed";
 
 /** A call someone in the family has promised an elder, as a booking slip. */
@@ -199,4 +223,8 @@ export interface FamilySnapshot {
   keptInARow: number;
   /** Only the sample family has these; a snapshot turns them into slips. */
   pastPromises?: PastPromise[];
+  /** Things she has said she needs: those still open first, then those taken care of. */
+  needs: Need[];
+  /** Only the sample family has these. */
+  pastNeeds?: PastNeed[];
 }

@@ -17,6 +17,7 @@ import { ExtractionError } from "@/lib/pipeline/wordCard";
 import { BudgetError } from "@/lib/sarvam/ledger";
 import { STT_REST_MAX_SECONDS } from "@/lib/sarvam/stt";
 import { getStore } from "@/lib/store";
+import { needsOf } from "@/lib/store/shared";
 
 /** Hosts cap a request at about 4.5 MB; thirty seconds of speech is far under this. */
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -95,6 +96,8 @@ export async function POST(request: Request) {
       spoken: lang === "" ? undefined : lang === "en" ? "detect" : lang,
     });
     await store.addWord(line, record, bytes);
+    // Things she said she needs are kept as their own records, so they can be ticked off.
+    await store.addNeeds(line, needsOf(record)).catch((error) => console.error("Her needs could not be kept:", error));
     return Response.json({ id: record.id, word: record });
   } catch (error) {
     if (error instanceof NothingHeardError) return problem(422, "nothing_heard");
