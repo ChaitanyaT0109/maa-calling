@@ -30,6 +30,9 @@ The guide can be closed at any point, and every screen works without it. The pag
   <img src="docs/screens/home-try-laptop.jpg" width="708" alt="Lower on the home page: five cards headed Five things to try, for the whole loop, the operator, a paper, asking her for an OTP, and a promise">
 </p>
 <p>
+  <img src="docs/screens/home-sarvam-laptop.jpg" width="708" alt="Lower again: a green band headed Eight Sarvam products, one job each, with a tile for each product and what it does">
+</p>
+<p>
   <img src="docs/screens/her-dial-phone.jpg" width="232" alt="Her side on a phone: a greeting in Telugu and one large red rotary dial">
   <img src="docs/screens/under-dial-phone.jpg" width="232" alt="Her side, lower down: under the dial, a button in Telugu to show a paper, with two sample papers offered beneath it">
   <img src="docs/screens/today-phone.jpg" width="232" alt="The family's Today tab on a phone: three things to ask her, the third marked remembered, the time she is free, and a red Call Amma button, above a bar of four tabs">
