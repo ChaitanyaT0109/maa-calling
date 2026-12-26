@@ -19,7 +19,8 @@ export interface OperatorRules {
   talksPerLine: number;
 }
 
-export const OPERATOR_RULES: OperatorRules = { minutesPerDay: 10, talkMinutes: 2, talksPerLine: 1 };
+/** Six minutes is three talks, about Rs 21 a day: enough to try her, and small beside the day's credit cap. */
+export const OPERATOR_RULES: OperatorRules = { minutesPerDay: 6, talkMinutes: 2, talksPerLine: 1 };
 
 /** One talk already counted today: whose line, and the minutes set aside for it. */
 export interface CountedTalk {

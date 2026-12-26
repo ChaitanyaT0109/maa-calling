@@ -21,18 +21,27 @@ const meterAt = (now = NOW, own = limits) => new LocalMeter(new Ledger(new Memor
 const amma = family.members.find((member) => member.id === "amma")!;
 
 describe("how much the operator may talk", () => {
+  const ten = { ...OPERATOR_RULES, minutesPerDay: 10 };
+
   it("lets a talk start while the day's minutes last", () => {
     expect(decideTalk([], "a")).toEqual({ ok: true });
     const four = ["b", "c", "d", "e"].map((line) => ({ line, minutes: 2 }));
-    expect(decideTalk(four, "a")).toEqual({ ok: true });
+    expect(decideTalk(four, "a", ten)).toEqual({ ok: true });
     expect(minutesUsed(four)).toBe(8);
   });
 
   it("rests once another talk would pass the day's minutes", () => {
     const five = ["b", "c", "d", "e", "f"].map((line) => ({ line, minutes: 2 }));
-    expect(decideTalk(five, "a")).toEqual({ ok: false, why: "resting" });
+    expect(decideTalk(five, "a", ten)).toEqual({ ok: false, why: "resting" });
     expect(decideTalk([], "a", { ...OPERATOR_RULES, minutesPerDay: 0 })).toEqual({ ok: false, why: "resting" });
     expect(decideTalk([{ line: "b", minutes: 2 }], "a", { ...OPERATOR_RULES, minutesPerDay: 3 })).toEqual({ ok: false, why: "resting" });
+  });
+
+  it("is three talks a day as the site is set", () => {
+    expect(OPERATOR_RULES).toMatchObject({ minutesPerDay: 6, talkMinutes: 2, talksPerLine: 1 });
+    const three = ["b", "c", "d"].map((line) => ({ line, minutes: 2 }));
+    expect(decideTalk(three.slice(0, 2), "a")).toEqual({ ok: true });
+    expect(decideTalk(three, "a")).toEqual({ ok: false, why: "resting" });
   });
 
   it("gives one line one talk a day", () => {
@@ -52,16 +61,16 @@ describe("the operator's minutes in the ledger", () => {
     expect(await talksToday(meter)).toEqual([{ line: lineMark("our-private-line"), minutes: 2, ref: "ref_ABC-123" }]);
   });
 
-  it("counts five talks, then rests, and starts again the next day", async () => {
+  it("counts three talks, then rests, and starts again the next day", async () => {
     const store = new MemoryStore();
     const today = new LocalMeter(new Ledger(store, limits, () => NOW));
-    for (const line of ["a", "b", "c", "d"]) await countTalk(today, line, `r-${line}`, OPERATOR_RULES);
-    expect(await mayTalk(today, "e", OPERATOR_RULES)).toEqual({ ok: true, used: 8 });
-    expect(await mayTalk(today, "a", OPERATOR_RULES)).toEqual({ ok: false, why: "had_one", used: 8 });
-    await countTalk(today, "e", "r-e", OPERATOR_RULES);
-    expect(await mayTalk(today, "f", OPERATOR_RULES)).toEqual({ ok: false, why: "resting", used: 10 });
+    for (const line of ["a", "b"]) await countTalk(today, line, `r-${line}`, OPERATOR_RULES);
+    expect(await mayTalk(today, "c", OPERATOR_RULES)).toEqual({ ok: true, used: 4 });
+    expect(await mayTalk(today, "a", OPERATOR_RULES)).toEqual({ ok: false, why: "had_one", used: 4 });
+    await countTalk(today, "c", "r-c", OPERATOR_RULES);
+    expect(await mayTalk(today, "d", OPERATOR_RULES)).toEqual({ ok: false, why: "resting", used: 6 });
     const tomorrow = new LocalMeter(new Ledger(store, limits, () => new Date("2026-12-27T08:00:00.000Z")));
-    expect(await mayTalk(tomorrow, "f", OPERATOR_RULES)).toEqual({ ok: true, used: 0 });
+    expect(await mayTalk(tomorrow, "d", OPERATOR_RULES)).toEqual({ ok: true, used: 0 });
   });
 
   it("does not count other voice agent charges as talks", async () => {
@@ -105,13 +114,13 @@ describe("where the operator is set up", () => {
     expect(operatorMode()).toBe("mock");
   });
 
-  it("takes the day's minutes from the settings, ten when unset", () => {
+  it("takes the day's minutes from the settings, six when unset", () => {
     delete process.env.OPERATOR_MINUTES_PER_DAY;
-    expect(operatorRules().minutesPerDay).toBe(10);
+    expect(operatorRules().minutesPerDay).toBe(6);
     process.env.OPERATOR_MINUTES_PER_DAY = "4";
     expect(operatorRules()).toMatchObject({ minutesPerDay: 4, talkMinutes: 2 });
     process.env.OPERATOR_MINUTES_PER_DAY = "nonsense";
-    expect(operatorRules().minutesPerDay).toBe(10);
+    expect(operatorRules().minutesPerDay).toBe(6);
   });
 
   it("speaks the five languages the agent was built for", () => {

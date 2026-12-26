@@ -32,8 +32,9 @@ What was wrong or missing, and is fixed:
 - Her voice was to be kept by a second recorder on the microphone. On some phones a second recorder silences the first, which would have made her inaudible to the operator. Her side is now kept from the talk's own microphone, as it passes.
 - A card from a talk with no sound kept showed a player that played nothing. It now shows none.
 
-What the site cannot settle, and has to be done in Indus first:
-- "Max call length" on the agent's current draft is "No limit". The two-minute clock on her page can be bypassed by anyone who edits the page, so without the agent's own limit one talk could run long and cost more than the two minutes written down for it. The agent needs that limit set to 2, committed, and that version named in `SARVAM_AGENT_VERSION`.
+What the site cannot settle, and had to be done in Indus:
+- The two-minute clock on her page can be bypassed by anyone who edits the page, so the limit that counts is the agent's own "Max call length". I first wrote here that it was "No limit". That was wrong: I had read the page before its settings loaded, and "No limit" is the empty field's placeholder. It was 4 minutes.
+- Done on 26 Dec, evening: Max call length 2 minutes, background sound off, four speaking rules added, and the agent committed as version 2, which `SARVAM_AGENT_VERSION` names. The draft had refused every save with "value error, literal error"; the cause was that no default voice was selected. With one selected, it saves.
 
 ## 26 Dec 2026, afternoon: the operator who talks back, built but not yet switched on
 

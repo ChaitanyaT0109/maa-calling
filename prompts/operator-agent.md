@@ -174,12 +174,14 @@ Three things went wrong, and none of them showed in the pass mark:
 
 The site is ready for her: her page has a second button under the dial, and a talk becomes a card (README, "The operator who talks back"). Five things are left, in this order.
 
-As read in Indus on 26 Dec: version 1 is committed and version 2 is a draft. On the draft, "Max call length" shows "No limit" and background sound is "Quiet office".
+As read in Indus on 26 Dec, afternoon: version 1 committed, version 2 a draft with Max call length 4 minutes and background sound "Quiet office". (An earlier reading of "No limit" was the page's placeholder, taken before the settings had loaded.) The draft could not be saved at all: every change answered "value error, literal error". The cause was that no default voice was selected, which the per-language voices need beside them. That is also why the Telugu nudge correction would not save on 25 Dec.
+
+Done in Indus on 26 Dec, evening, and committed as **version 2**: default voice set to Sravani (the per-language voices are unchanged), Max call length 2 minutes, background sound off, and the four speaking rules below added. The draft is now version 3 and the same as version 2.
 
 1. In Indus, on the draft: set Max call length to 2 minutes, background sound off, and make the four changes to the instructions listed above. The call length matters most. Her page stops a talk at two minutes, but only Sarvam can enforce it, and the site writes every talk down as two minutes.
 2. Commit the agent (the version menu, "Commit agent"), and note the version number it gets.
 3. Make a key: Deploy with code, "Generate API key". It is a different key from the one the speech and text APIs use.
-4. Set the values on the server, in `.env.local` and in the host's settings: `SARVAM_AGENT_KEY`, `SARVAM_AGENT_ORG`, `SARVAM_AGENT_WORKSPACE`, `SARVAM_AGENT_APP`, and `SARVAM_AGENT_VERSION` with the number from step 2, so a later draft cannot change what callers get. The app id is the last part of the agent page's address. `OPERATOR_MINUTES_PER_DAY` is 10 unless set.
+4. Set the values on the server, in `.env.local` and in the host's settings: `SARVAM_AGENT_KEY`, `SARVAM_AGENT_ORG`, `SARVAM_AGENT_WORKSPACE`, `SARVAM_AGENT_APP`, and `SARVAM_AGENT_VERSION=2`, so a later draft cannot change what callers get. The app id is the last part of the agent page's address. `OPERATOR_MINUTES_PER_DAY` is 6 unless set.
 5. Have real talks, a few, and read each card. A talk is Rs 3.50 a minute, rounded up to the minute.
 
 What only a real talk can show: whether Sarvam accepts a line asked for through the site's own route, whether a talk in a browser is billed like a phone call, how the two minute limit ends a talk, and whether she follows the caller's language now.
