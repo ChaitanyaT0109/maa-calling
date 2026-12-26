@@ -231,7 +231,17 @@ export function buildSnapshot(data: FamilyData, now: Date, base: FamilySnapshot 
   }));
   // Promises, each with where it stands against the calls that were counted.
   const promised = [
-    ...(data.promises ?? []).filter((promise) => !promise.cancelledAt),
+    ...(data.promises ?? [])
+      .filter((promise) => !promise.cancelledAt)
+      // Where the table has no place for it, the word that told her is found by what it said.
+      .map((promise) =>
+        promise.replyId || !promise.said
+          ? promise
+          : {
+              ...promise,
+              replyId: data.replies.find((reply) => reply.toId === promise.toId && reply.spoken === promise.said)?.id,
+            },
+      ),
     ...(base.pastPromises ?? []).map((promise) => ({
       id: promise.id,
       byId: promise.byId,

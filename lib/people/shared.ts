@@ -81,6 +81,26 @@ export interface SessionRecord {
 
 /** A personal link works for a week. */
 export const INVITE_DAYS = 7;
+/** Someone who opened the family's group link and asked to join. */
+export interface JoinRequestRecord {
+  id: string;
+  familyId: string;
+  name: string;
+  /** The language they chose to read in, where it is kept. */
+  lang?: string;
+  /**
+   * The waiting device's own token, hashed. When the organiser says yes, a
+   * session is made under this hash, so that device is in with no second link.
+   */
+  tokenHash: string;
+  createdAt: string;
+  decidedAt: string | null;
+  accepted: boolean | null;
+}
+
+/** How many requests can wait at once. A group link is seen by many people. */
+export const MOST_WAITING = 10;
+
 /**
  * A device stays signed in for three months after it was last used. Long,
  * because an elder cannot sign in again: her only way back is a new link.
@@ -168,6 +188,23 @@ export interface People {
   seatSession(tokenHash: string, seat: { familyId: string; memberId: string }): Promise<void>;
   touchSession(tokenHash: string, now?: Date): Promise<void>;
   endSession(tokenHash: string, now?: Date): Promise<void>;
+  /** Changes or clears the number the Call button rings. False when that person is not in that family. */
+  setPhone(familyId: string, memberId: string, phone: string | undefined): Promise<boolean>;
+  /** Cancels the family's group links that still work. */
+  cancelGroupInvites(familyId: string, now?: Date): Promise<void>;
+  createJoinRequest(input: {
+    familyId: string;
+    name: string;
+    lang?: string;
+    tokenHash: string;
+    now?: Date;
+  }): Promise<JoinRequestRecord>;
+  /** Requests still waiting for an answer, oldest first. */
+  joinRequests(familyId: string): Promise<JoinRequestRecord[]>;
+  joinRequest(id: string): Promise<JoinRequestRecord | null>;
+  joinRequestByToken(tokenHash: string): Promise<JoinRequestRecord | null>;
+  /** Records the organiser's answer, once. False when it was already answered. */
+  decideJoinRequest(id: string, accepted: boolean, now?: Date): Promise<boolean>;
   /** Signs out every device of one person. */
   endSessionsOf(familyId: string, memberId: string, now?: Date): Promise<void>;
   sessions(familyId: string): Promise<SessionRecord[]>;

@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AddSomeone } from "@/components/family/AddSomeone";
 import { Avatar } from "@/components/family/Avatar";
+import { JoinRequests } from "@/components/family/JoinRequests";
+import { PhoneEdit } from "@/components/family/PhoneEdit";
 import { PersonLink } from "@/components/family/PersonLink";
 import { DialLoader } from "@/components/motion/DialLoader";
 import { SidesSwitch } from "@/components/site/SidesSwitch";
@@ -14,7 +16,7 @@ import { whoIs } from "@/lib/auth/session";
 import { may } from "@/lib/auth/who";
 import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
 import type { Member } from "@/lib/domain/types";
-import { dayLabel } from "@/lib/domain/when";
+import { dayLabel, receivedLabel } from "@/lib/domain/when";
 import { familyFor } from "@/lib/family/resolve";
 import { seatOf, type Seat } from "@/lib/family/seats";
 import {
@@ -75,14 +77,22 @@ async function People({ params }: Pick<PageProps<"/[lang]/family/people">, "para
   // In a real family: where each person stands, and who set it up.
   const seats = new Map<string, Seat>();
   let organiserId: string | undefined;
+  let asking: { id: string; name: string; asked: string }[] = [];
   const manage = who.kind === "member" && may(who, "manage");
   if (who.kind === "member") {
     const people = getPeople();
-    const [records, invites, sessions] = await Promise.all([
+    const [records, invites, sessions, requests] = await Promise.all([
       people.members(who.family.id),
       people.invites(who.family.id),
       people.sessions(who.family.id),
+      // Only the one who answers them needs to know who is waiting.
+      manage ? people.joinRequests(who.family.id) : Promise.resolve([]),
     ]);
+    asking = requests.map((request) => ({
+      id: request.id,
+      name: request.name,
+      asked: receivedLabel(new Date(request.createdAt), now).en,
+    }));
     organiserId = records.find((record) => record.organiser)?.id;
     for (const member of everyone) seats.set(member.id, seatOf(member.id, invites, sessions, now));
   }
@@ -160,6 +170,11 @@ async function People({ params }: Pick<PageProps<"/[lang]/family/people">, "para
                   <p className="mt-1 text-sm text-ink-faint">{t.people.organiser}</p>
                 ) : null}
 
+                {/* Her number is what the Call button rings. The organiser keeps it. */}
+                {manage && member.role === "elder" ? (
+                  <PhoneEdit memberId={member.id} name={name} phone={member.phone} />
+                ) : null}
+
                 {/* Only the one who set the family up can make links, and never one for themself. */}
                 {manage && !you && seat && seat.state !== "joined" ? (
                   <div className="mt-4">
@@ -186,6 +201,14 @@ async function People({ params }: Pick<PageProps<"/[lang]/family/people">, "para
             </li>
           ) : null}
         </ul>
+
+        {manage ? (
+          <JoinRequests
+            waiting={asking}
+            lang={lang}
+            labels={{ whatsapp: t.people.whatsapp, copy: t.people.copy, copied: t.people.copied, note: "It works for 7 days, or until you make another." }}
+          />
+        ) : null}
       </main>
       <SiteFooter />
     </>

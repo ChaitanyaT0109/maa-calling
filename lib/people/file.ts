@@ -13,6 +13,7 @@ import {
   type AccountRecord,
   type FamilyRecord,
   type InviteRecord,
+  type JoinRequestRecord,
   type MemberRecord,
   type NewMember,
   type People,
@@ -25,9 +26,10 @@ interface Kept {
   members: MemberRecord[];
   invites: InviteRecord[];
   sessions: SessionRecord[];
+  requests: JoinRequestRecord[];
 }
 
-const NOTHING: Kept = { accounts: [], families: [], members: [], invites: [], sessions: [] };
+const NOTHING: Kept = { accounts: [], families: [], members: [], invites: [], sessions: [], requests: [] };
 
 export class FilePeople implements People {
   /** Writes wait their turn, so two requests never overwrite each other. */
@@ -108,6 +110,7 @@ export class FilePeople implements People {
       kept.members = kept.members.filter((member) => member.familyId !== id);
       kept.invites = kept.invites.filter((invite) => invite.familyId !== id);
       kept.sessions = kept.sessions.filter((session) => session.familyId !== id);
+      kept.requests = kept.requests.filter((request) => request.familyId !== id);
     });
   }
 
@@ -188,6 +191,74 @@ export class FilePeople implements People {
           invite.revokedAt = now.toISOString();
         }
       }
+    });
+  }
+
+  setPhone(familyId: string, memberId: string, phone: string | undefined): Promise<boolean> {
+    return this.change((kept) => {
+      const member = kept.members.find((item) => item.id === memberId && item.familyId === familyId);
+      if (!member) return false;
+      if (phone) member.phone = phone;
+      else delete member.phone;
+      return true;
+    });
+  }
+
+  async cancelGroupInvites(familyId: string, now: Date = new Date()): Promise<void> {
+    await this.change((kept) => {
+      for (const invite of kept.invites) {
+        if (invite.familyId === familyId && invite.kind === "group" && !invite.revokedAt) {
+          invite.revokedAt = now.toISOString();
+        }
+      }
+    });
+  }
+
+  createJoinRequest(input: {
+    familyId: string;
+    name: string;
+    lang?: string;
+    tokenHash: string;
+    now?: Date;
+  }): Promise<JoinRequestRecord> {
+    return this.change((kept) => {
+      const request: JoinRequestRecord = {
+        id: newId("j"),
+        familyId: input.familyId,
+        name: input.name,
+        ...(input.lang ? { lang: input.lang } : {}),
+        tokenHash: input.tokenHash,
+        createdAt: (input.now ?? new Date()).toISOString(),
+        decidedAt: null,
+        accepted: null,
+      };
+      kept.requests.push(request);
+      return request;
+    });
+  }
+
+  async joinRequests(familyId: string): Promise<JoinRequestRecord[]> {
+    return (await this.read()).requests
+      .filter((request) => request.familyId === familyId && request.decidedAt === null)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  }
+
+  async joinRequest(id: string): Promise<JoinRequestRecord | null> {
+    return (await this.read()).requests.find((request) => request.id === id) ?? null;
+  }
+
+  async joinRequestByToken(tokenHash: string): Promise<JoinRequestRecord | null> {
+    const theirs = (await this.read()).requests.filter((request) => request.tokenHash === tokenHash);
+    return theirs.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0] ?? null;
+  }
+
+  decideJoinRequest(id: string, accepted: boolean, now: Date = new Date()): Promise<boolean> {
+    return this.change((kept) => {
+      const request = kept.requests.find((item) => item.id === id);
+      if (!request || request.decidedAt !== null) return false;
+      request.decidedAt = now.toISOString();
+      request.accepted = accepted;
+      return true;
     });
   }
 

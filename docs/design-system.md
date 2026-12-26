@@ -124,6 +124,8 @@ Motion has one job: to show two people being connected. If an animation does not
 | Changing tabs on a phone | The marigold marker slides from the tab you left to the one you opened | You moved, and where to |
 | She has heard your word | The card turns from marigold to leaf green and its tick draws itself | The loop closed, at this time |
 | Nothing has happened yet | A telephone at rest; now and then its receiver stirs | The line is quiet, not broken |
+| A promise is made | A slip rises into place and its lines are filled in one after another | It was written down just now |
+| A promised call is kept | The stamp "Line through" lands with a thump on a slip that turns leaf green | The real call was counted |
 | Family ring | Bars fill; a pulse on anyone overdue | Who needs a call |
 
 Rules:
@@ -143,6 +145,7 @@ Rules:
 | `/start` | Someone setting their family up | One question at a time: who you are, who to listen to, her link |
 | `/[lang]/family/people` | The family | People as cards in a grid: one, two or three across |
 | `/[lang]/family/calls` | The family | The count and every real call on the left, who is due on the right |
+| `/ask/[code]` | A relative with the group link | One short form in their own language, then a page that waits |
 
 The elder's screen is deliberately bare: one action, type at 36px and above, her language only, and the promise that the operator never asks for an OTP, a PIN or money.
 
@@ -161,6 +164,9 @@ The elder's screen is deliberately bare: one action, type at 36px and above, her
 `components/site` TabBar (phone), SidesSwitch (sample family only)
 `components/family` WordBack, WeekBlock, PersonLink, AddSomeone, LinkOut
 `components/art` QuietPhone, the drawing for a screen where nothing has happened yet
+`components/family` also holds BookingSlip, SlipActions, PromiseButton, PhoneEdit, JoinRequests
+`components/motion` PromiseDialog, the day and time picker
+`components/ask` AskToJoin
 `components/site` also holds AccountLink, the corner of the header that knows who you are
 
 Screens read the shapes in `lib/domain/types.ts`. Today those come from `lib/fixtures/family.ts`, a made-up family; the live pipeline will supply the same shapes.

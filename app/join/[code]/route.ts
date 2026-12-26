@@ -59,6 +59,8 @@ async function openInvite(code: string, request: Request) {
   const invite = await people.invite(tokenHash);
   const problem = inviteProblem(invite, new Date());
 
+  // A group link opens nothing by itself: it leads to the page where one can ask to join.
+  if (invite && invite.kind === "group" && !problem) return sendTo(`/ask/${code}`, request);
   if (invite && invite.memberId && problem === "used") {
     // The phone that used this link may open it again as often as it likes.
     const who = await whoIs();

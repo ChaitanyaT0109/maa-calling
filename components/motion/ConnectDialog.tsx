@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { CheckIcon, PhoneIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
 import type { Member, Word } from "@/lib/domain/types";
+import { showPhone } from "@/lib/family/phone";
 import { getStrings, type UiLang } from "@/lib/i18n";
 import { Modal } from "./Modal";
 
@@ -60,6 +61,8 @@ function Connecting({
   const [saving, setSaving] = useState(false);
   const router = useRouter();
   const t = getStrings(lang);
+  // The sample family has no number; a real one rings hers when the family has given it.
+  const dial = sample ? undefined : elder.phone;
   const elderName = nameIn(elder, lang);
 
   /** Count the call: this is the number the whole app exists to move. */
@@ -175,15 +178,27 @@ function Connecting({
               </ul>
             </div>
           ) : null}
-          <Button
-            variant="call"
-            size="xl"
-            className="mt-5 w-full"
-            onClick={() => setPhase("ringing")}
-          >
-            <PhoneIcon size={22} />
-            {t.connect.ring(elderName)}
-          </Button>
+          {dial ? (
+            // Her own number: on a phone this opens the dialler, and the operator steps aside.
+            <a
+              href={`tel:${dial}`}
+              onClick={() => setPhase("ringing")}
+              className="mt-5 inline-flex h-16 w-full items-center justify-center gap-2.5 rounded-full bg-kumkum px-9 text-lg font-semibold text-white shadow-[0_10px_24px_-10px_rgb(191_53_32/0.7)] transition-[transform,background-color] duration-200 hover:-translate-y-0.5 hover:bg-kumkum-deep"
+            >
+              <PhoneIcon size={22} />
+              {t.connect.ring(elderName)}
+            </a>
+          ) : (
+            <Button
+              variant="call"
+              size="xl"
+              className="mt-5 w-full"
+              onClick={() => setPhase("ringing")}
+            >
+              <PhoneIcon size={22} />
+              {t.connect.ring(elderName)}
+            </Button>
+          )}
         </div>
       ) : null}
 
@@ -193,7 +208,7 @@ function Connecting({
             {t.connect.stepped}
           </p>
           <p className="mx-auto mt-3 max-w-sm rounded-2xl bg-paper-deep/70 px-4 py-2.5 text-sm leading-6 text-ink-soft">
-            {sample ? t.connect.sample : t.connect.ownPhone}
+            {sample ? t.connect.sample : dial ? t.connect.rings(showPhone(dial)) : t.connect.ownPhone}
           </p>
           <p className="mt-5 text-sm font-semibold text-ink">{t.connect.howLong}</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2.5">

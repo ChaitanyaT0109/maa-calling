@@ -8,8 +8,8 @@
  */
 import { sameOrigin, whoIs } from "@/lib/auth/session";
 import { may } from "@/lib/auth/who";
-import { newPersonalLink, originOf } from "@/lib/family/invite";
-import { inviteMessage, joinMessage } from "@/lib/i18n/invite";
+import { newGroupLink, newPersonalLink, originOf } from "@/lib/family/invite";
+import { groupMessage, inviteMessage, joinMessage } from "@/lib/i18n/invite";
 import { getPeople } from "@/lib/people";
 
 export async function POST(request: Request) {
@@ -18,13 +18,18 @@ export async function POST(request: Request) {
   if (who.kind !== "member" || !may(who, "manage")) {
     return Response.json({ error: "not_allowed" }, { status: 403 });
   }
-  let body: { memberId?: unknown; fresh?: unknown };
+  let body: { memberId?: unknown; fresh?: unknown; group?: unknown; lang?: unknown };
   try {
     body = await request.json();
   } catch {
     return Response.json({ error: "bad_request" }, { status: 400 });
   }
   const people = getPeople();
+  // A link for the family group lets people ask to join; nobody gets in by it.
+  if (body.group === true) {
+    const link = await newGroupLink(people, who.family.id, originOf(request));
+    return Response.json({ link, message: groupMessage(typeof body.lang === "string" ? body.lang : "en", link) });
+  }
   const member = await people.member(String(body.memberId ?? ""));
   // Someone in another family is simply not found.
   if (!member || member.familyId !== who.family.id) return Response.json({ error: "unknown_member" }, { status: 404 });

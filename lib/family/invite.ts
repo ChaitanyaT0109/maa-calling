@@ -16,6 +16,18 @@ export async function newPersonalLink(people: People, familyId: string, memberId
   return `${origin.replace(/\/+$/, "")}/join/${token}`;
 }
 
+/**
+ * A link for the family's group chat. Whoever opens it can only ask to join;
+ * the organiser answers each request. A newer group link cancels the one
+ * before it, so a link that got out can be taken back by making another.
+ */
+export async function newGroupLink(people: People, familyId: string, origin: string): Promise<string> {
+  await people.cancelGroupInvites(familyId);
+  const token = newToken();
+  await people.createInvite({ tokenHash: hashToken(token), familyId, memberId: null, kind: "group" });
+  return `${origin.replace(/\/+$/, "")}/join/${token}`;
+}
+
 /** The site's own address, as links sent to people should carry it. */
 export function originOf(request: Request): string {
   const asked = new URL(request.url);

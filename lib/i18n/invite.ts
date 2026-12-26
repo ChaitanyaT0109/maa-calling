@@ -40,3 +40,16 @@ export function joinMessage(name: string, lang: string, link: string): string {
   const line = JOIN_LINE[(lang in JOIN_LINE ? lang : "en") as keyof typeof JOIN_LINE];
   return `${name}: ${line}\n${link}`;
 }
+
+/** What goes out with the link for the family's group chat. */
+export const GROUP_LINE: Record<"en" | "hi" | "te" | "ta" | "kn", string> = {
+  en: "Our family is on Maa Calling. Open this link and ask to join; I will let you in.",
+  hi: "हमारा परिवार Maa Calling पर है। यह लिंक खोलकर जुड़ने के लिए कहिए; मैं आपको जोड़ लूँगा।",
+  te: "మన కుటుంబం Maa Calling లో ఉంది. ఈ లింక్ తెరిచి చేరతానని అడగండి; నేను చేర్చుకుంటాను.",
+  ta: "நம் குடும்பம் Maa Calling-இல் உள்ளது. இந்த இணைப்பைத் திறந்து சேரக் கேளுங்கள்; நான் சேர்த்துக்கொள்கிறேன்.",
+  kn: "ನಮ್ಮ ಕುಟುಂಬ Maa Calling ನಲ್ಲಿದೆ. ಈ ಲಿಂಕ್ ತೆರೆದು ಸೇರಲು ಕೇಳಿ; ನಾನು ಸೇರಿಸಿಕೊಳ್ಳುತ್ತೇನೆ.",
+};
+
+export function groupMessage(lang: string, link: string): string {
+  return `${GROUP_LINE[(lang in GROUP_LINE ? lang : "en") as keyof typeof GROUP_LINE]}\n${link}`;
+}

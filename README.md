@@ -43,15 +43,15 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 | Question | The short answer | Where to check it |
 |---|---|---|
-| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 171 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
+| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 207 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
 | Sarvam depth | Six products, each with one job on the main path. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, and Dictate tidies a spoken reply. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
 | Usefulness | The resolution is "call home more", and the app counts only that: real calls between two people, never minutes with the AI. She needs no app store, no typing, no sign-in and no English. | [Why](#why), and the Calls tab. |
-| Originality | It starts with the elder, where most tools start with the young person, and the AI's whole job is to get off the line. The model is the trunk-call operator: you leave word, and a time is kept. | [How it works](#how-it-works), and the 1975 booking slip on the home page. |
+| Originality | It starts with the elder, where most tools start with the young person, and the AI's whole job is to get off the line. The model is the trunk-call operator: you leave word, and a time is kept. A promise to call is a booking slip, stamped "Line through" only when the real call is counted. | [A promise to call](#a-promise-to-call), the Calls tab, and the 1975 booking slip on the home page. |
 | Polish | English by default, five reading languages and ten spoken ones. Laid out for phone, tablet and laptop. Its own drawings and motion. It says plainly what is not built yet. | [Screens](#screens), the table of [what is live and what is not](#how-it-works), and `docs/design-system.md`. |
 
 ## Where it stands
 
-Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. Today's work is the first item under "What is next": call promises as booking slips.
+Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, and a link for the family group that lets relatives ask to join.
 
 The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
 
@@ -61,11 +61,9 @@ Every claim here was checked by hand or by a script on the day it was written. T
 
 ### What is next, in order
 
-1. **Call promises as booking slips.** "I'll call Sunday at 6" becomes a slip in the style of the old trunk-call slip. She is told, in her language. It is stamped "Line through" when the call is counted, and offers "Book again" if the time passes.
-2. **Her real number.** The Call button rings her phone where the family has given a number, and a link that is safe to post in the family group lets others ask to join.
-3. **Things she needs.** Errands she mentions (rice, medicines, a bill) are listed with a tick box, and ticking one can tell her it is taken care of.
-4. **A scam shield.** Nothing that asks for money, an OTP, a PIN or bank details is ever read aloud to her; the sender is told why.
-5. **The operator who talks back**, on her page.
+1. **Things she needs.** Errands she mentions (rice, medicines, a bill) are listed with a tick box, and ticking one can tell her it is taken care of.
+2. **A scam shield.** Nothing that asks for money, an OTP, a PIN or bank details is ever read aloud to her; the sender is told why.
+3. **The operator who talks back**, on her page.
 
 ## Screens
 
@@ -128,6 +126,9 @@ What is live today, and what is not:
 | Call card with her voice, her words, a reading, things to ask and a call time | Live |
 | Marking a real call as done, and the count going up | Live |
 | A typed or spoken reply, heard by her in her language | Live |
+| A promise to call, as a booking slip she is told about | Live |
+| The Call button ringing her own number | Live in a family of your own, where a number has been given. The sample family dials nothing |
+| Relatives asking to join from a link posted in the family group | Live |
 | The operator who talks back | Built in Indus and tested in two typed calls; not yet on the site |
 | A phone number she can ring from any phone | Not yet |
 | The Sunday bulletin, heard | Live as a sample: a bulletin for the made-up family plays in five languages, performed by Sarvam's latest text-to-speech model |
@@ -166,6 +167,12 @@ The family page checks for new word every few seconds. When one arrives, the car
 | `POST /api/family` | Makes the family, seats you as its organiser, adds her and returns her link once |
 | `POST /api/invites` | A fresh link for someone in the family; the one before it stops working |
 | `POST /api/members` | Adds another elder or another reader to a family (organiser only, 12 people at most) and returns their link once |
+| `POST /api/promises` | Promises a call at a time the rules accept, writes the slip, and tells her in her language |
+| `GET /api/promises/[id]/calendar` | That promise as a calendar entry with a reminder |
+| `PATCH /api/members/[id]` | Changes or clears the number the Call button rings (organiser only) |
+| `/ask/[code]` | Where a family's group link leads: a page for asking to join |
+| `POST /api/asks`, `GET /api/asks` | Asks to join, and tells the waiting page where its request stands |
+| `POST /api/asks/[id]` | The organiser's yes or no to a request |
 | `POST /api/name` | Writes a name typed in English letters in her script ("Amma" becomes "అమ్మ") |
 | `GET /api/me` | Whether this browser is signed in, for the header |
 
@@ -214,6 +221,18 @@ The sample family is two phones in one browser. A strip at the top, "Whose phone
 
 When the family sends word back, Today shows it as on its way to her screen, and changes by itself to "Amma heard this at 7:41 PM" when she presses Listen.
 
+## A promise to call
+
+A wish to call more does little. A time, said out loud to the person who is waiting, does more. So a promise here is written down the way a trunk call once was, on a booking slip: from, to, when.
+
+- **Making one.** When she says when to call, her card offers that time with one press ("I'll call Sunday at 6"). When she gives none, a small picker offers the next seven days and four times of day. The same rules that check a time she asks for decide which can be pressed: not in the past, not at night, within a week (`lib/rules/callTime.ts`).
+- **She is told.** The promise goes to her as word sent back, read aloud in her language, and the slip says when she heard it. In English, Hindi, Telugu, Tamil and Kannada the sentence is built in code, so a model never restates the time; for the other six languages Mayura translates it (`lib/pipeline/promiseWord.ts`).
+- **Nobody marks it kept.** Where a slip stands is worked out from the calls the family counts (`lib/rules/slips.ts`). It reads "Booked", then "It is time" from half an hour before. It is stamped "Line through" when a real call to that person is counted from three hours before its time to twelve hours after. Past that with no call it reads "Not connected" and offers to book again. One call keeps one promise.
+- **One open slip per person.** A newer promise to the same person replaces one still to come.
+- **It can go in your calendar**, with a reminder ten minutes before.
+
+The Calls tab shows every slip and how many promises in a row have been kept.
+
 ## Private lines
 
 The live demo is public, and it records voices. So every visitor gets a family line of their own the first time they leave word, kept in a cookie the page cannot read. Nobody sees or hears a stranger's message, a voice clip is handed over only to the line it was left on, and one line can leave only a few words in ten minutes.
@@ -230,10 +249,12 @@ A real family holds a mother's voice, so who gets in was decided before any scre
 - **Secrets are never stored.** A session and an invite are 128 random bits; the database holds only their SHA-256 hash (`lib/auth/tokens.ts`). Cookies are httpOnly, Secure and SameSite=Lax.
 - **Her phone can only speak and listen.** It cannot open the family pages, read anyone's words or manage anything, and only her phone can speak for her. Family can read and act. Only the organiser can make links. The rules are one function, `may()` in `lib/auth/who.ts`, with tests.
 - **A cookie cannot name a family.** A real family's line starts with `f-` and comes only from a session; a visitor's cookie that tries to use one is ignored.
+- **A link for the family group lets nobody in.** It leads to a page where a relative can ask to join, and the one who set the family up answers each request. The device that asked is the device that is let in: it is given a token of its own when it asks, and a yes makes a session under that same token, so no second link has to be sent. A new group link cancels the one before. At most ten requests wait at once.
+- **Her number is kept only for the Call button.** It is never sent to her own screen, and only the one who set the family up can change it.
 - **Requests that change something** must come from this site's own pages (`sameOrigin` in `lib/auth/session.ts`).
 - **A link that cannot be used says why** in plain words (`/link/used`, `expired`, `cancelled`, `unknown`), and reminds whoever opened it that nobody here asks for an OTP, a PIN or money.
 
-Checked on 25 Dec with three separate browsers on a local copy: her link let her phone in and sent a second phone to "already used"; her phone was refused the family pages, the family's words and every managing route; a stranger and a forged cookie saw nothing; a request from another site was refused. Not yet built: removing a device from a list, deleting a family, and the "ask to join" link for family groups.
+Checked on 25 Dec with three separate browsers on a local copy: her link let her phone in and sent a second phone to "already used"; her phone was refused the family pages, the family's words and every managing route; a stranger and a forged cookie saw nothing; a request from another site was refused. Not yet built: removing a device from a list, and deleting a family.
 
 ## Run it
 
@@ -242,7 +263,7 @@ Requires Node 22.
 ```bash
 npm install
 cp .env.example .env.local   # mock mode is on by default, so no key is needed
-npm test                     # 171 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs
+npm test                     # 207 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs, slips
 npm run smoke                # one tiny call to each Sarvam product (free in mock mode)
 npm run dev                  # http://localhost:3000
 npm run bulletin             # records the Sunday bulletin again (the clips are already in public/radio)
@@ -278,7 +299,7 @@ lib/store/     what the family has: words, calls and replies, in files or in Sup
 lib/supabase/  a small client for Supabase's database and storage
 supabase/      the database setup
 lib/tour/      the one-minute guide: which step comes next, as plain tested logic
-lib/rules/     call time, urgency and safety rules
+lib/rules/     call time, urgency and safety rules; where a booking slip stands; the calendar file
 lib/i18n/      languages and interface text
 lib/domain/    the shapes every screen reads
 lib/fixtures/  a made-up family for design and demo

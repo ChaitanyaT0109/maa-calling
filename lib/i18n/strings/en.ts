@@ -112,6 +112,8 @@ export const en = {
       "Sample family: no number is dialled from here. Make the call on your own phone, then mark how long you talked.",
     ownPhone:
       "Call from your own phone, then mark here how long you talked.",
+    rings: (number: string) => `This rings ${number} from your phone. Then mark here how long you talked.`,
+    dial: (number: string) => `On a laptop, dial ${number} on your phone.`,
     markDone: "We spoke. Mark it done",
     howLong: "How long did you talk?",
     minutes: (n: number) => `${n} min`,
