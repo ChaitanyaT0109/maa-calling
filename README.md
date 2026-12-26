@@ -59,25 +59,27 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 ## Where it stands
 
-Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, a memory (her card can bring up something she said in an earlier message), and the operator who talks back, live on her page.
+Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, a memory (her card can bring up something she said in an earlier message), Show a paper (she photographs a bill and hears what it says), the operator who talks back, live on her page, and a home page that leads straight to each of these.
 
 The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
 
-A family of your own is live too: a one-minute set-up, one single-use link for her, and adding more people. Anyone who only wants to look uses a sample family (`lib/fixtures/family.ts`), each visitor on a private line. The operator who talks back exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is live on her page as a second button, for ten minutes a day in all. She is not on a phone line.
+A family of your own is live too: a one-minute set-up, one single-use link for her, and adding more people. Anyone who only wants to look uses a sample family (`lib/fixtures/family.ts`), each visitor on a private line. The operator who talks back is a Sarvam voice agent ([her prompt and settings](prompts/operator-agent.md)), live on her page as a second button, for ten minutes a day in all. She is not on a phone line.
 
 Every claim here was checked by hand or by a script on the day it was written. The dated notes are in [docs/checks.md](docs/checks.md). This README is updated every day.
 
 ### What is next, in order
 
 1. **A real person on a real phone.** Everything so far was checked with recorded voices and made-up papers. The next check is the author's own mother, on her own phone.
+2. **Google sign-in on the hosted copy.** It is built and tested, and waits for its keys there. Until then a family starts on the device it is set up on.
+3. **A new demo video.** The one above was recorded on day 1, before promises, needs, papers and the operator.
 
 ## Screens
 
 | Route | For | What is on it |
 |---|---|---|
-| `/` | New families | The phone rings with "Maa calling", then the idea, with the whole loop playing in a phone frame beside it |
+| `/` | New families | The phone rings with "Maa calling", then the idea, with the whole loop playing in a phone frame beside it. Below: five things to try, each a link to its real screen, and the eight Sarvam products with the job each has |
 | `/en/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
-| `/en/call/amma` | The elder | One rotary dial. It opens in English and can be put in her language |
+| `/en/call/amma` | The elder | One rotary dial. It opens in English and can be put in her language. Under the dial: Show a paper, and the operator who talks back |
 | `/en/radio` | Everyone | The Sunday bulletin, read aloud in five languages (a sample for now) |
 | `/start` | Someone setting their family up | Three steps: sign in, add her, send her link |
 | `/en/family/people` | The family | Everyone in the family, whose link is still unopened, and Add someone |
@@ -119,7 +121,7 @@ Most tools here put an AI on the phone with the elder in place of the family. Ma
 
 ## How it works
 
-1. **Leave word with the operator.** The elder presses one dial and talks, in her own language. On the live site today the dial listens and carries her message. The operator who talks back, asks one warm question and offers to book a time is a Sarvam voice agent. She is on her page as a second way in.
+1. **Leave word with the operator.** The elder presses one dial and talks, in her own language. The dial listens and carries her message. Under it is a second way in: the operator who talks back, a Sarvam voice agent who asks who the word is for and when they should call.
 2. **The call card.** The family gets her voice clip, her words in her script, a reading in their own language, three things to ask her about, and the time she is free.
 3. **Send word home.** You type a reply in your own words, or speak it and let Dictate take out the "um"s and false starts. It is put into her language by Mayura and read aloud by Bulbul, in a voice of that language. It waits on her screen with one large Listen button, and is marked as heard when it has played.
 4. **Sunday family radio.** A 90 second bulletin of the week's family news, performed aloud in each listener's language. The screen is designed and runs on a sample bulletin; writing and speaking a real one from the week's messages is still to come.
@@ -171,6 +173,9 @@ The family page checks for new word every few seconds. When one arrives, the car
 | `POST /api/papers` | Takes a photo of one page, keeps it for her family, and hands it to Document AI to be read |
 | `GET /api/papers/[id]` | For her page while the paper is read. When it is, explains it, weighs it and has it spoken, once |
 | `GET /api/papers/[id]/image`, `/audio` | The photo, for her family only; and what she was told, as sound |
+| `GET /api/operator` | Whether the operator can talk now: ready, resting, or already had her one talk with this visitor |
+| `GET /api/operator/line/...` | Where Sarvam's browser SDK asks for a line. Checks who is asking and the day's limit, adds the key on the server, and passes back an address that works once |
+| `POST /api/operator/word` | Takes the finished talk and makes the usual card from it |
 | `GET /api/replies?to=amma` | The replies she has not heard yet, for her screen |
 | `GET /api/replies/[id]/audio` | Bulbul's reading of a reply |
 | `POST /api/replies/[id]/heard` | Marks a reply as heard |
@@ -194,7 +199,7 @@ One thing learned while testing: for a parent's message, a model reading the who
 
 ## Sarvam products
 
-Six are used by features on the live site today. Each has one job, and none is there for show.
+Eight are used by features on the live site today. Each has one job, and none is there for show.
 
 | Product | Its job here | Code |
 |---|---|---|
@@ -274,7 +279,6 @@ Under her dial there is a second, smaller way in: a short talk with the operator
 - **A hard daily limit.** The person who runs the site sets the minutes she may talk in a day (10 here, which is five talks and at most Rs 35). A talk is written in the ledger at its full two minutes before a line is given out, because this server cannot see a talk end. So the limit can only err on the careful side: five talks a day, and one for each visitor. The day's credit cap and the reserve apply as well (`lib/rules/operator.ts`, `lib/operator/budget.ts`).
 - **When she cannot talk** (the minutes are used, the microphone is blocked, Sarvam cannot be reached) the button rests and says so, and the dial carries on as before.
 - **Only where she speaks the language.** The button appears in Telugu, Hindi, Tamil, Kannada and English, the five the agent was built for. Her page in the other six shows only the dial.
-
 - **Her voice.** The talk's own microphone is the only one opened. What it hears is also kept, halved to telephone quality, and sent with the card, so the family still gets her voice. If no sound was kept, the card shows no player at all.
 - **One thing the site cannot do alone.** The two-minute limit on her page is a courtesy; a browser can be made to ignore it. The limit that holds is the agent's own "Max call length" in Indus, which Sarvam enforces. It is set to the same two minutes on version 2 of the agent, and the site is pinned to that version.
 
@@ -353,7 +357,7 @@ Requires Node 22.
 ```bash
 npm install
 cp .env.example .env.local   # mock mode is on by default, so no key is needed
-npm test                     # 207 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs, slips
+npm test                     # 278 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs, slips, papers, the operator
 npm run smoke                # one tiny call to each Sarvam product (free in mock mode)
 npm run dev                  # http://localhost:3000
 npm run bulletin             # records the Sunday bulletin again (the clips are already in public/radio)
@@ -377,7 +381,7 @@ A hosted copy keeps its data in Supabase: rows in Postgres, voice clips in a pri
 
 ```
 app/           the screens, and the routes under app/api
-components/    brand marks, voice note, call card, pop-ups and other shared pieces
+components/    brand marks, voice note, call card, her dial, the home page's drawing, pop-ups and other shared pieces
 docs/          the design system, and the dated notes of what was checked
 lib/sarvam/    one small client per Sarvam product, all metered by the ledger
 lib/pipeline/  from a voice clip to a call card
@@ -389,13 +393,16 @@ lib/store/     what the family has: words, calls and replies, in files or in Sup
 lib/supabase/  a small client for Supabase's database and storage
 supabase/      the database setup
 lib/tour/      the one-minute guide: which step comes next, as plain tested logic
-lib/rules/     call time, urgency and safety rules; where a booking slip stands; the calendar file
+lib/rules/     call time, urgency and safety rules; where a booking slip stands; the scam shield, memory, papers and the operator's limits
+lib/operator/  the operator who talks back: her settings, the day's limit, the talk in the browser
+lib/paper/     how many papers a line has shown today
 lib/i18n/      languages and interface text
 lib/domain/    the shapes every screen reads
 lib/fixtures/  a made-up family for design and demo
 lib/text/      sentence-aware splitting for API character limits
 prompts/       every prompt and setting used inside Indus
-scripts/       smoke test
+scripts/       the smoke test, and recording the Sunday bulletin
+vendor/        the browser files of Sarvam's voice agents SDK
 tests/         unit tests
 .github/       the checks that run on every push
 ```

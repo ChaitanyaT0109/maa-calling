@@ -198,7 +198,7 @@ export function RadioCard({
                   setWithin(0);
                 }}
                 aria-pressed={selected}
-                className={`rounded-full px-3 py-1 text-sm font-medium !leading-normal transition-colors ${selected ? "bg-paper text-leaf" : "bg-paper/10 hover:bg-paper/20"}`}
+                className={`inline-flex min-h-10 items-center rounded-full px-3.5 text-sm font-medium !leading-normal transition-colors sm:min-h-9 ${selected ? "bg-paper text-leaf" : "bg-paper/10 hover:bg-paper/20"}`}
               >
                 {languageInfo(code).nativeName}
               </button>

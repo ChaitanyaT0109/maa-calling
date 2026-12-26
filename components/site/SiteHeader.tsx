@@ -78,7 +78,7 @@ export function SiteHeader({
               </nav>
             )}
             <AccountLink signIn={t.nav.signIn} />
-            <LanguageMenu current={lang} label={t.nav.language} compact={!tabs} />
+            <LanguageMenu current={lang} label={t.nav.language} compact />
           </div>
         </div>
       </header>

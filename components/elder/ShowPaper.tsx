@@ -182,11 +182,11 @@ export function ShowPaper({
       </button>
       <p className="mt-3 text-lg leading-8 text-ink-soft">{copy.hint}</p>
       {sample ? (
-        <p className="mt-2 flex flex-col gap-1 text-base">
-          <button type="button" onClick={() => void sendSample("sample-bill")} disabled={open} className="font-semibold text-kumkum-deep underline-offset-4 hover:underline">
+        <p className="mt-1 flex flex-col items-center text-base">
+          <button type="button" onClick={() => void sendSample("sample-bill")} disabled={open} className="inline-flex min-h-11 items-center px-2 font-semibold text-kumkum-deep underline-offset-4 hover:underline">
             {copy.sampleBill}
           </button>
-          <button type="button" onClick={() => void sendSample("sample-notice")} disabled={open} className="font-semibold text-kumkum-deep underline-offset-4 hover:underline">
+          <button type="button" onClick={() => void sendSample("sample-notice")} disabled={open} className="inline-flex min-h-11 items-center px-2 font-semibold text-kumkum-deep underline-offset-4 hover:underline">
             {copy.sampleNotice}
           </button>
         </p>

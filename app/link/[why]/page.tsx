@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { DialMark } from "@/components/brand/DialMark";
 import { ButtonLink } from "@/components/ui/Button";
 
@@ -29,7 +30,16 @@ export function generateStaticParams() {
 }
 
 /** A link that cannot be used: say why in plain words, and what to do next. */
-export default async function LinkProblem({ params }: PageProps<"/link/[why]">) {
+export default function LinkProblem({ params }: PageProps<"/link/[why]">) {
+  // The reason is read from the address, so the page waits for it inside a boundary.
+  return (
+    <Suspense fallback={<main className="muggu min-h-dvh flex-1" />}>
+      <Why params={params} />
+    </Suspense>
+  );
+}
+
+async function Why({ params }: Pick<PageProps<"/link/[why]">, "params">) {
   const { why } = await params;
   if (!(why in WHY)) notFound();
   const { title, body } = WHY[why as keyof typeof WHY];

@@ -55,7 +55,7 @@ export function SidesSwitch({
         </span>
       </nav>
       {setUp ? (
-        <Link href="/start" className="font-semibold text-kumkum-deep underline-offset-4 hover:underline">
+        <Link href="/start" className="inline-flex min-h-10 items-center font-semibold text-kumkum-deep underline-offset-4 hover:underline">
           {t.family.setUpOwn}
         </Link>
       ) : null}
