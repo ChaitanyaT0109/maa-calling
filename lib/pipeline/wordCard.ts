@@ -128,7 +128,7 @@ export function wordCardPrompt(input: {
     "",
     "ask_about: exactly three short topics the listener could ask about when they call back. Each is a noun phrase of at most nine words, in all five languages, written without he or she (for example 'The week, and how it has been').",
     "- Take them from what was said. Do not use the call itself as a topic, and do not use where people live unless the speaker mentioned it.",
-    "- If the message gives fewer than three, fill the rest with simple, safe questions about the speaker's own days: how the week has been, health, what was cooked at home. Never invent a visit, an event or a plan.",
+    "- If the message gives fewer than three, fill the rest with simple, safe questions about the speaker's own days: how the week has been, health, what was cooked at home. Never invent a visit, an event or a plan, and ask nothing about the listener's own life unless the speaker brought it up.",
     "",
     "call_time: when the speaker says when to call.",
     "- mentioned is true only if a day or a time of day is named.",
