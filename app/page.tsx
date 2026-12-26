@@ -168,17 +168,15 @@ export default function Home() {
                 className="mt-4 animate-rise font-display text-[2.6rem] font-semibold leading-[1.08] tracking-tight sm:text-6xl"
                 style={after(80)}
               >
-                The operator is back. This time she speaks your mother&apos;s
-                language.
+                An AI operator with one job: get you to call your mother.
               </h1>
               <p
                 className="mt-6 max-w-xl animate-rise text-lg leading-8 text-ink-soft"
                 style={after(160)}
               >
-                Families once booked a trunk call through an operator and
-                waited to be connected. Maa Calling brings her back as an AI
-                whose only job is to get two people talking, then get off the
-                line.
+                She presses one dial and speaks in her own language. You get
+                her voice, her words, what to ask her, and one red button to
+                call. Then the operator gets off the line.
               </p>
               <div
                 className="mt-9 flex animate-rise flex-col gap-3 sm:flex-row sm:flex-wrap"
