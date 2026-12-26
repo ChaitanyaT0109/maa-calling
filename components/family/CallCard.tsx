@@ -130,12 +130,15 @@ export function CallCard({
               <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-marigold-tint text-xs font-bold text-marigold-deep">
                 {index + 1}
               </span>
-              <span className="min-w-0 flex-1 leading-6">{item.text[lang]}</span>
-              {item.from === "earlier call" ? (
-                <span className="shrink-0 rounded-full bg-leaf-tint px-2.5 py-0.5 text-xs font-medium text-leaf">
-                  {t.card.remembered}
-                </span>
-              ) : null}
+              {/* On a phone the mark sits under the line, so it never squeezes it. */}
+              <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5 sm:flex-row sm:gap-3">
+                <span className="min-w-0 leading-6 sm:flex-1">{item.text[lang]}</span>
+                {item.from === "earlier call" ? (
+                  <span className="shrink-0 rounded-full bg-leaf-tint px-2.5 py-0.5 text-xs font-medium text-leaf">
+                    {t.card.remembered}
+                  </span>
+                ) : null}
+              </span>
             </li>
           ))}
         </ul>
