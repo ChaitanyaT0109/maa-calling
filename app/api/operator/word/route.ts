@@ -53,13 +53,14 @@ export async function POST(request: Request) {
   const lang = String(form.get("lang") ?? "");
   if (!isSpeechLang(lang) || !OPERATOR_LANGS[lang]) return problem(400, "unknown_language");
 
-  let lines: { role: string; text: string }[];
+  let lines: { role: string; text: string; at?: number }[];
   try {
     const parsed: unknown = JSON.parse(String(form.get("said") ?? "[]"));
     if (!Array.isArray(parsed)) throw new Error("not a list");
     lines = parsed.slice(0, MOST_LINES).map((line) => ({
       role: (line as { role?: unknown })?.role === "you" ? "you" : "operator",
       text: String((line as { text?: unknown })?.text ?? "").slice(0, 400),
+      at: Number((line as { at?: unknown })?.at) || undefined,
     }));
   } catch {
     return problem(400, "bad_request");
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
       earlier: await earlierFor(store, line, family.base, from.id, now),
       durationSec: seconds,
       audioType: clip ? baseType(clip.type || "audio/webm") : undefined,
-      operatorAsked: talk.asked,
+      talk: talk.talk,
     });
     await store.addWord(line, record, clip ? new Uint8Array(await clip.arrayBuffer()) : undefined);
     await store.addNeeds(line, needsOf(record)).catch((error) => console.error("Her needs could not be kept:", error));

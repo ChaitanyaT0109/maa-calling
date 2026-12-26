@@ -181,7 +181,7 @@ Done in Indus on 26 Dec, evening, and committed as **version 2**: default voice 
 1. In Indus, on the draft: set Max call length to 2 minutes, background sound off, and make the four changes to the instructions listed above. The call length matters most. Her page stops a talk at two minutes, but only Sarvam can enforce it, and the site writes every talk down as two minutes.
 2. Commit the agent (the version menu, "Commit agent"), and note the version number it gets.
 3. Make a key: Deploy with code, "Generate API key". It is a different key from the one the speech and text APIs use.
-4. Set the values on the server, in `.env.local` and in the host's settings: `SARVAM_AGENT_KEY`, `SARVAM_AGENT_ORG`, `SARVAM_AGENT_WORKSPACE`, `SARVAM_AGENT_APP`, and `SARVAM_AGENT_VERSION=2`, so a later draft cannot change what callers get. The app id is the last part of the agent page's address. `OPERATOR_MINUTES_PER_DAY` is 6 unless set.
+4. Set the values on the server, in `.env.local` and in the host's settings: `SARVAM_AGENT_KEY`, `SARVAM_AGENT_ORG`, `SARVAM_AGENT_WORKSPACE`, `SARVAM_AGENT_APP`, and `SARVAM_AGENT_VERSION=2`, so a later draft cannot change what callers get. The app id is the last part of the agent page's address. `OPERATOR_MINUTES_PER_DAY` is 10 unless set, and `CREDIT_DAILY_CAP` is 60 unless set, so five talks (Rs 35) leave room for everything else.
 5. Have real talks, a few, and read each card. A talk is Rs 3.50 a minute, rounded up to the minute.
 
 What only a real talk can show: whether Sarvam accepts a line asked for through the site's own route, whether a talk in a browser is billed like a phone call, how the two minute limit ends a talk, and whether she follows the caller's language now.

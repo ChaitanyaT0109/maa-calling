@@ -103,8 +103,8 @@ export function wordCardPrompt(input: {
   spoken?: SpeechLang;
   /** Facts noted from the speaker's earlier messages, as lib/rules/memory.ts picked them. */
   earlier?: OfferedFact[];
-  /** What the operator said, when the transcript is the speaker's side of a talk with her. */
-  operatorAsked?: string[];
+  /** Both sides of a talk with the operator, in order, when the words came from one. `transcript` is then her side alone. */
+  talk?: { role: "you" | "operator"; text: string }[];
 }): { system: string; user: string } {
   const spoken = speechInfo(input.spoken ?? speechLangFor(input.from.lang)).name;
   const days = comingDays(input.now)
@@ -163,15 +163,17 @@ export function wordCardPrompt(input: {
     "Days, counted in India time:",
     days,
     "",
-    "Transcript:",
-    input.transcript,
-    ...(input.operatorAsked && input.operatorAsked.length > 0
+    ...(input.talk && input.talk.length > 0
       ? [
+          "The speaker said this in a short phone talk with the family's telephone operator, who asked who the message is for and when to call. The whole talk, in order:",
+          ...input.talk.slice(0, 40).map((line) => `${line.role === "you" ? "Speaker" : "Operator"}: ${line.text.slice(0, 300)}`),
           "",
-          "The transcript is the speaker's side of a short talk with the family's telephone operator. What the operator said, in order, is below. Use it only to understand short answers such as a name, a time or a yes. It is not the speaker's words: never translate it and take nothing from it.",
-          ...input.operatorAsked.slice(0, 12).map((line) => `- ${line.slice(0, 240)}`),
+          "Write translation as the one message the speaker wants passed on to the listener, in the speaker's own voice, put together from the Speaker lines: what she wants told, what she wants asked, and when to call. Bare answers such as yes or thank you are not part of the message. The Operator lines only help you follow the talk.",
+          "",
+          "Transcript (the Speaker lines alone):",
+          input.transcript,
         ]
-      : []),
+      : ["Transcript:", input.transcript]),
     ...(input.earlier && input.earlier.length > 0
       ? [
           "",

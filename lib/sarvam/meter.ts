@@ -150,7 +150,7 @@ export function limitsFromEnv(): LedgerLimits {
   return {
     startBalance: envNumber("CREDIT_START_BALANCE", 1076),
     floor: envNumber("CREDIT_FLOOR", 500),
-    dailyCap: envNumber("CREDIT_DAILY_CAP", 40),
+    dailyCap: envNumber("CREDIT_DAILY_CAP", 60),
   };
 }
 

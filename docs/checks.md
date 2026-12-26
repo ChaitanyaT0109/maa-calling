@@ -2,6 +2,18 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 26 Dec 2026, evening: three real talks with the operator
+
+Made on a development copy with the real agent (version 2) and the real ledger. Nobody spoke: a recorded caller, made with Bulbul and with pauses between her lines, was given to a headless Chrome as its microphone. Each talk is Rs 7 in the ledger.
+
+- First talk, Telugu. Sarvam accepted the line asked for through this site's route, and both sides' words arrived on her screen as they were said. The operator asked who the message was for, read the time back ("Sunday evening 6:00 PM, shall I tell them? Please confirm once") and closed the talk herself after 71 seconds; her page noticed. Two faults showed:
+  - The card failed (502). The reading had been told of the operator's lines "never translate it and take nothing from it", and 105B answered every language with "...". The same trap as the morning's memory field. The reading is now given the whole talk with each side named and told what to write. Three readings of that same talk then all gave a usable message with the call time.
+  - Sarvam sends words while they are still being spoken, so "Sunday evening." was followed by "Sunday evening at 6.", and "yes." by "yes, that is all." Her side of the talk held each sentence two or three times.
+- Second talk, Telugu, with the caller's first line moved clear of the greeting. Her page said her word was on its way. The family's card arrived marked "told to the operator, 44 s", with the call time (tomorrow, 6 in the evening), the remembered knee, a promise button, and a player with her side of the sound. The day's count read 4 of 10 minutes, and that browser was told it had had its talk for the day. One fault left: the caller's first words were misheard twice before they were heard right ("Krutki", "Kattiki", then the full sentence), and since the beginnings differed, all three stayed, and the message said the same thing twice. Lines from one side within five seconds of each other, with nothing from the other side between, are now one sentence.
+- Third talk, Hindi. The operator spoke Hindi throughout. The card held her four lines exactly once each, the reading "Karthik, call me on Sunday evening at 6 PM. Ask him when he is coming home", "When he is coming home" as the first thing to ask, the time, her voice, and "told to the operator, 1 min 12 s". The count read 6 of 10.
+- The SDK logs every transcript as an "unknown server message type" and still delivers it. Its greeting is spoken but never arrives as text, so her screen shows no words for the first ten seconds or so.
+- Not checked: a person speaking on a real phone, a talk that reaches the two-minute limit, the three other languages, and the hosted copy, where the key is not yet set.
+
 ## 26 Dec 2026, evening: show a paper, on real pages
 
 Checked through Sarvam Document AI, 105B, Prism and Bulbul, first by script, then on the screens of a local copy in mock mode, then on the hosted copy for real. The papers are made up and drawn for this: none is a real person's.

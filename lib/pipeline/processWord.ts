@@ -181,8 +181,8 @@ export async function readSaid(input: {
   audioType?: string;
   /** When the work on this word began, for the timings. */
   started?: number;
-  /** What the operator said in the talk, when the words came from one. */
-  operatorAsked?: string[];
+  /** Both sides of a talk with the operator, when the words came from one. */
+  talk?: { role: "you" | "operator"; text: string }[];
 }): Promise<WordRecord> {
   const now = input.now ?? new Date();
   const started = input.started ?? Date.now();
@@ -203,7 +203,7 @@ export async function readSaid(input: {
     now,
     spoken,
     earlier: input.earlier,
-    operatorAsked: input.operatorAsked,
+    talk: input.talk,
   });
   const readStarted = Date.now();
   const [firstReading, weighed] = await Promise.all([
@@ -292,7 +292,7 @@ export async function readSaid(input: {
     spoken,
     audioType: input.audioType,
     earlier: input.earlier,
-    via: input.operatorAsked ? "operator" : undefined,
+    via: input.talk ? "operator" : undefined,
   });
   record.timings = { hearMs, readMs, totalMs: Date.now() - started };
   return record;

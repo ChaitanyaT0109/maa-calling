@@ -29,7 +29,7 @@
 - Live: show a paper. She photographs a page she cannot read; she hears what it says in her language, and her family gets the photo and the explanation. Long numbers are never spoken, and a paper that presses her to pay or share a code gets a warning in place of an explanation.
 - Live: a scam shield. Word sent to her that asks for a code, a PIN, bank details or money is never read aloud; the sender is told why. Rules decide first, then Prism.
 - Live: a family of your own, with a one-minute set-up, a single-use link for her, and adding more people. Google sign-in is built and waits for its keys on the hosted copy; until then a family starts on the device it is set up on.
-- Built, not yet switched on: an operator who talks back, as a second button under her dial. A Sarvam voice agent, two minutes a talk, a hard daily limit, and the talk becomes the usual card. It waits for the agent's key on the server; no real talk has been run through the site yet.
+- An operator who talks back, as a second button under her dial. A Sarvam voice agent, two minutes a talk, a hard daily limit, and the talk becomes the usual card. Checked with three real talks in Telugu and Hindi on a development copy; on the hosted copy it is on once the agent's key is set there.
 - Not yet: a phone number she can ring, a bulletin written from a family's real week.
 
 ## Source

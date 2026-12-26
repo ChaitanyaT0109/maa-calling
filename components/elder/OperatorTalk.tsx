@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HeadsetIcon, MoonIcon, PhoneOffIcon } from "@/components/ui/Icons";
 import { startMockTalk, TalkRefused, type Talk, type TalkRole } from "@/lib/operator/talk";
+import { mergeTalk } from "@/lib/rules/operator";
 
 export interface OperatorCopy {
   or: string;
@@ -61,7 +62,7 @@ export function OperatorTalk({
   const [lines, setLines] = useState<{ at: number; role: TalkRole; text: string }[]>([]);
   const [elapsed, setElapsed] = useState(0);
   const talk = useRef<Talk | null>(null);
-  const said = useRef<{ role: TalkRole; text: string }[]>([]);
+  const said = useRef<{ role: TalkRole; text: string; at?: number }[]>([]);
   const startedAt = useRef(0);
   const finishing = useRef(false);
   const endButton = useRef<HTMLButtonElement>(null);
@@ -141,7 +142,8 @@ export function OperatorTalk({
     setPhase("connecting");
     const events = {
       onLine: (role: TalkRole, text: string) => {
-        said.current = [...said.current, { role, text }];
+        // A sentence still being spoken arrives more than once; the fuller one takes the earlier one's place.
+        said.current = mergeTalk([...said.current, { role, text, at: Date.now() }]);
         setLines(said.current.map((line, at) => ({ ...line, at })).slice(-3));
       },
       onState: setState,

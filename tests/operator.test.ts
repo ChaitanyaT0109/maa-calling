@@ -11,7 +11,7 @@ import { countTalk, lineMark, mayTalk, talksToday, wasStarted } from "../lib/ope
 import { OPERATOR_LANGS, operatorConfig, operatorMode, operatorRules } from "../lib/operator/config";
 import { readSaid } from "../lib/pipeline/processWord";
 import { wordCardPrompt } from "../lib/pipeline/wordCard";
-import { decideTalk, minutesUsed, OPERATOR_RULES, splitTalk } from "../lib/rules/operator";
+import { decideTalk, mergeTalk, minutesUsed, OPERATOR_RULES, splitTalk } from "../lib/rules/operator";
 import { BudgetError, Ledger, MemoryStore } from "../lib/sarvam/ledger";
 import { LocalMeter } from "../lib/sarvam/meter";
 
@@ -37,11 +37,11 @@ describe("how much the operator may talk", () => {
     expect(decideTalk([{ line: "b", minutes: 2 }], "a", { ...OPERATOR_RULES, minutesPerDay: 3 })).toEqual({ ok: false, why: "resting" });
   });
 
-  it("is three talks a day as the site is set", () => {
-    expect(OPERATOR_RULES).toMatchObject({ minutesPerDay: 6, talkMinutes: 2, talksPerLine: 1 });
-    const three = ["b", "c", "d"].map((line) => ({ line, minutes: 2 }));
-    expect(decideTalk(three.slice(0, 2), "a")).toEqual({ ok: true });
-    expect(decideTalk(three, "a")).toEqual({ ok: false, why: "resting" });
+  it("is five talks a day as the site is set", () => {
+    expect(OPERATOR_RULES).toMatchObject({ minutesPerDay: 10, talkMinutes: 2, talksPerLine: 1 });
+    const five = ["b", "c", "d", "e", "f"].map((line) => ({ line, minutes: 2 }));
+    expect(decideTalk(five.slice(0, 4), "a")).toEqual({ ok: true });
+    expect(decideTalk(five, "a")).toEqual({ ok: false, why: "resting" });
   });
 
   it("gives one line one talk a day", () => {
@@ -61,16 +61,16 @@ describe("the operator's minutes in the ledger", () => {
     expect(await talksToday(meter)).toEqual([{ line: lineMark("our-private-line"), minutes: 2, ref: "ref_ABC-123" }]);
   });
 
-  it("counts three talks, then rests, and starts again the next day", async () => {
+  it("counts five talks, then rests, and starts again the next day", async () => {
     const store = new MemoryStore();
     const today = new LocalMeter(new Ledger(store, limits, () => NOW));
-    for (const line of ["a", "b"]) await countTalk(today, line, `r-${line}`, OPERATOR_RULES);
-    expect(await mayTalk(today, "c", OPERATOR_RULES)).toEqual({ ok: true, used: 4 });
-    expect(await mayTalk(today, "a", OPERATOR_RULES)).toEqual({ ok: false, why: "had_one", used: 4 });
-    await countTalk(today, "c", "r-c", OPERATOR_RULES);
-    expect(await mayTalk(today, "d", OPERATOR_RULES)).toEqual({ ok: false, why: "resting", used: 6 });
+    for (const line of ["a", "b", "c", "d"]) await countTalk(today, line, `r-${line}`, OPERATOR_RULES);
+    expect(await mayTalk(today, "e", OPERATOR_RULES)).toEqual({ ok: true, used: 8 });
+    expect(await mayTalk(today, "a", OPERATOR_RULES)).toEqual({ ok: false, why: "had_one", used: 8 });
+    await countTalk(today, "e", "r-e", OPERATOR_RULES);
+    expect(await mayTalk(today, "f", OPERATOR_RULES)).toEqual({ ok: false, why: "resting", used: 10 });
     const tomorrow = new LocalMeter(new Ledger(store, limits, () => new Date("2026-12-27T08:00:00.000Z")));
-    expect(await mayTalk(tomorrow, "d", OPERATOR_RULES)).toEqual({ ok: true, used: 0 });
+    expect(await mayTalk(tomorrow, "f", OPERATOR_RULES)).toEqual({ ok: true, used: 0 });
   });
 
   it("does not count other voice agent charges as talks", async () => {
@@ -114,13 +114,13 @@ describe("where the operator is set up", () => {
     expect(operatorMode()).toBe("mock");
   });
 
-  it("takes the day's minutes from the settings, six when unset", () => {
+  it("takes the day's minutes from the settings, ten when unset", () => {
     delete process.env.OPERATOR_MINUTES_PER_DAY;
-    expect(operatorRules().minutesPerDay).toBe(6);
+    expect(operatorRules().minutesPerDay).toBe(10);
     process.env.OPERATOR_MINUTES_PER_DAY = "4";
     expect(operatorRules()).toMatchObject({ minutesPerDay: 4, talkMinutes: 2 });
     process.env.OPERATOR_MINUTES_PER_DAY = "nonsense";
-    expect(operatorRules().minutesPerDay).toBe(6);
+    expect(operatorRules().minutesPerDay).toBe(10);
   });
 
   it("speaks the five languages the agent was built for", () => {
@@ -138,26 +138,68 @@ describe("her side of a talk", () => {
   ];
 
   it("keeps her lines word for word and the operator's apart", () => {
-    expect(splitTalk(lines)).toEqual({
+    expect(splitTalk(lines)).toMatchObject({
       said: "For Karthik. Tell him to call on Sunday evening.",
       asked: ["Who would you like to leave word for?", "Sunday evening. Is that right?"],
     });
+    expect(splitTalk(lines).talk.map((line) => line.role)).toEqual(["operator", "you", "you", "operator"]);
     expect(splitTalk([{ role: "operator", text: "Hello?" }]).said).toBe("");
   });
 
-  it("shows the reading the operator's lines as context, never as hers", () => {
-    const { asked, said } = splitTalk(lines);
-    const prompt = wordCardPrompt({ from: amma, to: family.you, transcript: said, now: NOW, operatorAsked: asked });
-    expect(prompt.user).toContain("Transcript:\nFor Karthik. Tell him to call on Sunday evening.");
-    expect(prompt.user).toContain("It is not the speaker's words");
-    expect(prompt.user).toContain("- Sunday evening. Is that right?");
+  it("shows the reading the whole talk with each side named, and her side alone as the transcript", () => {
+    const { talk, said } = splitTalk(lines);
+    const prompt = wordCardPrompt({ from: amma, to: family.you, transcript: said, now: NOW, talk });
+    expect(prompt.user).toContain("Operator: Who would you like to leave word for?");
+    expect(prompt.user).toContain("Speaker: For Karthik.");
+    expect(prompt.user).toContain("Transcript (the Speaker lines alone):\nFor Karthik. Tell him to call on Sunday evening.");
+    // It is told what to write, never what to leave blank: an order to leave things out once emptied the whole reading.
+    expect(prompt.user).not.toMatch(/never translate|empty/i);
     expect(wordCardPrompt({ from: amma, to: family.you, transcript: said, now: NOW }).user).not.toContain("telephone operator");
+  });
+
+  it("keeps the fuller line when a sentence arrives more than once", () => {
+    const heard = [
+      { role: "you", text: "ఆదివారం సాయంత్రం." },
+      { role: "you", text: "ఆదివారం సాయంత్రం 6 గంటలకు." },
+      { role: "operator", text: "Sunday evening at 6, shall I tell them? Please confirm." },
+      { role: "you", text: "అవును." },
+      { role: "operator", text: "I will tell your family to call on Sunday at 6. Thank you." },
+      { role: "you", text: "అవును, అంతే." },
+      { role: "operator", text: "I will tell your family to call on Sunday at 6. Tha" },
+      { role: "you", text: "అవును, అంతే. ధన్యవాదాలు." },
+      { role: "you", text: "చేయమని చెప్పి." },
+      { role: "you", text: "చేయమని చెప్పు." },
+    ];
+    expect(mergeTalk(heard)).toEqual([
+      { role: "you", text: "ఆదివారం సాయంత్రం 6 గంటలకు." },
+      { role: "operator", text: "Sunday evening at 6, shall I tell them? Please confirm." },
+      { role: "you", text: "అవును, అంతే. ధన్యవాదాలు." },
+      { role: "operator", text: "I will tell your family to call on Sunday at 6. Thank you." },
+      { role: "you", text: "చేయమని చెప్పు." },
+    ]);
+    // The first words misheard and then put right, as a real talk sent them: the clock tells they are one sentence.
+    const revised = [
+      { role: "you", text: "కృత్కి చెప్పాలి.", at: 20000 },
+      { role: "you", text: "కత్తికి చెప్పాలి, ఆదివారం సాయంత్రం.", at: 21000 },
+      { role: "you", text: "కార్తీక్‌కి చెప్పాలి, ఆదివారం సాయంత్రం 6 గంటలకు ఫోన్ చేయమని చెప్పు.", at: 24000 },
+      { role: "operator", text: "Sunday at 6, is that right?", at: 24500 },
+      { role: "you", text: "అవును, సరిగ్గానే చెప్పారు.", at: 36000 },
+    ];
+    expect(mergeTalk(revised).map((line) => line.text)).toEqual([
+      "కార్తీక్‌కి చెప్పాలి, ఆదివారం సాయంత్రం 6 గంటలకు ఫోన్ చేయమని చెప్పు.",
+      "Sunday at 6, is that right?",
+      "అవును, సరిగ్గానే చెప్పారు.",
+    ]);
+    // Said well apart, two lines from one side are two things.
+    expect(mergeTalk([{ role: "you", text: "For Karthik.", at: 1000 }, { role: "you", text: "The knee is better.", at: 9000 }])).toHaveLength(2);
+    // Two different things said by one side stay two lines.
+    expect(mergeTalk([{ role: "you", text: "For Karthik." }, { role: "you", text: "Tell him the knee is better." }])).toHaveLength(2);
   });
 
   it("becomes the usual card, marked as told to the operator", async () => {
     process.env.SARVAM_MOCK = "1";
-    const { asked, said } = splitTalk(lines);
-    const card = await readSaid({ id: "w-amma-tref1", transcript: said, spoken: "en", from: amma, to: family.you, now: NOW, durationSec: 80, operatorAsked: asked });
+    const { talk, said } = splitTalk(lines);
+    const card = await readSaid({ id: "w-amma-tref1", transcript: said, spoken: "en", from: amma, to: family.you, now: NOW, durationSec: 80, talk });
     expect(card).toMatchObject({ id: "w-amma-tref1", via: "operator", original: said, durationSec: 80, fromId: "amma" });
     expect(card.audioType).toBeUndefined();
     expect(card.askAbout.length).toBeGreaterThan(0);
