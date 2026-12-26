@@ -20,8 +20,11 @@ export function CallCard({
   interactive = true,
   fresh = false,
   sample = true,
+  promised,
   className = "",
 }: {
+  /** The time already promised to her, worded for the reader, when there is one. */
+  promised?: string;
   word: Word;
   from: Member;
   you: Member;
@@ -145,7 +148,7 @@ export function CallCard({
       ) : null}
 
       {interactive ? (
-        <CallCardActions word={word} from={from} you={you} lang={lang} sample={sample} />
+        <CallCardActions word={word} from={from} you={you} lang={lang} sample={sample} promised={promised} />
       ) : null}
 
       <footer className="mt-6 flex flex-wrap items-center gap-2 border-t border-dashed border-line pt-4 text-xs text-ink-faint">

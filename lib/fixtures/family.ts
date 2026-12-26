@@ -426,8 +426,9 @@ export const family: FamilySnapshot = {
   slips: [],
   keptInARow: 0,
   // One still to come, three that the calls above kept, and one that was missed.
+  // The one to come is to Nanna, so that Amma's card still offers a visitor the promise.
   pastPromises: [
-    { id: "p-sample-1", byId: "karthik", toId: "amma", daysFromNow: 1, time: "18:00" },
+    { id: "p-sample-1", byId: "karthik", toId: "nanna", daysFromNow: 1, time: "20:30" },
     { id: "p-sample-2", byId: "karthik", toId: "amma", daysFromNow: -2, time: "20:00" },
     { id: "p-sample-3", byId: "karthik", toId: "nanna", daysFromNow: -4, time: "21:00" },
     { id: "p-sample-4", byId: "karthik", toId: "amma", daysFromNow: -6, time: "19:30" },

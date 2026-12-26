@@ -140,3 +140,32 @@ export function clockTime(at: Date): string {
 export function dayLabel(at: Date, lang: UiLang): string {
   return new Intl.DateTimeFormat(LOCALES[lang], { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(at);
 }
+
+/** How many days on the calendar in India lie between now and a moment. Negative for the past. */
+export function daysFromToday(at: Date, now: Date): number {
+  const dayOf = (date: Date) => {
+    const local = new Date(date.getTime() + IST_OFFSET_MS);
+    return Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
+  };
+  return Math.round((dayOf(at) - dayOf(now)) / DAY_MS);
+}
+
+/**
+ * A moment as a booking slip prints it: "Today, 6:00 PM", "Tomorrow, 6:00 PM"
+ * or "Sun 27 Dec, 6:00 PM", in the reader's language.
+ */
+export function whenLabel(at: Date, now: Date, lang: UiLang, words: { today: string; tomorrow: string }): string {
+  const days = daysFromToday(at, now);
+  const day =
+    days === 0
+      ? words.today
+      : days === 1
+        ? words.tomorrow
+        : new Intl.DateTimeFormat(LOCALES[lang], {
+            weekday: "short",
+            day: "numeric",
+            month: "short",
+            timeZone: "Asia/Kolkata",
+          }).format(at);
+  return `${day}, ${clockTime(at)}`;
+}

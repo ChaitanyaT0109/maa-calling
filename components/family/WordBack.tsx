@@ -3,6 +3,7 @@ import { nameIn } from "@/lib/domain/display";
 import type { Member, SentReply } from "@/lib/domain/types";
 import { clockTime } from "@/lib/domain/when";
 import { getStrings, scriptTag, speechLangFor, type UiLang } from "@/lib/i18n";
+import { madeByRule } from "@/lib/pipeline/promiseWord";
 
 /**
  * The word the family sent back, and where it has got to: on its way to her
@@ -15,8 +16,11 @@ export function WordBack({
   from,
   mine,
   lang,
+  promise = false,
   className = "",
 }: {
+  /** This word carried a promise to call, whose time is worded by rule where the rules can. */
+  promise?: boolean;
   reply: SentReply;
   to: Member;
   /** Who wrote it, when someone other than the reader did. */
@@ -53,7 +57,11 @@ export function WordBack({
         {reply.spoken}
       </p>
       {/* Which model did what, said where the work shows. */}
-      <p className="mt-1 text-xs leading-5 text-ink-faint">{t.wordBack.madeBy(t.languages[speechLangFor(to.lang)])}</p>
+      <p className="mt-1 text-xs leading-5 text-ink-faint">
+        {promise && madeByRule(speechLangFor(to.lang))
+          ? t.wordBack.byRule(t.languages[speechLangFor(to.lang)])
+          : t.wordBack.madeBy(t.languages[speechLangFor(to.lang)])}
+      </p>
       <p
         role="status"
         className={`mt-3.5 flex items-center gap-2 font-semibold ${reply.heard ? "text-leaf" : "text-marigold-deep"}`}

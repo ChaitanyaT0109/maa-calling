@@ -162,6 +162,8 @@ export interface Slip {
   status: SlipStatus;
   /** The word that told her, when that is known. */
   replyId?: string;
+  /** When the promise was made (ISO), so a new slip can arrive with a little ceremony. */
+  madeAt?: string;
   /** The real call that kept it. */
   kept?: { callId: string; at: string; minutes: number };
 }

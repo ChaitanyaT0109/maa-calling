@@ -4,9 +4,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { QuietPhone } from "@/components/art/QuietPhone";
 import { Avatar } from "@/components/family/Avatar";
+import { BookingSlip } from "@/components/family/BookingSlip";
 import { CallCard } from "@/components/family/CallCard";
 import { FamilyRing } from "@/components/family/FamilyRing";
 import { LiveWords } from "@/components/family/LiveWords";
+import { SlipActions } from "@/components/family/SlipActions";
 import { WeekBlock } from "@/components/family/WeekBlock";
 import { WordBack } from "@/components/family/WordBack";
 import { DialLoader } from "@/components/motion/DialLoader";
@@ -18,7 +20,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/Icons";
 import { VoiceNote } from "@/components/voice/VoiceNote";
 import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
-import { periodNow } from "@/lib/domain/when";
+import { periodNow, whenLabel } from "@/lib/domain/when";
 import { lineFor, whoIs } from "@/lib/auth/session";
 import { may } from "@/lib/auth/who";
 import { familyFor } from "@/lib/family/resolve";
@@ -78,10 +80,43 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
         from: sentBy,
         mine: !sent.fromId || sent.fromId === family.you.id,
         lang,
+        // A word that carried a promise says how its time was worded.
+        promise: family.slips.some((slip) => slip.replyId === sent.id),
       }
     : null;
   const waiting = family.replies.filter((reply) => !reply.heard).map((reply) => reply.id);
-
+  // The next call someone has promised: due first, then the soonest still to come.
+  const nextSlip = family.slips.find((slip) => slip.status === "due" || slip.status === "open");
+  const nextCall = nextSlip
+    ? {
+        slip: nextSlip,
+        by: memberById(nextSlip.byId),
+        to: memberById(nextSlip.toId),
+        told: family.replies.find((reply) => reply.id === nextSlip.replyId),
+      }
+    : null;
+  // Her card stops offering a promise once a call to her is promised.
+  const promisedToHer =
+    nextSlip && latest && nextSlip.toId === latestFrom.id
+      ? whenLabel(new Date(nextSlip.at), now, lang, { today: t.slip.today, tomorrow: t.slip.tomorrow })
+      : undefined;
+  const nextCallBlock = nextCall ? (
+    <section aria-labelledby="next-call">
+      <h2 id="next-call" className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">
+        {t.slip.next}
+      </h2>
+      <BookingSlip slip={nextCall.slip} by={nextCall.by} to={nextCall.to} lang={lang} now={now} told={nextCall.told}>
+        <SlipActions
+          slipId={nextCall.slip.id}
+          status={nextCall.slip.status}
+          you={family.you}
+          elder={nextCall.to}
+          lang={lang}
+          sample={view.sample}
+        />
+      </BookingSlip>
+    </section>
+  ) : null;
   return (
     <>
       <SiteHeader lang={lang} elder={view.elders[0]} sample={view.sample} tabs />
@@ -119,6 +154,7 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
                   lang={lang}
                   fresh={fresh}
                   sample={view.sample}
+                  promised={promisedToHer}
                 />
               </div>
             ) : (
@@ -141,7 +177,8 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
               </section>
             )}
 
-            {/* On a phone this sits under her card; on a laptop it moves to the side column. */}
+            {/* On a phone these sit under her card; on a laptop they move to the side column. */}
+            {nextCallBlock ? <div className="lg:hidden">{nextCallBlock}</div> : null}
             {wordBack ? <WordBack {...wordBack} className="animate-rise lg:hidden" /> : null}
 
             {earlier.length > 0 ? (
@@ -211,6 +248,8 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
 
           <aside className="space-y-6">
             <WeekBlock week={family.week} lang={lang} />
+
+            {nextCallBlock ? <div className="hidden lg:block">{nextCallBlock}</div> : null}
 
             {wordBack ? <WordBack {...wordBack} className="hidden animate-rise lg:block" /> : null}
 

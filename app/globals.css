@@ -574,6 +574,32 @@ html[data-tour] .toast {
   }
 }
 
+/*
+ * A booking slip. Its stamp lands with a thump, once; a slip that has only
+ * just been written has its lines filled in one after another.
+ */
+.slip-stamp {
+  rotate: -7deg;
+}
+.slip-thump {
+  animation: slip-thump 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.35) 0.5s both;
+}
+@keyframes slip-thump {
+  from {
+    opacity: 0;
+    scale: 1.9;
+    rotate: -16deg;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: -7deg;
+  }
+}
+.slip-typed {
+  animation: name-write 0.6s steps(10, end) both;
+}
+
 /* She has heard it: the tick draws itself once. */
 .tick-draw {
   stroke-dasharray: 16;
@@ -811,7 +837,9 @@ html[data-opened] .opening {
     transition: none;
   }
   .tick-draw,
-  .quiet-ring {
+  .quiet-ring,
+  .slip-thump,
+  .slip-typed {
     animation: none;
   }
   /* The envelope has arrived: nothing is left on the cord. */

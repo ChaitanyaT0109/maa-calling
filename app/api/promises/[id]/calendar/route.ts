@@ -4,6 +4,7 @@
  */
 import { lineFor, whoIs } from "@/lib/auth/session";
 import { may } from "@/lib/auth/who";
+import { istMoment } from "@/lib/domain/when";
 import { familyFor } from "@/lib/family/resolve";
 import { calendarFile } from "@/lib/rules/calendar";
 import { slipNo } from "@/lib/rules/slips";
@@ -13,10 +14,15 @@ export async function GET(_request: Request, context: RouteContext<"/api/promise
   const { id } = await context.params;
   const who = await whoIs();
   if (!may(who, "read-family")) return new Response("Not found", { status: 404 });
-  const promise = await getStore().findPromise(await lineFor(who), id);
+  const family = await familyFor(who);
+  const now = new Date();
+  // The sample family's own slip is kept as "so many days from today"; any other is in the store.
+  const seed = family.base.pastPromises?.find((item) => item.id === id);
+  const promise = seed
+    ? { id: seed.id, toId: seed.toId, at: istMoment(now, -seed.daysFromNow, seed.time).toISOString() }
+    : await getStore().findPromise(await lineFor(who), id);
   if (!promise) return new Response("Not found", { status: 404 });
 
-  const family = await familyFor(who);
   const to = family.byId(promise.toId);
   // The calendar entry is in English, like the address book of most phones.
   const name = to?.name.en ?? "home";
@@ -25,7 +31,7 @@ export async function GET(_request: Request, context: RouteContext<"/api/promise
     at: new Date(promise.at),
     title: `Call ${name}`,
     about: `Promised on Maa Calling. Booking slip No. ${slipNo(promise.id, promise.at)}.`,
-    now: new Date(),
+    now,
   });
   return new Response(file, {
     headers: {

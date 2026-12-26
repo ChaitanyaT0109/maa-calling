@@ -8,6 +8,7 @@ import { LetterIcon, PhoneIcon } from "@/components/ui/Icons";
 import { nameIn, ownLang } from "@/lib/domain/display";
 import type { Member, Word } from "@/lib/domain/types";
 import { getStrings, type UiLang } from "@/lib/i18n";
+import { PromiseButton } from "./PromiseButton";
 
 /** The two things you can do with a word from home: call, or send word back. */
 export function CallCardActions({
@@ -16,12 +17,15 @@ export function CallCardActions({
   you,
   lang,
   sample = true,
+  promised,
 }: {
   word: Word;
   from: Member;
   you: Member;
   lang: UiLang;
   sample?: boolean;
+  /** The time already promised to her, worded for the reader, when there is one. */
+  promised?: string;
 }) {
   const [open, setOpen] = useState<"connect" | "reply" | null>(null);
   const t = getStrings(lang);
@@ -41,6 +45,10 @@ export function CallCardActions({
           <LetterIcon size={20} />
           {t.card.reply}
         </Button>
+      </div>
+      {/* A promise sits between calling now and writing back: a time, kept in the open. */}
+      <div className="mt-3">
+        <PromiseButton word={word} elder={from} you={you} lang={lang} promised={promised} />
       </div>
       <ConnectDialog
         open={open === "connect"}

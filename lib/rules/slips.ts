@@ -26,6 +26,7 @@ export interface PromiseLike {
   /** ISO time of the promised call. */
   at: string;
   replyId?: string;
+  createdAt?: string;
 }
 
 export interface CountedCall {
@@ -80,6 +81,7 @@ export function toSlips(promises: PromiseLike[], calls: CountedCall[], now: Date
       at: promise.at,
       status,
       ...(promise.replyId ? { replyId: promise.replyId } : {}),
+      ...(promise.createdAt ? { madeAt: promise.createdAt } : {}),
       ...(call ? { kept: { callId: call.id, at: call.at, minutes: call.minutes } } : {}),
     };
   });
