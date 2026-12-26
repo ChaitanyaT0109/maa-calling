@@ -52,24 +52,24 @@ The hackathon marks a project on five questions. This is the short answer to eac
 | Question | The short answer | Where to check it |
 |---|---|---|
 | Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 278 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
-| Sarvam depth | Seven products, each with one job. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, Dictate tidies a spoken reply, and Document AI reads a paper she photographs. The same 105B reading finds what she says she needs, and Prism also weighs every word sent to her, so nothing that asks her for money or a code is read aloud. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
+| Sarvam depth | Eight products, each with one job. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, Dictate tidies a spoken reply, Document AI reads a paper she photographs, and a Voice Agent is the operator who talks back. The same 105B reading finds what she says she needs, and Prism also weighs every word sent to her, so nothing that asks her for money or a code is read aloud. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
 | Usefulness | The resolution is "call home more", and the app counts only that: real calls between two people, never minutes with the AI. She needs no app store, no typing, no sign-in and no English. | [Why](#why), and the Calls tab. |
 | Originality | It starts with the elder, where most tools start with the young person, and the AI's whole job is to get off the line. The model is the trunk-call operator: you leave word, and a time is kept. A promise to call is a booking slip, stamped "Line through" only when the real call is counted. | [A promise to call](#a-promise-to-call), the Calls tab, and the 1975 booking slip on the home page. |
 | Polish | English by default, five reading languages and ten spoken ones. Laid out for phone, tablet and laptop. Its own drawings and motion. It says plainly what is not built yet. | [Screens](#screens), the table of [what is live and what is not](#how-it-works), and `docs/design-system.md`. |
 
 ## Where it stands
 
-Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, a memory (her card can bring up something she said in an earlier message), and the operator who talks back, built into her page and waiting for her key.
+Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, a memory (her card can bring up something she said in an earlier message), and the operator who talks back, live on her page.
 
 The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
 
-A family of your own is live too: a one-minute set-up, one single-use link for her, and adding more people. Anyone who only wants to look uses a sample family (`lib/fixtures/family.ts`), each visitor on a private line. The operator who talks back exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is now built into her page as a second button, and is switched on once her key is set on the server. She is not on a phone line.
+A family of your own is live too: a one-minute set-up, one single-use link for her, and adding more people. Anyone who only wants to look uses a sample family (`lib/fixtures/family.ts`), each visitor on a private line. The operator who talks back exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is live on her page as a second button, for ten minutes a day in all. She is not on a phone line.
 
 Every claim here was checked by hand or by a script on the day it was written. The dated notes are in [docs/checks.md](docs/checks.md). This README is updated every day.
 
 ### What is next, in order
 
-1. **Switching the operator on.** She is built into her page ([how](#the-operator-who-talks-back)); what is left is the agent's key on the server and a few real talks to check her. She costs Rs 3.50 a minute, where everything else a family does costs about Rs 9 a month ([What a family costs](#what-a-family-costs)), so she is an extra beside the dial and never instead of it.
+1. **A real person on a real phone.** Everything so far was checked with recorded voices and made-up papers. The next check is the author's own mother, on her own phone.
 
 ## Screens
 
@@ -119,7 +119,7 @@ Most tools here put an AI on the phone with the elder in place of the family. Ma
 
 ## How it works
 
-1. **Leave word with the operator.** The elder presses one dial and talks, in her own language. On the live site today the dial listens and carries her message. The operator who talks back, asks one warm question and offers to book a time is a Sarvam voice agent. She is built into her page as a second way in, and waits only for her key to be switched on.
+1. **Leave word with the operator.** The elder presses one dial and talks, in her own language. On the live site today the dial listens and carries her message. The operator who talks back, asks one warm question and offers to book a time is a Sarvam voice agent. She is on her page as a second way in.
 2. **The call card.** The family gets her voice clip, her words in her script, a reading in their own language, three things to ask her about, and the time she is free.
 3. **Send word home.** You type a reply in your own words, or speak it and let Dictate take out the "um"s and false starts. It is put into her language by Mayura and read aloud by Bulbul, in a voice of that language. It waits on her screen with one large Listen button, and is marked as heard when it has played.
 4. **Sunday family radio.** A 90 second bulletin of the week's family news, performed aloud in each listener's language. The screen is designed and runs on a sample bulletin; writing and speaking a real one from the week's messages is still to come.
@@ -139,7 +139,7 @@ What is live today, and what is not:
 | Memory: one thing she said in an earlier message, brought up on her next card | Live |
 | Show a paper: she photographs a bill or a letter, hears what it says, and her family gets it | Live in Telugu, Hindi, Tamil, Kannada and English |
 | Word home that asks her for a code or for money is held back, and the sender told why | Live |
-| The operator who talks back | Built into her page as a second way in, with a daily limit, and checked with three real talks in Telugu and Hindi on a development copy. On a hosted copy it is on wherever the agent's key is set ([how it works](#the-operator-who-talks-back)) |
+| The operator who talks back | Live in Telugu, Hindi, Tamil, Kannada and English, as a second way in on her page, ten minutes a day in all. Checked with four real talks, one of them on the live site ([how it works](#the-operator-who-talks-back)) |
 | A phone number she can ring from any phone | Not yet |
 | The Sunday bulletin, heard | Live as a sample: a bulletin for the made-up family plays in five languages, performed by Sarvam's latest text-to-speech model |
 | The Sunday bulletin, written from the week's real messages | Not yet |
@@ -205,12 +205,7 @@ Six are used by features on the live site today. Each has one job, and none is t
 | Dictate | Turns a spoken reply into clean text before it is translated. Her own words never go through it: they stay as Saaras heard them | `lib/sarvam/dictate.ts`, `app/api/dictate` |
 | Bulbul | Reads the family's reply aloud to her, in a voice of her language. Performs the Sunday bulletin, with feelings such as "happy" or "whisper" written as directions to the voice | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts`, `scripts/bulletin.ts` |
 | Document AI (Sarvam Vision) | Reads the photo of a paper she shows: a bill, a prescription, a letter, printed or filled in by hand, in her language and English together | `lib/sarvam/docai.ts`, `lib/pipeline/paper.ts`, `lib/rules/paper.ts` |
-
-Built into the site's code, and waiting for its key before it is switched on:
-
-| Product | State |
-|---|---|
-| Voice Agents | The operator is an agent in Indus, with five languages and a voice for each (`prompts/operator-agent.md`). Her page talks to her through Sarvam's own browser SDK, kept in `vendor/sarvam-voice-agents-sdk`; the key stays on the server (`app/api/operator/line`), and her side of the talk becomes the usual card (`app/api/operator/word`). Until the key is set, her page shows only the dial |
+| Voice Agents | The operator who talks back: an agent built in Indus with five languages and a voice for each (`prompts/operator-agent.md`). Her page talks to her through Sarvam's own browser SDK, kept in `vendor/sarvam-voice-agents-sdk`; the key stays on the server | `app/api/operator/line`, `lib/operator/liveTalk.ts`, `lib/rules/operator.ts`, `app/api/operator/word` |
 
 Three were left out on purpose. Content Studio works by cloning a voice, and this project promises an elder that hers will never be cloned. Cowork is not something the app's code calls. The open-weight models on Token Factory were weighed for this project and found no job that a family here needs done: memory was the candidate, and it is done inside the 105B reading. A product is used only where it does something plain code and the others cannot.
 
@@ -283,7 +278,7 @@ Under her dial there is a second, smaller way in: a short talk with the operator
 - **Her voice.** The talk's own microphone is the only one opened. What it hears is also kept, halved to telephone quality, and sent with the card, so the family still gets her voice. If no sound was kept, the card shows no player at all.
 - **One thing the site cannot do alone.** The two-minute limit on her page is a courtesy; a browser can be made to ignore it. The limit that holds is the agent's own "Max call length" in Indus, which Sarvam enforces. It is set to the same two minutes on version 2 of the agent, and the site is pinned to that version.
 
-What is checked and what is not, on 26 Dec: every screen was run with a scripted talk at four screen widths, Sarvam's documentation and the SDK's code were read line by line against the build, and then three real talks were made on a development copy, two in Telugu and one in Hindi, with a recorded caller standing in for the microphone ([what they showed](docs/checks.md)). Sarvam accepted the line asked for through this site's route, the operator read the call time back and closed the talk herself in 44 to 72 seconds, and the Hindi talk gave a card with her exact words, "Karthik, call me on Sunday evening at 6 PM. Ask him when he is coming home", the time, her voice and a promise button. Not checked: a real person on a real phone, a talk that runs into the two-minute limit, and Tamil, Kannada and English.
+What is checked and what is not, on 26 Dec: every screen was run with a scripted talk at four screen widths, Sarvam's documentation and the SDK's code were read line by line against the build, and then three real talks were made on a development copy, two in Telugu and one in Hindi, with a recorded caller standing in for the microphone ([what they showed](docs/checks.md)). Sarvam accepted the line asked for through this site's route, the operator read the call time back and closed the talk herself in 44 to 72 seconds, and the Hindi talk gave a card with her exact words, "Karthik, call me on Sunday evening at 6 PM. Ask him when he is coming home", the time, her voice and a promise button. A fourth talk on the live site, after the key was set there, ran 83 seconds and gave the card "Karthik, call me on Sunday evening at 6. And ask if my knee pain has gotten a little better", with the time and her voice. Not checked: a real person on a real phone, a talk that runs into the two-minute limit, and Tamil, Kannada and English.
 
 ## What a family costs
 
