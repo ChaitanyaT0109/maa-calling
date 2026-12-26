@@ -2,7 +2,7 @@
 
 [![Checks](https://github.com/ChaitanyaT0109/maa-calling/actions/workflows/checks.yml/badge.svg)](https://github.com/ChaitanyaT0109/maa-calling/actions/workflows/checks.yml)
 
-**The operator is back, and this time she speaks your mother's language.**
+**An AI operator with one job: get you to call your mother.**
 
 "Maa calling" is the screen everyone who lives away from home knows, and sometimes lets ring. This app is for calling her back.
 

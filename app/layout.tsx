@@ -115,13 +115,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Maa Calling",
-    title: "Maa Calling: the operator is back",
+    title: "Maa Calling: an AI operator to get you to call your mother",
     description: DESCRIPTION,
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Maa Calling: the operator is back",
+    title: "Maa Calling: an AI operator to get you to call your mother",
     description: DESCRIPTION,
   },
 };

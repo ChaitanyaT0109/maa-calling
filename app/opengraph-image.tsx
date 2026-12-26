@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { DialArt, INK, INK_SOFT, MARIGOLD_DEEP, PAPER } from "@/lib/brand/dialArt";
 
 export const alt =
-  "Maa Calling: the operator is back, and this time she speaks your mother's language.";
+  "Maa Calling: an AI operator with one job, to get you to call your mother.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,7 +42,7 @@ export default function OpengraphImage() {
               fontWeight: 700,
             }}
           >
-            The operator is back. This time she speaks your mother&apos;s language.
+            An AI operator with one job: get you to call your mother.
           </div>
           <div style={{ display: "flex", marginTop: 30, fontSize: 31, lineHeight: 1.4, color: INK_SOFT }}>
             She presses one dial and speaks. You hear her voice, and call her back. Ten Indian languages.
