@@ -290,6 +290,7 @@ export function buildWordRecord(input: {
     : { ...input.extraction.translation };
 
   let bestTime: Localized | undefined;
+  let bestTimeAt: string | undefined;
   const proposed = input.extraction.call_time;
   if (proposed.mentioned) {
     const decision = decideCallTime(
@@ -297,6 +298,7 @@ export function buildWordRecord(input: {
       input.now,
     );
     if (decision.ok) {
+      bestTimeAt = decision.at.toISOString();
       bestTime = {
         en: capitalise(decision.readback["en-IN"]),
         hi: decision.readback["hi-IN"],
@@ -329,6 +331,7 @@ export function buildWordRecord(input: {
     translation,
     askAbout: input.extraction.ask_about.map((text) => ({ text, from: "this message" as const })),
     bestTime,
+    bestTimeAt,
     urgency: { level: urgency.level, probability: urgency.probability ?? 0 },
     mood: moodLabel(input.moodScore),
     heard: false,

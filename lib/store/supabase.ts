@@ -11,12 +11,14 @@ import type { WordRecord } from "../pipeline/wordCard";
 import { SupabaseError, type Supabase } from "../supabase/rest";
 import {
   buildSnapshot,
-  newCall,
-  newReply,
-  REPLIES_KEPT,
-  REPLIES_SHOWN,
   type CallRecord,
   type Clip,
+  newCall,
+  newPromise,
+  newReply,
+  type PromiseRecord,
+  REPLIES_KEPT,
+  REPLIES_SHOWN,
   type ReplyRecord,
   type Store,
   type WaitingReply,
@@ -72,9 +74,39 @@ function toReply(row: ReplyRow): ReplyRecord {
   };
 }
 
-/** True when the database has not been given the newer reply columns yet. */
+/** True when the database has not been given a newer column yet. */
 function olderTable(error: unknown): boolean {
-  return error instanceof SupabaseError && /PGRST204|42703|from_id|heard_at/.test(error.message);
+  return error instanceof SupabaseError && /PGRST204|42703|from_id|heard_at|reply_id/.test(error.message);
+}
+
+interface PromiseRow {
+  id: string;
+  by_member: string;
+  to_member: string;
+  at: string;
+  said: string | null;
+  status: string;
+  word_id: string | null;
+  created_at: string;
+  /** Came later (see supabase/schema.sql). A table without it still works. */
+  reply_id?: string | null;
+}
+
+/** How many promises a page reads. */
+const PROMISES_READ = 30;
+
+function toPromise(row: PromiseRow): PromiseRecord {
+  return {
+    id: row.id,
+    byId: row.by_member,
+    toId: row.to_member,
+    at: row.at,
+    createdAt: row.created_at,
+    ...(row.said ? { said: row.said } : {}),
+    ...(row.word_id ? { wordId: row.word_id } : {}),
+    ...(row.reply_id ? { replyId: row.reply_id } : {}),
+    ...(row.status === "cancelled" ? { cancelledAt: row.created_at } : {}),
+  };
 }
 
 export class SupabaseStore implements Store {
@@ -82,7 +114,7 @@ export class SupabaseStore implements Store {
 
   async snapshot(line: string | null, now: Date = new Date(), base?: FamilySnapshot): Promise<FamilySnapshot> {
     if (line === null) return buildSnapshot({ words: [], calls: [], replies: [] }, now, base);
-    const [words, calls, replies] = await Promise.all([
+    const [words, calls, replies, promises] = await Promise.all([
       this.db.select<{ record: WordRecord }>(
         "words",
         `select=record&line=${eq(line)}&order=arrived_at.desc&limit=${WORDS_SHOWN}`,
@@ -93,6 +125,11 @@ export class SupabaseStore implements Store {
       ),
       // Every column there is, so a table with or without the newer ones reads the same way.
       this.db.select<ReplyRow>("replies", `select=*&line=${eq(line)}&order=at.desc&limit=${REPLIES_KEPT}`),
+      // A promise's family is its line. One that was replaced is left out.
+      this.db.select<PromiseRow>(
+        "promises",
+        `select=*&family_id=${eq(line)}&status=neq.cancelled&order=at.desc&limit=${PROMISES_READ}`,
+      ),
     ]);
     return buildSnapshot(
       {
@@ -104,6 +141,7 @@ export class SupabaseStore implements Store {
           at: row.at,
         })),
         replies: replies.map(toReply),
+        promises: promises.map(toPromise),
       },
       now,
       base,
@@ -242,6 +280,51 @@ export class SupabaseStore implements Store {
 
   async saveReplyVoice(line: string, id: string, voice: Uint8Array): Promise<void> {
     await this.db.upload(BUCKET, voicePath(line, id), voice, "audio/wav");
+  }
+
+  async addPromise(
+    line: string,
+    input: { byId: string; toId: string; at: Date; said?: string; wordId?: string; replyId?: string; now?: Date },
+  ): Promise<PromiseRecord> {
+    const record = newPromise(input);
+    // One open slip per person: a promise still to come is replaced by the new one.
+    await this.db.update(
+      "promises",
+      `family_id=${eq(line)}&to_member=${eq(record.toId)}&status=eq.open&at=gt.${encodeURIComponent(record.createdAt)}`,
+      { status: "cancelled" },
+    );
+    const row = {
+      id: record.id,
+      family_id: line,
+      by_member: record.byId,
+      to_member: record.toId,
+      at: record.at,
+      said: record.said ?? null,
+      status: "open",
+      word_id: record.wordId ?? null,
+      created_at: record.createdAt,
+    };
+    if (!record.replyId) {
+      await this.db.insert("promises", row);
+      return record;
+    }
+    try {
+      await this.db.insert("promises", { ...row, reply_id: record.replyId });
+    } catch (error) {
+      if (!olderTable(error)) throw error;
+      // The promise matters more than the note of which word told her.
+      await this.db.insert("promises", row);
+    }
+    return record;
+  }
+
+  async findPromise(line: string | null, id: string): Promise<PromiseRecord | null> {
+    if (line === null) return null;
+    const [row] = await this.db.select<PromiseRow>(
+      "promises",
+      `select=*&id=${eq(id)}&family_id=${eq(line)}&status=neq.cancelled&limit=1`,
+    );
+    return row ? toPromise(row) : null;
   }
 
   async heardAmong(line: string | null, ids: string[]): Promise<string[]> {

@@ -71,8 +71,9 @@ describe("the store in Supabase", () => {
     await store.snapshot("ours", NOW);
     await store.latest("ours");
 
-    // Words, calls and the family's own replies for the page, then the newest word.
-    expect(seen).toHaveLength(4);
+    // Words, calls, the family's own replies and its promises for the page, then the newest word.
+    expect(seen).toHaveLength(5);
+    seen.splice(3, 1); // the promises are asked for by family, which is the line, checked in tests/slips.test.ts
     for (const call of seen) {
       expect(call.headers.apikey).toBe("test-key");
       expect(call.headers.authorization).toBe("Bearer test-key");

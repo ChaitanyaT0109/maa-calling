@@ -99,6 +99,21 @@ export function decideCallTime(
   };
 }
 
+/**
+ * A moment as a proposal: which day from today, and what the clock in India
+ * says. So a time that arrives as a moment goes through the same rules.
+ */
+export function proposalFor(at: Date, now: Date): CallProposal {
+  const local = new Date(at.getTime() + IST_OFFSET_MS);
+  const today = new Date(now.getTime() + IST_OFFSET_MS);
+  const dayOf = (date: Date) => Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+  return {
+    dayOffset: Math.round((dayOf(local) - dayOf(today)) / DAY_MS),
+    hour: local.getUTCHours(),
+    minute: local.getUTCMinutes(),
+  };
+}
+
 type Period = "morning" | "afternoon" | "evening" | "night";
 
 export function periodOf(hour: number): Period {

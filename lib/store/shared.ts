@@ -4,6 +4,7 @@
  */
 import type { CallEntry, FamilySnapshot, SentReply, Word } from "../domain/types";
 import { daysApart, istMoment, receivedLabel } from "../domain/when";
+import { keptInARow, SLIP_RULES, toSlips } from "../rules/slips";
 import { family } from "../fixtures/family";
 import type { WordRecord } from "../pipeline/wordCard";
 
@@ -29,6 +30,23 @@ export interface ReplyRecord {
   heardAt?: string;
 }
 
+/** A call someone promised an elder. Whether it was kept is worked out from the calls, not stored. */
+export interface PromiseRecord {
+  id: string;
+  byId: string;
+  toId: string;
+  /** ISO time of the promised call. */
+  at: string;
+  createdAt: string;
+  /** What she was told, in her language. */
+  said?: string;
+  /** The word from her that it answers, and the word that told her. */
+  wordId?: string;
+  replyId?: string;
+  /** Set when a newer promise to the same person replaced it. */
+  cancelledAt?: string;
+}
+
 /** A reply waiting for an elder, with whether Bulbul's reading of it is kept. */
 export type WaitingReply = ReplyRecord & { hasVoice: boolean };
 
@@ -40,6 +58,8 @@ export interface FamilyData {
   words: WordRecord[];
   calls: CallRecord[];
   replies: ReplyRecord[];
+  /** Lines kept before promises existed have none. */
+  promises?: PromiseRecord[];
 }
 
 export interface Store {
@@ -72,6 +92,16 @@ export interface Store {
   findReply(line: string | null, id: string): Promise<ReplyRecord | null>;
   /** Keeps a reading for a reply that had none, so the next listen is instant. */
   saveReplyVoice(line: string, id: string, voice: Uint8Array): Promise<void>;
+  /**
+   * Keeps a promise to call. A promise to the same person that has not come
+   * due yet is replaced by it, so there is one open slip per person.
+   */
+  addPromise(
+    line: string,
+    input: { byId: string; toId: string; at: Date; said?: string; wordId?: string; replyId?: string; now?: Date },
+  ): Promise<PromiseRecord>;
+  /** One promise on this line, or null. */
+  findPromise(line: string | null, id: string): Promise<PromiseRecord | null>;
   /** Which of these replies on this line she has heard, for a page that is waiting to say so. */
   heardAmong(line: string | null, ids: string[]): Promise<string[]>;
   /** Marks a reply as heard, and when. False when this line has no such reply. */
@@ -100,6 +130,28 @@ export function newCall(input: { withId: string; minutes: number; at?: Date }): 
     withId: input.withId,
     minutes: input.minutes,
     at: at.toISOString(),
+  };
+}
+
+export function newPromise(input: {
+  byId: string;
+  toId: string;
+  at: Date;
+  said?: string;
+  wordId?: string;
+  replyId?: string;
+  now?: Date;
+}): PromiseRecord {
+  const now = input.now ?? new Date();
+  return {
+    id: `p-${input.toId}-${stamp(now)}`,
+    byId: input.byId,
+    toId: input.toId,
+    at: input.at.toISOString(),
+    createdAt: now.toISOString(),
+    ...(input.said ? { said: input.said } : {}),
+    ...(input.wordId ? { wordId: input.wordId } : {}),
+    ...(input.replyId ? { replyId: input.replyId } : {}),
   };
 }
 
@@ -177,10 +229,24 @@ export function buildSnapshot(data: FamilyData, now: Date, base: FamilySnapshot 
     minutes: call.minutes,
     at: istMoment(now, call.daysAgo, call.time).toISOString(),
   }));
+  // Promises, each with where it stands against the calls that were counted.
+  const promised = [
+    ...(data.promises ?? []).filter((promise) => !promise.cancelledAt),
+    ...(base.pastPromises ?? []).map((promise) => ({
+      id: promise.id,
+      byId: promise.byId,
+      toId: promise.toId,
+      at: istMoment(now, -promise.daysFromNow, promise.time).toISOString(),
+    })),
+  ];
+  const allSlips = toSlips(promised, [...own, ...seeded], now);
   const frame = { ...base };
   delete frame.pastCalls;
+  delete frame.pastPromises;
   return {
     ...frame,
+    slips: [...allSlips, ...base.slips].slice(0, SLIP_RULES.shown),
+    keptInARow: keptInARow(allSlips),
     words: [...fresh, ...base.words],
     bonds,
     calls: [...own, ...seeded, ...base.calls].slice(0, CALLS_LISTED),

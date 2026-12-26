@@ -207,3 +207,11 @@ revoke all on public.accounts, public.families, public.members, public.invites,
 grant all on public.accounts, public.families, public.members, public.invites,
   public.join_requests, public.sessions, public.promises, public.needs
   to service_role;
+
+-- ---------------------------------------------------------------------------
+-- Booking slips and asking to join (27 Dec 2026). Two small columns. The app
+-- works without them: a slip then cannot say when she heard the promise, and
+-- someone who asks to join starts in English.
+-- ---------------------------------------------------------------------------
+alter table public.promises      add column if not exists reply_id text;
+alter table public.join_requests add column if not exists lang     text;

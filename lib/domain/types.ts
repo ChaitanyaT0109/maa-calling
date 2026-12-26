@@ -54,6 +54,8 @@ export interface Word {
   askAbout: { text: Localized; from: "this message" | "earlier call" }[];
   /** The time the elder said suits them, after the rules accepted it. */
   bestTime?: Localized;
+  /** That same time as a moment (ISO), so a call can be promised for it with one press. */
+  bestTimeAt?: string;
   urgency: { level: UrgencyLevel; probability: number };
   mood: Localized;
   heard: boolean;
@@ -144,6 +146,37 @@ export interface SentReply {
   heardAt?: string;
 }
 
+export type SlipStatus = "open" | "due" | "kept" | "missed";
+
+/** A call someone in the family has promised an elder, as a booking slip. */
+export interface Slip {
+  id: string;
+  /** The number printed on it. */
+  no: string;
+  /** Who promised, and whom. */
+  byId: string;
+  toId: string;
+  /** ISO time of the promised call. */
+  at: string;
+  /** Worked out from the time and the calls counted, never set by hand. */
+  status: SlipStatus;
+  /** The word that told her, when that is known. */
+  replyId?: string;
+  /** The real call that kept it. */
+  kept?: { callId: string; at: string; minutes: number };
+}
+
+/** A sample promise, kept as days from today so the sample family always has all three kinds. */
+export interface PastPromise {
+  id: string;
+  byId: string;
+  toId: string;
+  /** Negative for the past. */
+  daysFromNow: number;
+  /** Clock time in India, as "18:00". */
+  time: string;
+}
+
 export interface FamilySnapshot {
   you: Member;
   members: Member[];
@@ -158,4 +191,10 @@ export interface FamilySnapshot {
   replies: SentReply[];
   /** Only the sample family has these; a snapshot turns them into calls. */
   pastCalls?: PastCall[];
+  /** Promised calls as booking slips: what is due or open first, then what is settled. */
+  slips: Slip[];
+  /** How many promises in a row have been kept. */
+  keptInARow: number;
+  /** Only the sample family has these; a snapshot turns them into slips. */
+  pastPromises?: PastPromise[];
 }

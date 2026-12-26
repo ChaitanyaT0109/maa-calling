@@ -9,13 +9,15 @@ import type { FamilySnapshot } from "../domain/types";
 import type { WordRecord } from "../pipeline/wordCard";
 import {
   buildSnapshot,
-  EMPTY,
-  newCall,
-  newReply,
-  REPLIES_SHOWN,
   type CallRecord,
   type Clip,
+  EMPTY,
   type FamilyData,
+  newCall,
+  newPromise,
+  newReply,
+  type PromiseRecord,
+  REPLIES_SHOWN,
   type ReplyRecord,
   type Store,
   type WaitingReply,
@@ -173,6 +175,30 @@ export class FileStore implements Store {
     const file = this.voice(line, id);
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(file, voice);
+  }
+
+  async addPromise(
+    line: string,
+    input: { byId: string; toId: string; at: Date; said?: string; wordId?: string; replyId?: string; now?: Date },
+  ): Promise<PromiseRecord> {
+    const record = newPromise(input);
+    await this.change(line, (data) => {
+      const kept = (data.promises ??= []);
+      // One open slip per person: a promise still to come is replaced by the new one.
+      for (const earlier of kept) {
+        if (earlier.toId === record.toId && !earlier.cancelledAt && earlier.at > record.createdAt) {
+          earlier.cancelledAt = record.createdAt;
+        }
+      }
+      kept.push(record);
+    });
+    return record;
+  }
+
+  async findPromise(line: string | null, id: string): Promise<PromiseRecord | null> {
+    if (line === null) return null;
+    const found = ((await this.line(line)).promises ?? []).find((promise) => promise.id === id);
+    return found && !found.cancelledAt ? found : null;
   }
 
   async heardAmong(line: string | null, ids: string[]): Promise<string[]> {

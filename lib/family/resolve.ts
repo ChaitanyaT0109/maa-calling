@@ -62,6 +62,8 @@ export function viewOf(records: MemberRecord[], askerId: string): FamilyView {
       week: { realCalls: 0, minutesTogether: 0, streakWeeks: 0 },
       calls: [],
       replies: [],
+      slips: [],
+      keptInARow: 0,
     },
     byId: (id) => (id === you.id ? you : members.find((member) => member.id === id)),
   };
