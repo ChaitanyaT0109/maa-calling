@@ -18,7 +18,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { TourGuide } from "@/components/tour/TourGuide";
 import { ButtonLink } from "@/components/ui/Button";
-import { CheckIcon } from "@/components/ui/Icons";
+import { CheckIcon, HeadsetIcon } from "@/components/ui/Icons";
 import { VoiceNote } from "@/components/voice/VoiceNote";
 import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
 import { dayLabel, daysFromToday, periodNow, whenLabel } from "@/lib/domain/when";
@@ -27,6 +27,10 @@ import { may } from "@/lib/auth/who";
 import { familyFor } from "@/lib/family/resolve";
 import { getStrings, isUiLang } from "@/lib/i18n";
 import { familiesReady } from "@/lib/people/ready";
+import { talksToday } from "@/lib/operator/budget";
+import { operatorMode, operatorRules } from "@/lib/operator/config";
+import { minutesUsed } from "@/lib/rules/operator";
+import { defaultMeter } from "@/lib/sarvam/meter";
 import { getStore } from "@/lib/store";
 
 /** A word counts as just arrived for this long after it comes in. */
@@ -133,6 +137,13 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
       };
     })
     .filter((group) => group.rows.length > 0);
+  // The operator's minutes for today, for whoever runs this family (and for a visitor looking at the sample).
+  const operator =
+    operatorMode() !== "off" && (view.sample || may(who, "manage"))
+      ? await talksToday(defaultMeter())
+          .then((talks) => ({ used: minutesUsed(talks), cap: operatorRules().minutesPerDay }))
+          .catch(() => null)
+      : null;
   const nextCallBlock = nextCall ? (
     <section aria-labelledby="next-call">
       <h2 id="next-call" className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">
@@ -288,6 +299,22 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
             {nextCallBlock ? <div className="hidden lg:block">{nextCallBlock}</div> : null}
 
             {wordBack ? <WordBack {...wordBack} className="hidden animate-rise lg:block" /> : null}
+
+            {operator ? (
+              <section className="animate-rise rounded-card border border-line bg-card p-5 shadow-card sm:p-6" aria-label={t.family.operatorToday(operator.used, operator.cap)}>
+                <p className="flex items-center gap-2.5 font-semibold">
+                  <HeadsetIcon size={20} className="shrink-0 text-leaf" />
+                  {t.family.operatorToday(operator.used, operator.cap)}
+                </p>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-paper-deep" aria-hidden="true">
+                  <div
+                    className="h-full rounded-full bg-marigold"
+                    style={{ width: `${Math.min(100, operator.cap > 0 ? (operator.used / operator.cap) * 100 : 100)}%` }}
+                  />
+                </div>
+                <p className="mt-3 text-xs leading-5 text-ink-faint">{t.family.operatorHelp}</p>
+              </section>
+            ) : null}
 
             <section
               className="animate-rise rounded-card border border-line bg-card p-6 shadow-card"

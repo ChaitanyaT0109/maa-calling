@@ -19,6 +19,7 @@ import {
   type LedgerEntry,
   type LedgerLimits,
   type LedgerSummary,
+  type Product,
 } from "./ledger";
 
 export interface Meter {
@@ -27,6 +28,8 @@ export interface Meter {
   /** Records what a call really cost. */
   charge(entry: Omit<LedgerEntry, "at" | "day">): Promise<LedgerEntry>;
   summary(): Promise<LedgerSummary>;
+  /** Today's entries for one product. The operator's daily minutes are counted from these. */
+  today(product: Product): Promise<LedgerEntry[]>;
 }
 
 /** The ledger on this machine. */
@@ -43,6 +46,10 @@ export class LocalMeter implements Meter {
 
   async summary(): Promise<LedgerSummary> {
     return this.ledger.summary();
+  }
+
+  async today(product: Product): Promise<LedgerEntry[]> {
+    return this.ledger.today(product);
   }
 }
 
@@ -95,6 +102,23 @@ export class SupabaseMeter implements Meter {
       throw error;
     }
     return full;
+  }
+
+  async today(product: Product): Promise<LedgerEntry[]> {
+    const day = istDay(this.now());
+    const rows = await this.db.select<{ at: string; units: number | string; unit: LedgerEntry["unit"]; credits: number | string; note: string | null }>(
+      "ledger",
+      `select=at,units,unit,credits,note&day=eq.${day}&product=eq.${product}&order=id.asc&limit=500`,
+    );
+    return rows.map((row) => ({
+      at: row.at,
+      day,
+      product,
+      units: Number(row.units),
+      unit: row.unit,
+      credits: Number(row.credits),
+      ...(row.note ? { note: row.note } : {}),
+    }));
   }
 
   /** Totals are exact. The split by product covers the latest 1,000 entries. */

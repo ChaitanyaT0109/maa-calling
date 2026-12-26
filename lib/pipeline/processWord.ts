@@ -150,13 +150,61 @@ export async function processWord(input: {
   const transcript = heard.transcript.trim();
   if (transcript === "") throw new NothingHeardError();
   const spoken: SpeechLang = asked === "detect" ? heardLang(heard.language) : asked;
+  return readSaid({
+    id,
+    transcript,
+    spoken,
+    from: input.from,
+    to: input.to,
+    now,
+    earlier: input.earlier,
+    durationSec: input.seconds,
+    audioType: baseType(input.mime),
+    started,
+  });
+}
+
+/**
+ * From her words, already written down, to the card. A word left on the dial
+ * comes here from Saaras. A talk with the operator comes here from the talk
+ * itself, with the operator's lines beside it as context.
+ */
+export async function readSaid(input: {
+  id?: string;
+  transcript: string;
+  spoken: SpeechLang;
+  from: Member;
+  to: Member;
+  now?: Date;
+  earlier?: OfferedFact[];
+  durationSec: number;
+  audioType?: string;
+  /** When the work on this word began, for the timings. */
+  started?: number;
+  /** What the operator said in the talk, when the words came from one. */
+  operatorAsked?: string[];
+}): Promise<WordRecord> {
+  const now = input.now ?? new Date();
+  const started = input.started ?? Date.now();
+  const id = input.id ?? newWordId(input.from.id, now);
+  const transcript = input.transcript.trim();
+  if (transcript === "") throw new NothingHeardError();
+  const spoken = input.spoken;
   const hearMs = Date.now() - started;
 
   if (isMock() && !hasChatFixture(WORD_CARD_SCHEMA_NAME)) {
     setChatFixture(WORD_CARD_SCHEMA_NAME, MOCK_READING);
   }
 
-  const prompt = wordCardPrompt({ from: input.from, to: input.to, transcript, now, spoken, earlier: input.earlier });
+  const prompt = wordCardPrompt({
+    from: input.from,
+    to: input.to,
+    transcript,
+    now,
+    spoken,
+    earlier: input.earlier,
+    operatorAsked: input.operatorAsked,
+  });
   const readStarted = Date.now();
   const [firstReading, weighed] = await Promise.all([
     readOnce(prompt, `word ${id}`),
@@ -236,14 +284,15 @@ export async function processWord(input: {
     from: input.from,
     to: input.to,
     transcript,
-    durationSec: input.seconds,
+    durationSec: input.durationSec,
     extraction,
     urgentProbability: weighed.urgent.type === "noul" ? weighed.urgent.noul : undefined,
     moodScore: weighed.mood.type === "score" ? weighed.mood.score : undefined,
     now,
     spoken,
-    audioType: baseType(input.mime),
+    audioType: input.audioType,
     earlier: input.earlier,
+    via: input.operatorAsked ? "operator" : undefined,
   });
   record.timings = { hearMs, readMs, totalMs: Date.now() - started };
   return record;

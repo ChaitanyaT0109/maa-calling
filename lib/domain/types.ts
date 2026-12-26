@@ -52,6 +52,8 @@ export interface Word {
   translation: Localized;
   /** Things worth asking about, drawn from this message and earlier calls. */
   askAbout: { text: Localized; from: "this message" | "earlier call" }[];
+  /** Set when she told this to the operator in a talk, and did not leave it on the dial. */
+  via?: "operator";
   /** The time the elder said suits them, after the rules accepted it. */
   bestTime?: Localized;
   /** That same time as a moment (ISO), so a call can be promised for it with one press. */

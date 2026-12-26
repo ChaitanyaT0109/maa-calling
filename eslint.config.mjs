@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Sarvam's own SDK files, kept as published (vendor/sarvam-voice-agents-sdk/README.md).
+    "vendor/**",
   ]),
 ]);
 

@@ -161,3 +161,30 @@ export function DeviceIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function HeadsetIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4.5 13.5v-2a7.5 7.5 0 0 1 15 0v2" />
+      <rect x="3.5" y="13" width="4" height="6" rx="1.6" />
+      <rect x="16.5" y="13" width="4" height="6" rx="1.6" />
+      <path d="M18.5 19v.5a2.5 2.5 0 0 1-2.5 2.5h-3" />
+    </Icon>
+  );
+}
+
+export function MoonIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M20 14.2A8 8 0 0 1 9.8 4 8 8 0 1 0 20 14.2Z" />
+    </Icon>
+  );
+}
+
+export function PhoneOffIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 14.5c5-4.6 12-4.6 17 0l-1.9 2.6-3.4-1.3v-2.3a8.6 8.6 0 0 0-6.4 0v2.3l-3.4 1.3Z" />
+    </Icon>
+  );
+}

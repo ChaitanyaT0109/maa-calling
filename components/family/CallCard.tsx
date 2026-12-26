@@ -1,5 +1,5 @@
 import { Postmark } from "@/components/brand/Postmark";
-import { ClockIcon } from "@/components/ui/Icons";
+import { ClockIcon, HeadsetIcon } from "@/components/ui/Icons";
 import { VoiceNote } from "@/components/voice/VoiceNote";
 import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
 import type { Member, Word } from "@/lib/domain/types";
@@ -65,6 +65,12 @@ export function CallCard({
             {fresh ? (
               <span className="whitespace-nowrap rounded-full bg-marigold px-2 py-0.5 tracking-normal text-ink normal-case">
                 {t.card.justIn}
+              </span>
+            ) : null}
+            {word.via === "operator" ? (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-leaf-tint px-2 py-0.5 tracking-normal text-leaf normal-case">
+                <HeadsetIcon size={13} />
+                {t.card.viaOperator(t.card.talkLength(Math.floor(word.durationSec / 60), word.durationSec % 60))}
               </span>
             ) : null}
           </p>
@@ -166,7 +172,7 @@ export function CallCard({
         >
           {t.card.urgent}: {percent}%
         </span>
-        <span className="ml-auto">{t.card.credit}</span>
+        <span className="ml-auto">{word.via === "operator" ? t.card.creditOperator : t.card.credit}</span>
       </footer>
     </article>
   );

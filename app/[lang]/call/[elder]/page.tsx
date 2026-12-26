@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { FamilyReplies } from "@/components/elder/FamilyReplies";
 import { OperatorDial } from "@/components/elder/OperatorDial";
+import { OperatorTalk } from "@/components/elder/OperatorTalk";
 import { DialLoader } from "@/components/motion/DialLoader";
 import { TourGuide } from "@/components/tour/TourGuide";
 import { LanguageMenu } from "@/components/site/LanguageMenu";
@@ -15,6 +16,7 @@ import { familyFor } from "@/lib/family/resolve";
 import { elders, family } from "@/lib/fixtures/family";
 import { SPEECH_LANGS, isSpeechLang, isUiLang, speechLangFor } from "@/lib/i18n";
 import { elderStrings } from "@/lib/i18n/elder";
+import { OPERATOR_LANGS } from "@/lib/operator/config";
 
 export const metadata: Metadata = { title: "Talk to the operator" };
 
@@ -115,6 +117,22 @@ async function ElderCall({
         <OperatorDial copy={dialCopy} lang={lang} elderId={elder.id} />
         {t.note ? (
           <p className="mt-2 max-w-md text-center text-base text-ink-faint">{t.note}</p>
+        ) : null}
+        {/* The second way in. It shows only once her page has asked and been told the operator is free. */}
+        {t.operator && OPERATOR_LANGS[lang] ? (
+          <OperatorTalk
+            copy={{
+              ...t.operator,
+              sending: dialCopy.sending,
+              sent: dialCopy.sent,
+              micBlocked: dialCopy.micBlocked,
+              notHeard: dialCopy.notHeard,
+              failed: dialCopy.failed,
+            }}
+            lang={lang}
+            languageName={OPERATOR_LANGS[lang]}
+            elderId={elder.id}
+          />
         ) : null}
       </div>
 

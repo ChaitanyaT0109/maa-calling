@@ -103,6 +103,8 @@ export function wordCardPrompt(input: {
   spoken?: SpeechLang;
   /** Facts noted from the speaker's earlier messages, as lib/rules/memory.ts picked them. */
   earlier?: OfferedFact[];
+  /** What the operator said, when the transcript is the speaker's side of a talk with her. */
+  operatorAsked?: string[];
 }): { system: string; user: string } {
   const spoken = speechInfo(input.spoken ?? speechLangFor(input.from.lang)).name;
   const days = comingDays(input.now)
@@ -163,6 +165,13 @@ export function wordCardPrompt(input: {
     "",
     "Transcript:",
     input.transcript,
+    ...(input.operatorAsked && input.operatorAsked.length > 0
+      ? [
+          "",
+          "The transcript is the speaker's side of a short talk with the family's telephone operator. What the operator said, in order, is below. Use it only to understand short answers such as a name, a time or a yes. It is not the speaker's words: never translate it and take nothing from it.",
+          ...input.operatorAsked.slice(0, 12).map((line) => `- ${line.slice(0, 240)}`),
+        ]
+      : []),
     ...(input.earlier && input.earlier.length > 0
       ? [
           "",
@@ -335,6 +344,8 @@ export function buildWordRecord(input: {
   spoken?: SpeechLang;
   /** The earlier facts the reading was shown, in the order it was shown them. */
   earlier?: OfferedFact[];
+  /** Set when the words came from a talk with the operator, not from the dial. */
+  via?: "operator";
 }): WordRecord {
   const spoken = input.spoken ?? speechLangFor(input.from.lang);
   // Her own words are never replaced by a model's rewrite of them. When she
@@ -423,5 +434,6 @@ export function buildWordRecord(input: {
     audioType: input.audioType,
     remember,
     needs: input.extraction.needs,
+    ...(input.via ? { via: input.via } : {}),
   };
 }

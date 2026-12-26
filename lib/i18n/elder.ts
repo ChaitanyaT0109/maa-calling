@@ -35,6 +35,22 @@ export interface ElderStrings {
   replyHeard: string;
   /** A line under the dial, only where the page has something more to say. */
   note?: string;
+  /** The second way in, a talk with the operator. Only in the languages she speaks. */
+  operator?: {
+    or: string;
+    hint: string;
+    connecting: string;
+    speaking: string;
+    listening: string;
+    end: string;
+    ai: string;
+    resting: string;
+    restingHint: string;
+    hadOne: string;
+    unreachable: string;
+    you: string;
+    her: string;
+  };
 }
 
 type OtherLang = Exclude<SpeechLang, UiLang>;

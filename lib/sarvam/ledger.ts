@@ -163,6 +163,12 @@ export class Ledger {
     return this.spentOn(istDay(this.now()));
   }
 
+  /** Today's entries for one product, oldest first. */
+  today(product: Product): LedgerEntry[] {
+    const day = istDay(this.now());
+    return this.store.all().filter((entry) => entry.day === day && entry.product === product);
+  }
+
   balance(): number {
     return round(this.limits.startBalance - this.spentTotal());
   }

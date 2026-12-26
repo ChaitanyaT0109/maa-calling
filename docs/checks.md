@@ -2,6 +2,18 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 26 Dec 2026, afternoon: the operator who talks back, built but not yet switched on
+
+Checked with a scripted talk in mock mode, in focused headless Chrome on a local copy. No real talk has been made: the agent's key is not on any server yet, so nothing here says how the real agent behaves on the site.
+
+- Her page in Telugu on a phone: the dial first, the second button under it, nothing wider than the screen. The button is there in Hindi, Tamil, Kannada and English at tablet, laptop and wide sizes, and absent in Malayalam, which the agent does not speak.
+- Pressing it opened the talk: a clock counting to 2:00, lines from both sides as they came, and End. When the scripted talk ended by itself, her page said her word was on its way.
+- The family's Today page then showed her card marked "told to the operator, 9 s", her lines word for word in Telugu, and "Talked with Sarvam Voice Agents, read by 105B, weighed by Prism". The side column showed "Operator today: 0 of 10 minutes" (a scripted talk is not written in the ledger).
+- With the day's minutes set to 0 her page showed "The operator is resting today" with no button to start a talk.
+- With the one-minute guide open, the guide's bar and the new button do not cover each other.
+- Rules, by test: a sixth talk in a day is refused, a second talk on one line is refused, the next day starts at zero, a talk is written in the ledger at 120 seconds and Rs 7 under a hash of the line and never the line itself, a card can only be made from a talk this server started today on that line, and the day's credit cap stops a talk like any other charge.
+- Why Sarvam's SDK is a copy in `vendor/` and not an npm install: installing it added a 96 MB Node binary and two native audio modules to the project. The copy is the browser files only, version 0.0.42, with one Node-only branch removed.
+
 ## 26 Dec 2026, morning: what her card remembers
 
 Checked on real readings through Sarvam 105B, then on the screens of a local copy.

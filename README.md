@@ -47,7 +47,7 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 | Question | The short answer | Where to check it |
 |---|---|---|
-| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 245 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
+| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 259 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
 | Sarvam depth | Six products, each with one job on the main path. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, and Dictate tidies a spoken reply. The same 105B reading finds what she says she needs, and Prism also weighs every word sent to her, so nothing that asks her for money or a code is read aloud. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
 | Usefulness | The resolution is "call home more", and the app counts only that: real calls between two people, never minutes with the AI. She needs no app store, no typing, no sign-in and no English. | [Why](#why), and the Calls tab. |
 | Originality | It starts with the elder, where most tools start with the young person, and the AI's whole job is to get off the line. The model is the trunk-call operator: you leave word, and a time is kept. A promise to call is a booking slip, stamped "Line through" only when the real call is counted. | [A promise to call](#a-promise-to-call), the Calls tab, and the 1975 booking slip on the home page. |
@@ -55,17 +55,17 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 ## Where it stands
 
-Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, and a memory: her card can bring up something she said in an earlier message.
+Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, a memory (her card can bring up something she said in an earlier message), and the operator who talks back, built into her page and waiting for her key.
 
 The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
 
-A family of your own is live too: a one-minute set-up, one single-use link for her, and adding more people. Anyone who only wants to look uses a sample family (`lib/fixtures/family.ts`), each visitor on a private line. The operator who talks back exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is not yet connected to the site or to a phone line.
+A family of your own is live too: a one-minute set-up, one single-use link for her, and adding more people. Anyone who only wants to look uses a sample family (`lib/fixtures/family.ts`), each visitor on a private line. The operator who talks back exists as a Sarvam voice agent and has been through two typed test calls ([what they showed](prompts/operator-agent.md)); she is now built into her page as a second button, and is switched on once her key is set on the server. She is not on a phone line.
 
 Every claim here was checked by hand or by a script on the day it was written. The dated notes are in [docs/checks.md](docs/checks.md). This README is updated every day.
 
 ### What is next, in order
 
-1. **The operator who talks back**, on her page, as an extra beside the dial and never instead of it. It costs Rs 3.50 a minute, where everything else a family does costs about Rs 9 a month ([What a family costs](#what-a-family-costs)).
+1. **Switching the operator on.** She is built into her page ([how](#the-operator-who-talks-back)); what is left is the agent's key on the server and a few real talks to check her. She costs Rs 3.50 a minute, where everything else a family does costs about Rs 9 a month ([What a family costs](#what-a-family-costs)), so she is an extra beside the dial and never instead of it.
 
 ## Screens
 
@@ -115,7 +115,7 @@ Most tools here put an AI on the phone with the elder in place of the family. Ma
 
 ## How it works
 
-1. **Leave word with the operator.** The elder presses one dial and talks, in her own language. On the live site today the dial listens and carries her message. The operator who talks back, asks one warm question and offers to book a time is built as a Sarvam voice agent and is the next thing to be connected.
+1. **Leave word with the operator.** The elder presses one dial and talks, in her own language. On the live site today the dial listens and carries her message. The operator who talks back, asks one warm question and offers to book a time is a Sarvam voice agent. She is built into her page as a second way in, and waits only for her key to be switched on.
 2. **The call card.** The family gets her voice clip, her words in her script, a reading in their own language, three things to ask her about, and the time she is free.
 3. **Send word home.** You type a reply in your own words, or speak it and let Dictate take out the "um"s and false starts. It is put into her language by Mayura and read aloud by Bulbul, in a voice of that language. It waits on her screen with one large Listen button, and is marked as heard when it has played.
 4. **Sunday family radio.** A 90 second bulletin of the week's family news, performed aloud in each listener's language. The screen is designed and runs on a sample bulletin; writing and speaking a real one from the week's messages is still to come.
@@ -134,7 +134,7 @@ What is live today, and what is not:
 | Things she says she needs, found in her words and ticked off by the family | Live |
 | Memory: one thing she said in an earlier message, brought up on her next card | Live |
 | Word home that asks her for a code or for money is held back, and the sender told why | Live |
-| The operator who talks back | Built in Indus and tested in two typed calls; not yet on the site |
+| The operator who talks back | Built into her page as a second way in, with a daily limit, and checked end to end with a scripted talk. It switches on when the agent's key is set on the server. No real talk has been run through the site yet ([how it works](#the-operator-who-talks-back)) |
 | A phone number she can ring from any phone | Not yet |
 | The Sunday bulletin, heard | Live as a sample: a bulletin for the made-up family plays in five languages, performed by Sarvam's latest text-to-speech model |
 | The Sunday bulletin, written from the week's real messages | Not yet |
@@ -197,11 +197,11 @@ Six are used by features on the live site today. Each has one job, and none is t
 | Dictate | Turns a spoken reply into clean text before it is translated. Her own words never go through it: they stay as Saaras heard them | `lib/sarvam/dictate.ts`, `app/api/dictate` |
 | Bulbul | Reads the family's reply aloud to her, in a voice of her language. Performs the Sunday bulletin, with feelings such as "happy" or "whisper" written as directions to the voice | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts`, `scripts/bulletin.ts` |
 
-Built but not yet used by the site's code:
+Built into the site's code, and waiting for its key before it is switched on:
 
 | Product | State |
 |---|---|
-| Voice Agents | The operator exists as an agent in Indus, with five languages and a voice for each. Its prompt, settings and first test findings are in `prompts/operator-agent.md` |
+| Voice Agents | The operator is an agent in Indus, with five languages and a voice for each (`prompts/operator-agent.md`). Her page talks to her through Sarvam's own browser SDK, kept in `vendor/sarvam-voice-agents-sdk`; the key stays on the server (`app/api/operator/line`), and her side of the talk becomes the usual card (`app/api/operator/word`). Until the key is set, her page shows only the dial |
 
 Four were left out on purpose. Content Studio works by cloning a voice, and this project promises an elder that hers will never be cloned. Cowork is not something the app's code calls. Document AI and the open-weight models on Token Factory were weighed for this project and found no job that a family here needs done: a product is used only where it does something plain code and the six above cannot.
 
@@ -244,6 +244,19 @@ There is no new model in this and no extra call. Every reading already notes up 
 
 On 26 Dec this was run on real readings, six Telugu messages three times each. All 18 came back usable. "Call me on Sunday" remembered the knee 6 times of 6. "My knee is fine now" and "I went to the temple on Friday" each had a matching earlier fact; the reading still picked it 6 times of 6, and the rule dropped it every time. An earlier run had noted a temple visit she never mentioned; the rule about her own words was written for that, and a test holds it. The first wording of this field broke 7 readings of 12 (it asked for an empty answer, and the translations came back empty as well); the field is now a list that can simply be empty, and every reading language must be filled in. The sample family starts with three such facts, so the one-minute guide shows a remembered topic on its first card.
 
+## The operator who talks back
+
+Under her dial there is a second, smaller way in: a short talk with the operator, a Sarvam voice agent who asks who the word is for and when they should call. The dial stays first, because it is the cheap and simple one.
+
+- **The talk.** She hears the operator in her language, with both sides' words on the screen, a clock and one large End button. It runs two minutes at most. A line says plainly that she is talking to an AI, and that the talk is never counted as a call home.
+- **Afterwards.** Her side of the talk goes down the same path as a word left on the dial: the 105B reading, Prism, her needs, what her card remembers. The operator's lines are given to the reading as context only. The family's card is marked "told to the operator".
+- **The key stays on the server.** Sarvam's browser SDK asks this site, not Sarvam, for a line. `app/api/operator/line` checks who is asking, adds the key, and passes back a signed address that works once and for a short time. The sound then goes straight between her browser and Sarvam.
+- **A hard daily limit.** The person who runs the site sets the minutes she may talk in a day (10 here). A talk is written in the ledger at its full two minutes before a line is given out, because this server cannot see a talk end. So the limit can only err on the careful side: five talks a day, and one for each visitor. The day's credit cap and the reserve apply as well (`lib/rules/operator.ts`, `lib/operator/budget.ts`).
+- **When she cannot talk** (the minutes are used, the microphone is blocked, Sarvam cannot be reached) the button rests and says so, and the dial carries on as before.
+- **Only where she speaks the language.** The button appears in Telugu, Hindi, Tamil, Kannada and English, the five the agent was built for. Her page in the other six shows only the dial.
+
+What is checked and what is not, on 26 Dec: every screen and the whole path from talk to card were run with a scripted talk in mock mode, at four screen widths, and the rules have their own tests. No real talk has gone through the site yet. That needs the agent's key, and three things only a real talk can show: that Sarvam accepts a line asked for through this site's route, that a talk in a browser is billed like a phone call, and how the agent's own two minute limit ends a talk.
+
 ## What a family costs
 
 A family would use this every day, so each step is kept cheap. These are averages from this project's own ledger of real calls on 26 Dec. One credit is one rupee, before GST.
@@ -258,7 +271,7 @@ A family would use this every day, so each step is kept cheap. These are average
 | A promise to call | Bulbul reads a sentence made by rule | Rs 0.09 |
 | Speaking a reply, not typing it | Dictate | Rs 0.06 more |
 
-One word each way, every day, comes to about Rs 9 a month. That is also why the operator who talks back, at Rs 3.50 a minute, will be an extra and not the everyday path. The dial is.
+One word each way, every day, comes to about Rs 9 a month. That is also why the operator who talks back, at Rs 3.50 a minute, is an extra with a daily limit and not the everyday path. The dial is. One two-minute talk costs Rs 7, about as much as three weeks of dial messages both ways.
 
 ## Credits are guarded
 

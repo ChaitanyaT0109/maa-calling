@@ -170,9 +170,22 @@ Three things went wrong, and none of them showed in the pass mark:
 3. Never add "garu" or "ji" to the name of the caller's own child or grandchild.
 4. Answer in the language of the caller's latest reply.
 
+## Connecting her to the site (written 26 Dec 2026, not done yet)
+
+The site is ready for her: her page has a second button under the dial, and a talk becomes a card (README, "The operator who talks back"). Five things are left, in this order.
+
+1. In Indus, change three settings on the agent: longest call 2 minutes (it is 4), background sound off, and the four changes to the instructions listed above.
+2. Commit the agent. The site asks for the latest committed version; a draft has none.
+3. Make a key under Voice Agents, Settings, API Key. It is a different key from the one the speech and text APIs use.
+4. Set four values on the server, in `.env.local` and in the host's settings: `SARVAM_AGENT_KEY`, `SARVAM_AGENT_ORG`, `SARVAM_AGENT_WORKSPACE`, `SARVAM_AGENT_APP`. The last three are in the address of the agent's page in Indus. `OPERATOR_MINUTES_PER_DAY` is 10 unless set.
+5. Have real talks, a few, and read each card. A talk is Rs 3.50 a minute, rounded up.
+
+What only a real talk can show: whether Sarvam accepts a line asked for through the site's own route, whether a talk in a browser is billed like a phone call, how the two minute limit ends a talk, and whether she follows the caller's language now.
+
 ## Change log
 
 - 25 Dec 2026: version 1 written.
 - 25 Dec 2026: five languages (Telugu, Hindi, Tamil, Kannada, English), per-language voices, first line in each.
 - 25 Dec 2026: the app is now called Maa Calling. The operator introduces herself only as the family's AI operator, since the product name means nothing to the elder on the line.
 - 25 Dec 2026: built in Indus with Genie. Greeting translations replaced by hand. Two typed tests run; findings and the next four changes are written above.
+- 26 Dec 2026: the site can now talk to her (second button on her page, daily limit, talk to card). Not switched on: the steps are under "Connecting her to the site".
