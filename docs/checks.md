@@ -2,6 +2,13 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 26 Dec 2026, late night: every page at four widths
+
+- A script opened every page and sheet on a development copy with stand-in models, at 375, 768, 1280 and 1920 px: the home page, her dial in six languages, Today in five, Family, Calls, the radio, the set-up page, the page for a link that cannot be used, asking to join, a missing page, and the reply, call and promise sheets, a held word, a scripted talk with the operator and a paper read back. 112 views in all. For each it looked for sideways scroll, anything past an edge, cut text, things to press under 40 px tall on a phone, text under 11.5 px, and pictures that failed to load.
+- Found nothing sideways, past an edge, cut or broken. Found and fixed: on a phone, the header of the family pages ran 8 px into the page's margin (the language menu is now a globe on phones in every header); the radio's language chips, the two sample-paper links and "Set up your own" were 22 to 29 px tall and are now 40 or more; the "remembered" mark squeezed its line into four on a phone and now sits under it; and the page for a link that cannot be used logged a warning while it read its reason.
+- Left as designed: the labels on the booking slip and the feeling tags on the radio are 11.2 px capitals, and the logo in the header is 30 px tall.
+- Not covered by the script: how things look, which was judged by eye on a handful of the pictures it took, and a real phone in a real hand.
+
 ## 26 Dec 2026, night: the home page
 
 - Home page, 26 Dec evening: the top now has two doors (try the sample family, set up your family) and a drawing of the line from her house to a block of flats, and the page gained five things to try and the eight Sarvam products with one job each. Checked on a development copy with stand-in models at 375, 768, 1280 and 1920 px: no sideways scroll, two doors, five cards, eight products, nothing past the right edge. Each of the five cards was pressed on a phone-sized screen: the guide opened; the operator's button and Show a paper came into view and were marked; the reply sheet opened with a line asking for an OTP, Send answered "Not sent" (held by rule, no model called), and the sheet stayed closed afterwards; the promise button came into view. The same pass found the home page's header running 71 px past a 375 px phone screen, with the language menu cut off. On a phone the menu is now a globe, and the family link leaves the header below 420 px, where the page's own buttons lead there.
