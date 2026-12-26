@@ -7,6 +7,10 @@ const HELLO: Record<Period, string> = {
   night: "Good evening",
 };
 
+/** A thing's name as it reads in the middle of a sentence: no leading article, no capital. */
+const plain = (thing: string) =>
+  thing.replace(/^(the|a|an)\s+/i, "").replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase());
+
 /**
  * Interface text, English. This file is the master: its shape is the type
  * every other language must match (see lib/i18n/index.ts).
@@ -235,6 +239,46 @@ export const en = {
       `${name} will be told: "${sentence}" It is read aloud in ${language}.`,
     book: "Book it",
     notNow: "Not now",
+  },
+  needs: {
+    title: "Needed at home",
+    of: (name: string) => `${name} needs`,
+    saidToday: "from today's word",
+    saidYesterday: "from yesterday's word",
+    saidOn: (day: string) => `from a word on ${day}`,
+    tick: (thing: string) => `Taken care of: ${thing}`,
+    untick: (thing: string) => `Still needed: ${thing}`,
+    doneByYou: "Taken care of by you",
+    doneBy: (name: string) => `Taken care of by ${name}`,
+    done: "Taken care of",
+    tell: (name: string) => `Tell ${name}`,
+    tellText: (name: string, thing: string) =>
+      `${name}, don't worry about the ${plain(thing)}. I have taken care of it.`,
+    credit: "Heard by 105B in the same reading as the card. No extra call.",
+    failed: "That did not save. Please try again.",
+  },
+  held: {
+    title: "Not sent",
+    why: {
+      otp: "This mentions an OTP.",
+      pin: "This mentions a PIN.",
+      password: "This mentions a password.",
+      card: "This mentions card details.",
+      bank: "This mentions a bank account number.",
+      id: "This mentions an Aadhaar number.",
+      money: "This asks for money.",
+      secret: "This seems to ask for a code or bank details to be read out.",
+    },
+    rule: (name: string) =>
+      `The operator never carries talk of codes, PINs or bank details to ${name}, and never a request for money, whoever sends it. So a voice that asks ${name} for these is never ours.`,
+    instead: (name: string) => `If you need this from ${name}, call and ask yourself.`,
+    nothing: "Nothing was spoken or kept.",
+    by: {
+      rule: "Held by a rule in code, before any model was asked.",
+      prism: "Weighed by Sarvam Prism.",
+      caution: "The check could not finish, so this was held to be safe.",
+    },
+    change: "Change my words",
   },
   radio: {
     eyebrow: "Every Sunday",

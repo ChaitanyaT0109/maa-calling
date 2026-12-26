@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 
   // The rules are free, so they run before anything is paid for.
   const byRule = heldByRule(text);
-  if (byRule) return Response.json({ error: "held", why: byRule }, { status: 422 });
+  if (byRule) return Response.json({ error: "held", why: byRule, by: "rule" }, { status: 422 });
 
   try {
     const line = await openLineFor(who);
@@ -73,10 +73,10 @@ export async function POST(request: Request) {
       note: `reply to ${to.id}`,
     });
     const verdict = await weighing;
-    if (verdict.held) return Response.json({ error: "held", why: verdict.why }, { status: 422 });
+    if (verdict.held) return Response.json({ error: "held", why: verdict.why, by: verdict.by }, { status: 422 });
     // Her own language is checked too: the rules know it even when they do not know the writer's.
     const inHerWords = screenWordHome(spoken, { secret: 0, money: 0 });
-    if (inHerWords.held) return Response.json({ error: "held", why: inHerWords.why }, { status: 422 });
+    if (inHerWords.held) return Response.json({ error: "held", why: inHerWords.why, by: "rule" }, { status: 422 });
     // The reply is worth keeping even if it cannot be spoken just now. It is
     // read aloud the first time she presses Listen instead.
     let voice: Uint8Array | undefined;

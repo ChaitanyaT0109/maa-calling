@@ -28,6 +28,9 @@ export function CallCardActions({
   promised?: string;
 }) {
   const [open, setOpen] = useState<"connect" | "reply" | null>(null);
+  // A sheet that closes clears only itself: when one hands over to the other,
+  // the first one's closing must not shut the second.
+  const close = (which: "connect" | "reply") => () => setOpen((now) => (now === which ? null : now));
   const t = getStrings(lang);
   return (
     <>
@@ -52,7 +55,7 @@ export function CallCardActions({
       </div>
       <ConnectDialog
         open={open === "connect"}
-        onClose={() => setOpen(null)}
+        onClose={close("connect")}
         you={you}
         elder={from}
         word={word}
@@ -61,11 +64,12 @@ export function CallCardActions({
       />
       <ReplyDialog
         open={open === "reply"}
-        onClose={() => setOpen(null)}
+        onClose={close("reply")}
         you={you}
         elder={from}
         lang={lang}
         into={word.spokenLang ?? ownLang(from)}
+        onCall={() => setOpen("connect")}
       />
     </>
   );

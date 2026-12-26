@@ -42,16 +42,17 @@ export function Modal({
         if (event.target === ref.current) onClose();
       }}
     >
-      <div className="grain relative overflow-hidden rounded-[2rem] border border-line bg-card p-6 shadow-lift sm:p-8">
+      {/* On a short screen a tall sheet scrolls inside its frame instead of running off the bottom. */}
+      <div className="grain relative flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden rounded-[2rem] border border-line bg-card p-6 shadow-lift sm:p-8">
         <button
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-ink/5 hover:text-ink"
+          className="absolute right-4 top-4 z-10 flex size-10 items-center justify-center rounded-full bg-card/90 text-ink-soft transition-colors hover:bg-paper-deep hover:text-ink"
         >
           <CloseIcon size={20} />
         </button>
-        {open ? children : null}
+        <div className="-m-6 min-h-0 overflow-y-auto overscroll-contain p-6 sm:-m-8 sm:p-8">{open ? children : null}</div>
       </div>
     </dialog>
   );

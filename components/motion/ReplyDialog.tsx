@@ -5,15 +5,19 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Cord } from "@/components/brand/Cord";
 import { Avatar } from "@/components/family/Avatar";
 import { Button } from "@/components/ui/Button";
-import { CheckIcon, LetterIcon } from "@/components/ui/Icons";
+import { CheckIcon, LetterIcon, PhoneIcon, ShieldIcon } from "@/components/ui/Icons";
 import { nameIn } from "@/lib/domain/display";
 import type { Member } from "@/lib/domain/types";
 import { getStrings, speechInfo, type SpeechLang, type UiLang } from "@/lib/i18n";
+import type { HeldFor, Screening } from "@/lib/rules/scam";
 import { reportToTour } from "@/lib/tour/report";
 import { DictateButton } from "./DictateButton";
 import { Modal } from "./Modal";
 
-type Phase = "writing" | "sending" | "sent";
+type Phase = "writing" | "sending" | "sent" | "held";
+
+/** Why word was held back, as the route reports it. */
+type Held = { why: HeldFor; by: Extract<Screening, { held: true }>["by"] };
 
 interface ReplyProps {
   onClose: () => void;
@@ -22,6 +26,10 @@ interface ReplyProps {
   lang: UiLang;
   /** The language the elder will hear it in: the one she last spoke. */
   into: SpeechLang;
+  /** Words the box opens with, for the writer to change or send. */
+  startWith?: string;
+  /** Opens the call instead. Offered when word is held back, where the page has a call to offer. */
+  onCall?: () => void;
 }
 
 /**
@@ -50,10 +58,13 @@ function Reply({
   elder,
   lang,
   into,
+  startWith = "",
+  onCall,
 }: ReplyProps & { titleId: string }) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("writing");
-  const [text, setText] = useState("");
+  const [text, setText] = useState(startWith);
+  const [held, setHeld] = useState<Held | null>(null);
   const [spoken, setSpoken] = useState("");
   const [failed, setFailed] = useState(false);
   /** The text in the box came from speech, tidied by Dictate. */
@@ -78,12 +89,27 @@ function Reply({
     setFailed(false);
     setPhase("sending");
     const travel = new Promise((resolve) => setTimeout(resolve, 2400));
+    // A word that is held back is said so at once, with just time for the eye to follow.
+    const glance = new Promise((resolve) => setTimeout(resolve, 700));
     try {
       const response = await fetch("/api/replies", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ toId: elder.id, text, lang, into }),
       });
+      if (response.status === 422) {
+        const body = (await response.json().catch(() => null)) as { error?: string; why?: string; by?: string } | null;
+        if (body?.error === "held") {
+          await glance;
+          if (!open.current) return;
+          setHeld({
+            why: body.why && body.why in t.held.why ? (body.why as HeldFor) : "secret",
+            by: body.by === "rule" || body.by === "prism" ? body.by : "caution",
+          });
+          setPhase("held");
+          return;
+        }
+      }
       await travel;
       if (!open.current) return;
       if (!response.ok) throw new Error("not sent");
@@ -166,6 +192,47 @@ function Reply({
             >
               <LetterIcon size={20} />
               {t.reply.send}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {phase === "held" && held ? (
+        <div className="animate-rise">
+          <h2 id={titleId} className="mt-3 font-display text-2xl font-semibold tracking-tight">
+            {t.reply.title(elderName)}
+          </h2>
+          <p className="mt-4 rounded-2xl bg-paper-deep/70 p-4 font-display text-lg leading-8 text-ink-soft">{text}</p>
+          <div role="alert" className="mt-4 rounded-2xl border border-kumkum/25 bg-kumkum-tint/70 p-4">
+            <p className="flex items-center gap-2 font-semibold text-kumkum-deep">
+              <ShieldIcon size={20} />
+              {t.held.title}
+            </p>
+            <p className="mt-2 leading-7 text-ink">
+              {t.held.why[held.why]} {t.held.rule(elderName)}
+            </p>
+            <p className="mt-2 leading-7 text-ink-soft">{t.held.instead(elderName)}</p>
+            {/* Which part of the check held it, and that nothing went further. */}
+            <p className="mt-2 text-xs leading-5 text-ink-faint">
+              {t.held.by[held.by]} {t.held.nothing}
+            </p>
+          </div>
+          <div className="mt-5 flex flex-col gap-2">
+            {onCall ? (
+              <Button variant="call" size="lg" onClick={onCall}>
+                <PhoneIcon size={20} />
+                {t.card.call(elderName)}
+              </Button>
+            ) : null}
+            <Button
+              variant={onCall ? "quiet" : "outline"}
+              size="lg"
+              onClick={() => {
+                setHeld(null);
+                setPhase("writing");
+              }}
+            >
+              {t.held.change}
             </Button>
           </div>
         </div>

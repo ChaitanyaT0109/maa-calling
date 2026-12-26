@@ -72,12 +72,25 @@ describe("things she needs, kept and ticked", () => {
     expect("pastNeeds" in snapshot).toBe(false);
   });
 
-  it("puts what she just said first, and what was taken care of last", async () => {
-    await store.addNeeds("line-a", [need("rice", "2026-12-26T02:00:00.000Z"), need("drops", "2026-12-26T02:00:01.000Z")]);
-    expect(await store.markNeed("line-a", "rice", { done: true, byId: "karthik", at: now })).toBe(true);
-    const snapshot = await store.snapshot("line-a", now);
-    expect(snapshot.needs.map((item) => item.id)).toEqual(["drops", "n-sample-1", "n-sample-2", "rice"]);
-    expect(snapshot.needs.at(-1)).toMatchObject({ doneBy: "karthik", doneAt: now.toISOString() });
+  it("puts her newest word first, in the order she said things, and a tick moves nothing", async () => {
+    const said = "2026-12-26T02:00:00.000Z";
+    await store.addNeeds("line-a", [need("w-1-n1", said), need("w-1-n2", said)]);
+    const before = (await store.snapshot("line-a", now)).needs.map((item) => item.id);
+    expect(before).toEqual(["w-1-n1", "w-1-n2", "n-sample-1", "n-sample-2"]);
+    expect(await store.markNeed("line-a", "w-1-n1", { done: true, byId: "karthik", at: now })).toBe(true);
+    const after = await store.snapshot("line-a", now);
+    expect(after.needs.map((item) => item.id)).toEqual(before);
+    expect(after.needs[0]).toMatchObject({ doneBy: "karthik", doneAt: now.toISOString() });
+  });
+
+  it("when there are more than the page shows, drops what is done before what is still needed", async () => {
+    const many = Array.from({ length: 9 }, (_, index) => need(`w-2-n${index + 1}`, `2026-12-26T03:00:0${index}.000Z`));
+    await store.addNeeds("line-a", many);
+    await store.markNeed("line-a", "w-2-n9", { done: true, byId: "karthik", at: now });
+    const ids = (await store.snapshot("line-a", now)).needs.map((item) => item.id);
+    expect(ids).toHaveLength(8);
+    expect(ids).not.toContain("w-2-n9");
+    expect(ids).toContain("w-2-n1");
   });
 
   it("can untick, and says no for a need that is not on the line", async () => {

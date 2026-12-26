@@ -442,7 +442,7 @@ export const family: FamilySnapshot = {
       fromId: "amma",
       daysAgo: 1,
       text: {
-        en: "Ointment for her knee",
+        en: "Knee ointment",
         hi: "घुटने का मरहम",
         te: "మోకాలి నొప్పికి మందు",
         ta: "முழங்கால் வலிக்கு மருந்து",
@@ -456,9 +456,9 @@ export const family: FamilySnapshot = {
       text: {
         en: "New reading glasses",
         hi: "पढ़ने का नया चश्मा",
-        te: "కొత్త చదువు కళ్ళద్దాలు",
-        ta: "புதிய படிக்கும் கண்ணாடி",
-        kn: "ಹೊಸ ಓದುವ ಕನ್ನಡಕ",
+        te: "చదవడానికి కొత్త కళ్ళద్దాలు",
+        ta: "படிப்பதற்குப் புதிய கண்ணாடி",
+        kn: "ಓದಲು ಹೊಸ ಕನ್ನಡಕ",
       },
     },
   ],

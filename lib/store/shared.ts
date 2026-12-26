@@ -311,23 +311,22 @@ export function buildSnapshot(data: FamilyData, now: Date, base: FamilySnapshot 
       ...(need.wordId ? { wordId: need.wordId } : {}),
       ...(need.doneAt ? { doneAt: need.doneAt, doneBy: need.doneBy } : {}),
     }))
-    // What still needs doing comes first, newest first; then what was done, most recent first.
-    .sort((a, b) =>
-      a.doneAt && b.doneAt
-        ? b.doneAt.localeCompare(a.doneAt)
-        : a.doneAt
-          ? 1
-          : b.doneAt
-            ? -1
-            : b.at.localeCompare(a.at),
-    );
+    // Newest word first, and within one word the order she said them. A tick
+    // never moves a need, so the list does not jump under a finger.
+    .sort((a, b) => b.at.localeCompare(a.at) || a.id.localeCompare(b.id));
+  // When there are more than the page shows, what still needs doing is kept first.
+  const shown = new Set(
+    [...needs.filter((need) => !need.doneAt), ...needs.filter((need) => need.doneAt)]
+      .slice(0, NEEDS_SHOWN)
+      .map((need) => need.id),
+  );
   const frame = { ...base };
   delete frame.pastCalls;
   delete frame.pastPromises;
   delete frame.pastNeeds;
   return {
     ...frame,
-    needs: [...needs, ...base.needs].slice(0, NEEDS_SHOWN),
+    needs: [...needs.filter((need) => shown.has(need.id)), ...base.needs],
     slips: [...allSlips, ...base.slips].slice(0, SLIP_RULES.shown),
     keptInARow: keptInARow(allSlips),
     words: [...fresh, ...base.words],

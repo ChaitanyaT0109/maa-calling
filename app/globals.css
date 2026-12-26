@@ -614,6 +614,34 @@ html[data-tour] .toast {
   }
 }
 
+/* A need taken care of: the box fills with a small pop and a line draws through its name, once. */
+.need-struck,
+.need-strike {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 56% / 100% 1.5px;
+}
+.need-strike {
+  animation: need-strike 0.45s ease-out 0.4s both;
+}
+@keyframes need-strike {
+  from {
+    background-size: 0% 1.5px;
+  }
+  to {
+    background-size: 100% 1.5px;
+  }
+}
+.need-pop {
+  animation: need-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@keyframes need-pop {
+  from {
+    transform: scale(0.7);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 /* A telephone at rest: now and then the receiver stirs, as if about to ring. */
 .quiet-ring {
   transform-box: fill-box;
@@ -837,6 +865,8 @@ html[data-opened] .opening {
     transition: none;
   }
   .tick-draw,
+  .need-strike,
+  .need-pop,
   .quiet-ring,
   .slip-thump,
   .slip-typed {

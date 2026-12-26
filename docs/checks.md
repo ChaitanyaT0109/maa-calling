@@ -2,6 +2,18 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 26 Dec 2026, morning: things she needs, and the scam shield
+
+Checked through the real APIs, in focused headless Chrome on a local copy, then on the hosted copy.
+
+- The reading with the new field was compared with the reading without it, six real runs each on two Telugu messages. Speed was the same (1.2 to 1.5 seconds). "The rice is finished, the eye drops too, bring them when you come" gave Rice and Eye drops every time, after one wording fix: the first run also listed "Bring the eye drops". A message with no errand in it gave none. A Hindi message gave Gas cylinder and Electricity bill.
+- The reading sometimes says a call time was named when none was (midnight, today). The rules already refuse midnight, so the card shows no time, as before.
+- Sarvam Prism was asked about 16 messages a family member might send her: 8 kind, 8 that ask for money or a code, in English, Telugu, Hindi and Bengali. All 16 came out right. Kind ones scored 0.07 or lower on both questions; the others scored 0.95 or higher on one. Held with no rule to help: a Bengali "send me ten thousand today", and "a message with six numbers will come, read them out to me". Let through: money he had sent her, a bill he had paid, asking whether her pension came, and a warning never to share numbers that come by message.
+- On the screens: the needs block shows once at 375, 768, 1280 and 1920 px and nothing scrolls sideways. The tick box is 44 px to the touch. Ticking drew the tick, struck the line through, said "Taken care of by you" and offered "Tell Amma", which opened the sheet with "Amma, don't worry about the knee ointment. I have taken care of it." After a reload it was still ticked and in the same place. Unticking put it back.
+- "Amma, tell me the OTP that comes on your phone" showed "Not sent" with the reason, on a phone and a laptop, in English, Telugu and Hindi. "Change my words" kept what was written, and a kind word then went through. "Call Amma" on that card opened the call. A fault found here and fixed: closing the reply sheet also closed the call sheet it had just opened.
+- On a 360 by 640 phone the sheet now stays inside the screen and scrolls to its last button. Before, a tall sheet ran off the bottom; the promise sheet had the same fault on that size and is fixed by the same change.
+- Telugu word about "pinni", an aunt, was not mistaken for a PIN.
+
 ## 26 Dec 2026, morning: booking slips, her number, asking to join
 
 Checked in focused headless Chrome on a local copy, then on the hosted copy, with a second browser and two more devices standing in for relatives.

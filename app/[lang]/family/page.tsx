@@ -8,6 +8,7 @@ import { BookingSlip } from "@/components/family/BookingSlip";
 import { CallCard } from "@/components/family/CallCard";
 import { FamilyRing } from "@/components/family/FamilyRing";
 import { LiveWords } from "@/components/family/LiveWords";
+import { NeedsList, type NeedGroup } from "@/components/family/NeedsList";
 import { SlipActions } from "@/components/family/SlipActions";
 import { WeekBlock } from "@/components/family/WeekBlock";
 import { WordBack } from "@/components/family/WordBack";
@@ -20,7 +21,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/Icons";
 import { VoiceNote } from "@/components/voice/VoiceNote";
 import { nameIn, ownLang, ownScriptName } from "@/lib/domain/display";
-import { periodNow, whenLabel } from "@/lib/domain/when";
+import { dayLabel, daysFromToday, periodNow, whenLabel } from "@/lib/domain/when";
 import { lineFor, whoIs } from "@/lib/auth/session";
 import { may } from "@/lib/auth/who";
 import { familyFor } from "@/lib/family/resolve";
@@ -100,6 +101,38 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
     nextSlip && latest && nextSlip.toId === latestFrom.id
       ? whenLabel(new Date(nextSlip.at), now, lang, { today: t.slip.today, tomorrow: t.slip.tomorrow })
       : undefined;
+  // What she has said she needs, under each elder's name, in the order she said them.
+  const saidWhen = (at: Date) => {
+    const days = daysFromToday(at, now);
+    return days === 0 ? t.needs.saidToday : days === -1 ? t.needs.saidYesterday : t.needs.saidOn(dayLabel(at, lang));
+  };
+  const needGroups: NeedGroup[] = view.elders
+    .map((elder) => {
+      const own = ownLang(elder);
+      return {
+        elder,
+        rows: family.needs
+          .filter((need) => need.fromId === elder.id)
+          .map((need) => {
+            const by = need.doneBy ? view.byId(need.doneBy) : undefined;
+            return {
+              id: need.id,
+              thing: need.text[lang],
+              own: own === lang ? undefined : need.text[own],
+              said: saidWhen(new Date(need.at)),
+              done: Boolean(need.doneAt),
+              doneLabel: !need.doneAt
+                ? undefined
+                : need.doneBy === family.you.id
+                  ? t.needs.doneByYou
+                  : by
+                    ? t.needs.doneBy(nameIn(by, lang))
+                    : t.needs.done,
+            };
+          }),
+      };
+    })
+    .filter((group) => group.rows.length > 0);
   const nextCallBlock = nextCall ? (
     <section aria-labelledby="next-call">
       <h2 id="next-call" className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">
@@ -178,6 +211,7 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
             )}
 
             {/* On a phone these sit under her card; on a laptop they move to the side column. */}
+            <NeedsList groups={needGroups} you={family.you} lang={lang} className="animate-rise lg:hidden" />
             {nextCallBlock ? <div className="lg:hidden">{nextCallBlock}</div> : null}
             {wordBack ? <WordBack {...wordBack} className="animate-rise lg:hidden" /> : null}
 
@@ -248,6 +282,8 @@ async function Family({ params }: Pick<PageProps<"/[lang]/family">, "params">) {
 
           <aside className="space-y-6">
             <WeekBlock week={family.week} lang={lang} />
+
+            <NeedsList groups={needGroups} you={family.you} lang={lang} className="hidden animate-rise lg:block" />
 
             {nextCallBlock ? <div className="hidden lg:block">{nextCallBlock}</div> : null}
 
