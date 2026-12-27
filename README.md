@@ -10,7 +10,7 @@ Before STD, Indian families booked a trunk call through an operator and waited t
 
 Built for the Sarvam Year-End Hackathon (25 to 29 Dec 2026), track: **Call Family More**.
 
-**Watch it: [the demo video, 1 minute 33 seconds](https://drive.google.com/file/d/1_eHlQfo-bNb0w6Q3YNDhlKPWMKftU0Gy/view)**. Recorded on the live site: she speaks, the card arrives, he calls and replies, she hears it, and the family radio plays. The narrator is Sarvam's own text to speech. The family is made up and Amma's voice is a sample.
+**Watch it: [the demo video, 2 minutes 37 seconds](https://drive.google.com/file/d/1_eHlQfo-bNb0w6Q3YNDhlKPWMKftU0Gy/view)**. Recorded on the live site on 27 Dec: she speaks, the card arrives, he promises a time, calls and replies, a message asking for an OTP is held, a bill is read to her, she talks with the operator, and the family radio plays. The talk with the operator is a real one, shown in part; the scene about memory was recorded separately and joined in. The narrator is Sarvam's own text to speech. The family is made up, and Amma's voice and the caller in the talk are samples.
 
 **Try it: [maa-calling.vercel.app](https://maa-calling.vercel.app)**. The home page plays the whole loop by itself in sixteen seconds. Then press **Try the sample family, 1 minute** ([direct link](https://maa-calling.vercel.app/en/call/amma?tour=1)): a guide at the foot of the real screens walks you through it in four steps. Under it, the home page has five things to try, each a link straight to its real screen: the whole loop, [talk to the operator](https://maa-calling.vercel.app/en/call/amma#operator), [show a paper](https://maa-calling.vercel.app/en/call/amma#paper), [try to ask her for an OTP](https://maa-calling.vercel.app/en/family#try-otp) and [promise a call](https://maa-calling.vercel.app/en/family#promise).
 
@@ -83,7 +83,6 @@ Every claim here was checked by hand or by a script on the day it was written. T
 
 1. **A real person on a real phone.** Everything so far was checked with recorded voices and made-up papers. The next check is the author's own mother, on her own phone.
 2. **A privacy page.** Google sign-in is live, and an account other than the owner's has signed in with it. Its app is still in what Google calls Testing; moving it on needs a privacy page on this site, which is not written yet. Starting on the device, with no sign-in, is open to everyone either way.
-3. **A new demo video.** The one above was recorded on day 1, before promises, needs, papers and the operator.
 
 ## Screens
 

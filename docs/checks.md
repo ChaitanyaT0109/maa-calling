@@ -2,6 +2,15 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 27 Dec 2026: a second demo video
+
+- Recorded on the hosted copy by a script that drives a browser: twelve scenes, 2 minutes 37 seconds. It replaces the day 1 video at the same link.
+- The talk with the operator in it is a real one, in Telugu, 86 seconds long, with a recorded caller in place of a microphone. The film keeps about 20 seconds of it: the greeting, her first line and the answer. The card it made is shown as it arrived.
+- The reading of the sample bill is cut short in the film; the full reading ran 19 seconds.
+- The scene about memory comes from a second recording, joined in. After a talk, the Today page shows the talk's card, which had no "remembered" mark, so that scene shows the sample family without the talk.
+- Each narration line was heard back by Saaras and matched its text. Frames from every scene and the sound levels were checked. The finished film was not listened to by the person who cut it before it was handed over.
+- After the upload, the public link returned a file of the same size as the new film, byte for byte in length (19,657,828).
+
 ## 27 Dec 2026: two doors on the set-up page
 
 - Before any Google key was made, the cost was checked: Google's pages name no charge for a project, a sign-in screen or a sign-in key, the priced product (Identity Platform) is a different one that this app does not use, and the author's Google account has no billing account at all. The app speaks to Google in two places only, to sign someone in and to confirm it, and asks for a name and nothing else.
