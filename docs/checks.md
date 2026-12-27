@@ -2,6 +2,14 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 27 Dec 2026: two doors on the set-up page
+
+- Before any Google key was made, the cost was checked: Google's pages name no charge for a project, a sign-in screen or a sign-in key, the priced product (Identity Platform) is a different one that this app does not use, and the author's Google account has no billing account at all. The app speaks to Google in two places only, to sign someone in and to confirm it, and asks for a name and nothing else.
+- The same reading showed something an earlier note here got wrong: no review is needed for an app that asks only for a name, but Google shows the app's own name on its sign-in screen only after a small check that wants an address the developer owns and a privacy page on it. This site has neither yet.
+- So the set-up page keeps both doors when Google is on: "Continue with Google", and under it "Start on this device" with no sign-in. Until now the second was refused as soon as Google was switched on. Checked on a development copy at 375 and 1280 px in both states, with stand-in values for the Google keys: both doors show when Google is on, only the second when it is off, and "Start on this device" leads to the next step either way.
+- One line on that page said "You can delete everything". Deleting a family is not built, so the line now says only what is true: her voice and words stay inside the family.
+- Not checked: a real sign-in with Google, which needs the keys.
+
 ## 26 Dec 2026, night: the operator in English, on the hosted copy
 
 - A fifth real talk, the first in English, with a recorded caller made by the computer's own voice (no Sarvam call). It used the day's last two minutes: the count went from 8 to 10 of 10 and her button then rested, as it should.

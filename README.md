@@ -71,7 +71,7 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 ## Where it stands
 
-Day 2 of 5 (26 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, a memory (her card can bring up something she said in an earlier message), Show a paper (she photographs a bill and hears what it says), the operator who talks back, live on her page, and a home page that leads straight to each of these.
+Day 3 of 5 (27 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, a memory (her card can bring up something she said in an earlier message), Show a paper (she photographs a bill and hears what it says), the operator who talks back, live on her page, and a home page that leads straight to each of these.
 
 The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
 
@@ -82,7 +82,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 ### What is next, in order
 
 1. **A real person on a real phone.** Everything so far was checked with recorded voices and made-up papers. The next check is the author's own mother, on her own phone.
-2. **Google sign-in on the hosted copy.** It is built and tested, and waits for its keys there. Until then a family starts on the device it is set up on.
+2. **Google sign-in on the hosted copy.** It is built and tested, and waits for its keys there. Until then a family starts on the device it is set up on. Once the keys are set both doors stay open: Google, or starting on the device with no sign-in.
 3. **A new demo video.** The one above was recorded on day 1, before promises, needs, papers and the operator.
 
 ## Screens
@@ -349,7 +349,7 @@ To share a sample line between two devices, open `/join/<code>` on both, with an
 
 A real family holds a mother's voice, so who gets in was decided before any screen was drawn.
 
-- **One person signs in, with Google.** Only `openid profile` is asked for: no email is requested, so none can be stored. What is kept is a one-way hash of Google's id for the account and a first name. The flow uses `state`, a `nonce` and PKCE (`lib/auth/google.ts`). Where the Google keys are not set, the set-up page offers "Start on this device" instead, and says that the device then holds the only way in.
+- **One person signs in, with Google.** Only `openid profile` is asked for: no email is requested, so none can be stored. What is kept is a one-way hash of Google's id for the account and a first name. The flow uses `state`, a `nonce` and PKCE (`lib/auth/google.ts`). Under it the set-up page offers "Start on this device", with no sign-in at all, so that trying a family of your own asks nothing of anyone; it says plainly that the device then holds the only way in, and that Google is the one to use for a family you mean to keep. Where the Google keys are not set, that is the only door.
 - **Everyone else gets a link, and elders never sign in.** Her link opens straight to her dial in her language. It seats one device, once, lasts 7 days, and a newer link cancels it. The secret in it is swapped for a session at once and the browser is sent to a clean address with no referrer. She will tap the same WhatsApp message every day, so a used link still opens her dial on the phone that used it.
 - **No password, no OTP, anywhere.** That is the product's own promise to elders, kept for everyone.
 - **Secrets are never stored.** A session and an invite are 128 random bits; the database holds only their SHA-256 hash (`lib/auth/tokens.ts`). Cookies are httpOnly, Secure and SameSite=Lax.

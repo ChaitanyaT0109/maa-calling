@@ -1,18 +1,17 @@
 /**
  * Starts setting a family up on this device without Google.
  *
- * Only offered where Google sign-in has not been switched on (local work, or
- * a copy of the site without the keys). The device then holds the only way
- * in, so this is the fallback and not the front door.
+ * It is the second door on the set-up page, and the only one where Google
+ * sign-in has not been switched on. The device then holds the only way in,
+ * and the page says so before anyone presses it. Someone who only wants to
+ * try a family of their own should not have to sign in anywhere to do it.
  */
-import { googleConfig } from "@/lib/auth/google";
 import { deviceLabel, sameOrigin, startSession, whoIs } from "@/lib/auth/session";
 import { getPeople } from "@/lib/people";
 import { familiesReady } from "@/lib/people/ready";
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return Response.json({ error: "not_allowed" }, { status: 403 });
-  if (googleConfig()) return Response.json({ error: "use_google" }, { status: 400 });
   if (!(await familiesReady())) return Response.json({ error: "not_open" }, { status: 503 });
   const who = await whoIs();
   if (who.kind !== "visitor") return Response.json({ ok: true });

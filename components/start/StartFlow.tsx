@@ -114,7 +114,7 @@ function Promises() {
         "We never ask for a password or an OTP, from you or from her.",
         "We keep your first name. We do not keep your email.",
         "Elders never sign in. She gets one link that opens her dial.",
-        "Her voice and words stay inside your family. You can delete everything.",
+        "Her voice and words stay inside your family. No one outside it can open them.",
       ].map((line) => (
         <li key={line} className="flex gap-3">
           <ShieldIcon size={20} className="mt-1 shrink-0 text-leaf" />
@@ -174,27 +174,36 @@ function SignIn({ google, problem, onDone }: { google: boolean; problem?: string
             Google tells us it is you and your first name. Nothing else is asked for or kept.
           </p>
         </div>
-      ) : (
-        <div className="mt-8 max-w-md">
-          <label className="block text-sm font-semibold text-ink">
-            Your first name
-            <input className={field} value={name} onChange={(event) => setName(event.target.value)} maxLength={40} autoComplete="given-name" placeholder="Karthik" />
-          </label>
-          <div className="mt-5">
-            <Button variant="solid" size="lg" onClick={startHere} disabled={busy}>
-              Start on this device
-            </Button>
-          </div>
-          <p className="mt-4 text-sm leading-6 text-ink-faint">
-            Google sign-in is not switched on here, so this device will hold the only way in to your family.
-          </p>
-          {failed ? (
-            <p role="alert" className="mt-3 text-sm text-kumkum-deep">
-              That did not go through. Please try once more.
-            </p>
-          ) : null}
+      ) : null}
+      {/* The second door, and the only one where Google sign-in is not switched on. */}
+      {google ? (
+        <p className="mt-9 flex max-w-md items-center gap-3 text-sm font-medium text-ink-faint">
+          <span aria-hidden="true" className="h-px flex-1 bg-line" />
+          or, without signing in
+          <span aria-hidden="true" className="h-px flex-1 bg-line" />
+        </p>
+      ) : null}
+      <div className={`${google ? "mt-6" : "mt-8"} max-w-md`}>
+        <label className="block text-sm font-semibold text-ink">
+          Your first name
+          <input className={field} value={name} onChange={(event) => setName(event.target.value)} maxLength={40} autoComplete="given-name" placeholder="Karthik" />
+        </label>
+        <div className="mt-5">
+          <Button variant={google ? "outline" : "solid"} size="lg" onClick={startHere} disabled={busy}>
+            Start on this device
+          </Button>
         </div>
-      )}
+        <p className="mt-4 text-sm leading-6 text-ink-faint">
+          {google
+            ? "This device will then hold the only way in to your family. That is fine for trying it out. For a family you mean to keep, use Google."
+            : "Google sign-in is not switched on here, so this device will hold the only way in to your family."}
+        </p>
+        {failed ? (
+          <p role="alert" className="mt-3 text-sm text-kumkum-deep">
+            That did not go through. Please try once more.
+          </p>
+        ) : null}
+      </div>
     </Shell>
   );
 }
