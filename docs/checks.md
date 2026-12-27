@@ -8,7 +8,7 @@ Every claim in the README was checked by hand or by a script on the day it was w
 - The talk with the operator in it is a real one, in Telugu, 86 seconds long, with a recorded caller in place of a microphone. The film keeps about 20 seconds of it: the greeting, her first line and the answer. The card it made is shown as it arrived.
 - The reading of the sample bill is cut short in the film; the full reading ran 19 seconds.
 - The scene about memory comes from a second recording, joined in. After a talk, the Today page shows the talk's card, which had no "remembered" mark, so that scene shows the sample family without the talk.
-- Each narration line was heard back by Saaras and matched its text. Frames from every scene and the sound levels were checked. The finished film was not listened to by the person who cut it before it was handed over.
+- Each narration line was heard back by Saaras and came back with the same words, apart from spelling and capitals ("Ma Calling" for "Maa Calling"). Frames from every scene and the sound levels were checked. The finished film was not listened to by the person who cut it before it was handed over.
 - After the upload, the public link returned a file of the same size as the new film, byte for byte in length (19,657,828).
 
 ## 27 Dec 2026: two doors on the set-up page
