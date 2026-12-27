@@ -82,7 +82,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 ### What is next, in order
 
 1. **A real person on a real phone.** Everything so far was checked with recorded voices and made-up papers. The next check is the author's own mother, on her own phone.
-2. **A privacy page.** Google sign-in is live, but its app is still in what Google calls Testing. Moving it on needs a privacy page on this site, which is not written yet. Starting on the device, with no sign-in, is open to everyone meanwhile.
+2. **A privacy page.** Google sign-in is live, and an account other than the owner's has signed in with it. Its app is still in what Google calls Testing; moving it on needs a privacy page on this site, which is not written yet. Starting on the device, with no sign-in, is open to everyone either way.
 3. **A new demo video.** The one above was recorded on day 1, before promises, needs, papers and the operator.
 
 ## Screens
