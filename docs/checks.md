@@ -8,7 +8,9 @@ Every claim in the README was checked by hand or by a script on the day it was w
 - The same reading showed something an earlier note here got wrong: no review is needed for an app that asks only for a name, but Google shows the app's own name on its sign-in screen only after a small check that wants an address the developer owns and a privacy page on it. This site has neither yet.
 - So the set-up page keeps both doors when Google is on: "Continue with Google", and under it "Start on this device" with no sign-in. Until now the second was refused as soon as Google was switched on. Checked on a development copy at 375 and 1280 px in both states, with stand-in values for the Google keys: both doors show when Google is on, only the second when it is off, and "Start on this device" leads to the next step either way.
 - One line on that page said "You can delete everything". Deleting a family is not built, so the line now says only what is true: her voice and words stay inside the family.
-- Not checked: a real sign-in with Google, which needs the keys.
+- Later that morning the keys were made and set on the hosted copy. The sign-in address then sent the browser to Google with this site's return address, the scope "openid profile", a state, a nonce and a PKCE challenge, and Google answered with its sign-in page naming "Maa Calling", with no mismatch or blocked error.
+- The first real sign-in followed: the site's records show one account signed in with Google at 8:58 AM, a family made by it 22 seconds later, and her link opened 14 seconds after that. What is kept for it is a 64-character hash and a first name.
+- The Google app is still in Google's "Testing" state. Its "Publish" button asks for a home page and a privacy page first, and this site has no privacy page. The author reports that a Google account other than the owner's got in; the site's records show one Google account in all, so that is not confirmed from here.
 
 ## 26 Dec 2026, night: the operator in English, on the hosted copy
 

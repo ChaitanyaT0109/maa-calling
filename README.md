@@ -82,7 +82,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 ### What is next, in order
 
 1. **A real person on a real phone.** Everything so far was checked with recorded voices and made-up papers. The next check is the author's own mother, on her own phone.
-2. **Google sign-in on the hosted copy.** It is built and tested, and waits for its keys there. Until then a family starts on the device it is set up on. Once the keys are set both doors stay open: Google, or starting on the device with no sign-in.
+2. **A privacy page.** Google sign-in is live, but its app is still in what Google calls Testing. Moving it on needs a privacy page on this site, which is not written yet. Starting on the device, with no sign-in, is open to everyone meanwhile.
 3. **A new demo video.** The one above was recorded on day 1, before promises, needs, papers and the operator.
 
 ## Screens
@@ -157,7 +157,7 @@ What is live today, and what is not:
 | A phone number she can ring from any phone | Not yet |
 | The Sunday bulletin, heard | Live as a sample: a bulletin for the made-up family plays in five languages, performed by Sarvam's latest text-to-speech model |
 | The Sunday bulletin, written from the week's real messages | Not yet |
-| A family of your own | Live: a one-minute set-up at `/start`, one single-use link for her, and adding more people. On the hosted copy a family starts on the device it is set up on; Google sign-in is built and waits for its keys there |
+| A family of your own | Live: a one-minute set-up at `/start`, one single-use link for her, and adding more people. The one who sets it up signs in with Google, or starts on the device with no sign-in at all |
 
 The dashboard counts real calls between people, not minutes spent with the AI.
 
@@ -360,7 +360,7 @@ A real family holds a mother's voice, so who gets in was decided before any scre
 - **Requests that change something** must come from this site's own pages (`sameOrigin` in `lib/auth/session.ts`).
 - **A link that cannot be used says why** in plain words (`/link/used`, `expired`, `cancelled`, `unknown`), and reminds whoever opened it that nobody here asks for an OTP, a PIN or money.
 
-Checked on 25 Dec with three separate browsers on a local copy: her link let her phone in and sent a second phone to "already used"; her phone was refused the family pages, the family's words and every managing route; a stranger and a forged cookie saw nothing; a request from another site was refused. Not yet built: removing a device from a list, and deleting a family.
+Checked on 27 Dec on the hosted copy: the first real sign-in with Google came back to the set-up page, and a family was made 22 seconds later. The request asks Google for a name and nothing else, and carries `state`, a `nonce` and a PKCE challenge. Checked on 25 Dec with three separate browsers on a local copy: her link let her phone in and sent a second phone to "already used"; her phone was refused the family pages, the family's words and every managing route; a stranger and a forged cookie saw nothing; a request from another site was refused. Not yet built: removing a device from a list, and deleting a family.
 
 ## Run it
 
