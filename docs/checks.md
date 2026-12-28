@@ -8,6 +8,7 @@ Every claim in the README was checked by hand or by a script on the day it was w
 - In that small trial 105B began the English reading of the Hindi message with "Amma," where she had said "बेटा"; the three open models wrote "Beta,". One message is not a finding, only something to watch.
 - One real reading was then made through the app's own code with the second reader: a Telugu message with a time and a bill to pay. Correct English, the right time (tomorrow, 7 in the evening), "the electricity bill" named as a need, 4.5 seconds, 2,212 tokens, 0.107 credits in the ledger under Token Factory.
 - Not checked: the second reader taking over on the hosted copy after a real failure of 105B. That cannot be forced from outside. Tests cover it with made-up readings: it is not asked when 105B's reading is usable, it reads when 105B's is not and the card says so, and when neither can be used the message is refused.
+- After the deploy: the home page shows nine tiles at 375, 768, 1280 and 1920 px with nothing off the edge (3 columns on a laptop, 2 on a tablet, 1 on a phone), and a real Telugu message left on the hosted dial still became a card, read by 105B as before.
 - The trial calls to the open models were made outside the ledger: about 1 credit, estimated from their token counts.
 
 ## 28 Dec 2026: morning check
