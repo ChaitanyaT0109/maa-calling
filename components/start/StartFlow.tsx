@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DialMark } from "@/components/brand/DialMark";
@@ -108,6 +109,23 @@ function Shell({
 }
 
 function Promises() {
+  return (
+    <>
+      <PromiseList />
+      <p className="mt-4 text-center text-sm text-ink-faint">
+        What is kept, who handles it and how to have it deleted:{" "}
+        <Link
+          href="/privacy"
+          className="inline-flex min-h-10 items-center font-semibold text-ink-soft underline underline-offset-4 hover:text-ink"
+        >
+          Privacy Policy
+        </Link>
+      </p>
+    </>
+  );
+}
+
+function PromiseList() {
   return (
     <ul className="space-y-3 rounded-card border border-line bg-card p-6 text-[0.95rem] leading-7 text-ink-soft shadow-card">
       {[

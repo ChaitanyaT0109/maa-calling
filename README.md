@@ -82,7 +82,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 ### What is next, in order
 
 1. **A real person on a real phone.** Everything so far was checked with recorded voices and made-up papers. The next check is the author's own mother, on her own phone.
-2. **A privacy page.** Google sign-in is live, and an account other than the owner's has signed in with it. Its app is still in what Google calls Testing; moving it on needs a privacy page on this site, which is not written yet. Starting on the device, with no sign-in, is open to everyone either way.
+2. **Deleting a family, and clearing out sample messages.** Writing the [privacy policy](https://maa-calling.vercel.app/privacy) on 28 Dec showed what is missing: nothing can be deleted except by hand, and what a visitor leaves on the sample family is never cleared. The policy says so plainly. It also says what is not yet confirmed: the period Sarvam keeps its copies for, and whether Sarvam may use them to improve its models, both of which are settings in the Sarvam account.
 
 ## Screens
 
@@ -93,6 +93,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 | `/en/call/amma` | The elder | One rotary dial. It opens in English and can be put in her language. Under the dial: Show a paper, and the operator who talks back |
 | `/en/radio` | Everyone | The Sunday bulletin, read aloud in five languages (a sample for now) |
 | `/start` | Someone setting their family up | Three steps: sign in, add her, send her link |
+| `/privacy` | Anyone | The privacy policy: 16 sections on what is collected, why, who handles it and where, how long it is kept, and how to have it corrected or deleted. Linked from every footer and from the set-up page |
 | `/en/family/people` | The family | Everyone in the family, whose link is still unopened, and Add someone |
 | `/en/family/calls` | The family | The week's count, who is due a call, and every real call |
 
@@ -369,7 +370,7 @@ Requires Node 22.
 ```bash
 npm install
 cp .env.example .env.local   # mock mode is on by default, so no key is needed
-npm test                     # 285 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs, slips, papers, the operator
+npm test                     # 286 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs, slips, papers, the operator
 npm run smoke                # one tiny call to each Sarvam product (free in mock mode)
 npm run dev                  # http://localhost:3000
 npm run bulletin             # records the Sunday bulletin again (the clips are already in public/radio)

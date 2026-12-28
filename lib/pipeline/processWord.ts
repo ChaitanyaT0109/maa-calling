@@ -91,6 +91,17 @@ export const MOCK_READING = {
 type Reading = { ok: true; extraction: WordCardExtraction } | { ok: false; why: string };
 
 /** One reading by Sarvam 105B, checked. Running out of budget is not a bad reading. */
+/** What a reply was made of, without what it said: its fields, and how long each was. */
+export function shapeOf(value: unknown, depth = 0): string {
+  if (typeof value === "string") return `text(${value.length})`;
+  if (value === null || typeof value !== "object") return typeof value;
+  if (Array.isArray(value)) return `[${value.slice(0, 5).map((item) => shapeOf(item, depth + 1)).join(", ")}]`;
+  if (depth > 2) return "{...}";
+  return `{${Object.entries(value)
+    .map(([key, inner]) => `${key}: ${shapeOf(inner, depth + 1)}`)
+    .join(", ")}}`;
+}
+
 async function readOnce(prompt: { system: string; user: string }, note: string, reader?: "backup"): Promise<Reading> {
   let reading: unknown;
   try {
@@ -105,9 +116,10 @@ async function readOnce(prompt: { system: string; user: string }, note: string, 
     return { ok: true, extraction: checkExtraction(reading) };
   } catch (error) {
     if (error instanceof BudgetError) throw error;
-    // Keep what came back: an unreadable reply is how prompts get fixed.
+    // Keep the shape of what came back, which is how prompts get fixed, and
+    // none of its words: a reading is her message, and logs are not for that.
     if (reading !== undefined) {
-      console.error(`Unreadable reading (${note}):`, JSON.stringify(reading)?.slice(0, 1500));
+      console.error(`Unreadable reading (${note}):`, shapeOf(reading));
     }
     return { ok: false, why: error instanceof Error ? error.message : "The message could not be read." };
   }

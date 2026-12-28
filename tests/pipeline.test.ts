@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { periodNow, postmarkFor, receivedLabel } from "../lib/domain/when";
 import { getStrings } from "../lib/i18n";
 import { family, memberById } from "../lib/fixtures/family";
-import { MOCK_READING, processWord } from "../lib/pipeline/processWord";
+import { MOCK_READING, processWord, shapeOf } from "../lib/pipeline/processWord";
 import {
   buildWordRecord,
   checkExtraction,
@@ -188,6 +188,14 @@ describe("the second reader, in mock mode", () => {
     expect(chatCost(1_000_000, 0, true)).toBe(35);
     expect(chatCost(0, 1_000_000, true)).toBe(90);
     expect(chatCost(1_000_000, 1_000_000)).toBe(35);
+  });
+});
+
+describe("what the server logs of an unusable reading", () => {
+  it("is its shape and never its words", () => {
+    const logged = shapeOf({ translation: { en: "My knee hurts, call me." }, ask_about: [{ en: "The knee" }], call_time: { hour: 18 } });
+    expect(logged).toBe("{translation: {en: text(23)}, ask_about: [{en: text(8)}], call_time: {hour: number}}");
+    expect(logged).not.toContain("knee");
   });
 });
 

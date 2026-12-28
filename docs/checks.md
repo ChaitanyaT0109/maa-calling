@@ -2,6 +2,16 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 28 Dec 2026: a privacy policy, written from what the code does
+
+- Before a word was written, four things were read: the law (India's data protection Act and Rules, the 2011 rules before them, and Google's rules for an app that uses its sign-in), sixteen large companies' policies for their order and form, the three providers' own pages, and this code, file by file, for everything it stores, sends and deletes.
+- The law was read from reproductions of the gazette, not from government sites, which refused automated reading. On that reading, the Act's duties about notice, rights and erasure begin about May 2027; Google's rules apply now.
+- Writing it showed four things that were not as a reader would hope, and the policy says each one: nothing is deleted automatically and there is no delete button; a visitor's sample messages are never cleared; Sarvam's documents say it keeps content until the account holder sets a period, and no shorter period has been set; and whether Sarvam may use content to improve its models depends on an account setting not yet confirmed.
+- One thing was fixed the same day: an unusable reading was written to the server log with up to 1,500 characters of her message in it. The log now gets its shape only (which fields, how long), and a test holds that.
+- Checked true of the code: no IP address is stored, no analytics or advert code is loaded, phone numbers go to no provider, the three cookies and their lifetimes, and that the code runs in Mumbai (the hosting header says bom1).
+- The page at 375, 768, 1280 and 1920 px: nothing off the edge, all 16 sections, the contents at the side on a laptop and folded on a phone, tables turning into labelled rows on a phone, a link in every footer and on the set-up page.
+- Not done: no lawyer has read it. The contact is a public page, so the policy asks for no personal details in a first message; a private address is still to be chosen.
+
 ## 28 Dec 2026: a third sweep of every page
 
 - 28 pages and sheets at 375, 768, 1280 and 1920 px on a local copy with made-up answers: 112 views. Nothing scrolled sideways, ran off the edge, was cut or failed to load, and the browser logged no errors.

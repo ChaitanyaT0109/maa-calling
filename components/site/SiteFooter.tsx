@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 
 export function SiteFooter() {
@@ -14,12 +15,20 @@ export function SiteFooter() {
           </div>
           <div className="text-sm leading-7 text-paper/70">
             <p>
-              Built with Sarvam&apos;s Saaras, 105B, Prism, Mayura, Dictate and
-              Bulbul.
+              Built with nine Sarvam products: Saaras, 105B, Prism, Mayura,
+              Bulbul, Dictate, Document AI, Voice Agents and Token Factory.
             </p>
             <p>Sarvam Year-End Hackathon 2026, Call Family More track.</p>
             <p className="mt-2 text-paper/50">
               The family shown here is made up. Nobody on these pages is real.
+            </p>
+            <p className="mt-3">
+              <Link
+                href="/privacy"
+                className="inline-flex min-h-10 items-center font-semibold text-paper underline underline-offset-4 hover:text-marigold"
+              >
+                Privacy Policy
+              </Link>
             </p>
           </div>
         </div>
