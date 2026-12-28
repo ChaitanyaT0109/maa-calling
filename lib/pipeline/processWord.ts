@@ -57,7 +57,7 @@ export function newWordId(fromId: string, now: Date): string {
 }
 
 /** What mock mode returns for the reading, so the whole path runs for free. */
-const MOCK_READING = {
+export const MOCK_READING = {
   translation: {
     en: "Nanna, call me on Sunday evening.",
     hi: "बेटा, रविवार शाम को फ़ोन करना।",
@@ -91,7 +91,7 @@ const MOCK_READING = {
 type Reading = { ok: true; extraction: WordCardExtraction } | { ok: false; why: string };
 
 /** One reading by Sarvam 105B, checked. Running out of budget is not a bad reading. */
-async function readOnce(prompt: { system: string; user: string }, note: string): Promise<Reading> {
+async function readOnce(prompt: { system: string; user: string }, note: string, reader?: "backup"): Promise<Reading> {
   let reading: unknown;
   try {
     reading = await chatJson<unknown>({
@@ -100,6 +100,7 @@ async function readOnce(prompt: { system: string; user: string }, note: string):
       schema: WORD_CARD_SCHEMA,
       maxTokens: 4000,
       note,
+      reader,
     });
     return { ok: true, extraction: checkExtraction(reading) };
   } catch (error) {
@@ -228,15 +229,25 @@ export async function readSaid(input: {
   const readMs = Date.now() - readStarted;
 
   // She has already spoken. A model's bad answer is not a reason to lose her
-  // message, so an unusable reading is asked for once more before giving up.
+  // message. An unusable reading goes to a second reader, an open-weight model
+  // on Token Factory, which does not share the first one's bad moment or its
+  // outage. Only if that fails too is Sarvam 105B asked once more.
   let extraction: WordCardExtraction;
+  let readBy: "backup" | undefined;
   if (firstReading.ok) {
     extraction = firstReading.extraction;
   } else {
-    console.warn(`Reading for ${id} could not be used (${firstReading.why}). Asking again.`);
-    const second = await readOnce(prompt, `word ${id} again`);
-    if (!second.ok) throw new ExtractionError(second.why);
-    extraction = second.extraction;
+    console.warn(`Reading for ${id} could not be used (${firstReading.why}). Asking the backup reader.`);
+    const second = await readOnce(prompt, `word ${id} backup`, "backup");
+    if (second.ok) {
+      extraction = second.extraction;
+      readBy = "backup";
+    } else {
+      console.warn(`The backup reading for ${id} could not be used either (${second.why}). Asking again.`);
+      const third = await readOnce(prompt, `word ${id} again`);
+      if (!third.ok) throw new ExtractionError(third.why);
+      extraction = third.extraction;
+    }
   }
 
   // A reading in the wrong script is worse than none: a Hindi reader would be
@@ -295,5 +306,6 @@ export async function readSaid(input: {
     via: input.talk ? "operator" : undefined,
   });
   record.timings = { hearMs, readMs, totalMs: Date.now() - started };
+  if (readBy) record.readBy = readBy;
   return record;
 }

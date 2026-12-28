@@ -6,6 +6,8 @@
 export const PRICES = {
   /** Credits per 1M tokens. */
   chat: { inputPerMillion: 10, outputPerMillion: 25 },
+  /** Gemma 4 on Token Factory, from docs.sarvam.ai on 28 Dec 2026. */
+  backupChat: { inputPerMillion: 35, outputPerMillion: 90 },
   /** Prism bills input tokens only. */
   decisions: { inputPerMillion: 4 },
   /** Credits per minute of audio, billed per second. */
@@ -20,12 +22,9 @@ export const PRICES = {
   voiceAgent: { perMinute: 3.5, simulatedRun: 2 },
 } as const;
 
-export function chatCost(inputTokens: number, outputTokens: number): number {
-  return (
-    (inputTokens * PRICES.chat.inputPerMillion +
-      outputTokens * PRICES.chat.outputPerMillion) /
-    1_000_000
-  );
+export function chatCost(inputTokens: number, outputTokens: number, backup = false): number {
+  const price = backup ? PRICES.backupChat : PRICES.chat;
+  return (inputTokens * price.inputPerMillion + outputTokens * price.outputPerMillion) / 1_000_000;
 }
 
 export function decisionsCost(inputTokens: number): number {

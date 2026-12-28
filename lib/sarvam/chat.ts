@@ -2,10 +2,14 @@
  * Sarvam 105B: structured JSON out of free text.
  * Used to turn a call transcript into a message, a call time, prompts and facts,
  * and to write the weekly bulletin script.
+ *
+ * The same request can be put to a second reader, an open-weight model on
+ * Sarvam's Token Factory. It is asked only when 105B's answer could not be
+ * used: a different model does not share the first one's bad moment.
  */
 import { MODELS, isMock } from "./config";
 import { metered, sarvam } from "./client";
-import { chatFixture } from "./mock";
+import { chatFixture, hasChatFixture } from "./mock";
 import { chatCost, roughTokens } from "./prices";
 
 export interface ChatJsonRequest {
@@ -17,7 +21,12 @@ export interface ChatJsonRequest {
   /** Output budget. The model's reasoning counts against it, so keep headroom. */
   maxTokens?: number;
   note?: string;
+  /** "backup" puts the request to the open-weight model on Token Factory. */
+  reader?: "backup";
 }
+
+/** The mock fixture a backup reading looks for first: a test can make the two readers differ. */
+export const backupFixture = (schemaName: string) => `${schemaName}:backup`;
 
 export class ChatOutputError extends Error {
   constructor(
@@ -30,24 +39,27 @@ export class ChatOutputError extends Error {
 }
 
 export async function chatJson<T>(request: ChatJsonRequest): Promise<T> {
-  if (isMock()) return chatFixture<T>(request.schemaName);
+  const backup = request.reader === "backup";
+  if (isMock()) {
+    const own = backupFixture(request.schemaName);
+    return chatFixture<T>(backup && hasChatFixture(own) ? own : request.schemaName);
+  }
 
+  const model = backup ? MODELS.backupChat : MODELS.chat;
+  const name = backup ? "The backup reader" : "Sarvam 105B";
   const maxTokens = request.maxTokens ?? 2000;
-  const estimate = chatCost(
-    roughTokens(request.system + request.user),
-    maxTokens,
-  );
+  const estimate = chatCost(roughTokens(request.system + request.user), maxTokens, backup);
 
   return metered<T>(
     {
-      product: "chat",
-      model: MODELS.chat,
+      product: backup ? "token_factory" : "chat",
+      model,
       estimate,
       note: request.note ?? request.schemaName,
     },
     async () => {
       const response = await sarvam().chat.completionsV2({
-        model: MODELS.chat,
+        model,
         messages: [
           { role: "system", content: request.system },
           { role: "user", content: request.user },
@@ -75,8 +87,8 @@ export async function chatJson<T>(request: ChatJsonRequest): Promise<T> {
       } catch {
         throw new ChatOutputError(
           raw === ""
-            ? "Sarvam 105B returned no content. Its reasoning may have used the whole output budget; raise maxTokens."
-            : "Sarvam 105B returned text that is not valid JSON.",
+            ? `${name} returned no content. Its reasoning may have used the whole output budget; raise maxTokens.`
+            : `${name} returned text that is not valid JSON.`,
           raw,
         );
       }
@@ -85,7 +97,7 @@ export async function chatJson<T>(request: ChatJsonRequest): Promise<T> {
         result: parsed,
         units: inputTokens + outputTokens,
         unit: "tokens",
-        credits: chatCost(inputTokens, outputTokens),
+        credits: chatCost(inputTokens, outputTokens, backup),
       };
     },
   );

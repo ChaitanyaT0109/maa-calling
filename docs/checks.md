@@ -2,6 +2,14 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 28 Dec 2026: a second reader on Token Factory
+
+- Three open models were given the same instructions and checks as Sarvam 105B, on one message each in Telugu, Hindi and Tamil: Gemma 4, DeepSeek v4.1 flash and GLM 5.3 flash. All nine readings passed every check (all five languages present, each in its own script, a call time found). Gemma 4 was the quickest at 1.9 to 3.5 seconds; 105B took 0.9 to 1.7.
+- In that small trial 105B began the English reading of the Hindi message with "Amma," where she had said "बेटा"; the three open models wrote "Beta,". One message is not a finding, only something to watch.
+- One real reading was then made through the app's own code with the second reader: a Telugu message with a time and a bill to pay. Correct English, the right time (tomorrow, 7 in the evening), "the electricity bill" named as a need, 4.5 seconds, 2,212 tokens, 0.107 credits in the ledger under Token Factory.
+- Not checked: the second reader taking over on the hosted copy after a real failure of 105B. That cannot be forced from outside. Tests cover it with made-up readings: it is not asked when 105B's reading is usable, it reads when 105B's is not and the card says so, and when neither can be used the message is refused.
+- The trial calls to the open models were made outside the ledger: about 1 credit, estimated from their token counts.
+
 ## 28 Dec 2026: morning check
 
 - The hosted copy answered, the operator showed as free with none of the day's 10 minutes used, and the ledger showed nothing spent yet today. Spent since the start: 108.65 credits.

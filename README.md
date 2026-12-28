@@ -30,7 +30,7 @@ The guide can be closed at any point, and every screen works without it. The pag
   <img src="docs/screens/home-try-laptop.jpg" width="708" alt="Lower on the home page: five cards headed Five things to try, for the whole loop, the operator, a paper, asking her for an OTP, and a promise">
 </p>
 <p>
-  <img src="docs/screens/home-sarvam-laptop.jpg" width="708" alt="Lower again: a green band headed Eight Sarvam products, one job each, with a tile for each product and what it does">
+  <img src="docs/screens/home-sarvam-laptop.jpg" width="708" alt="Lower again: a green band headed Nine Sarvam products, one job each, with a tile for each product and what it does">
 </p>
 <p>
   <img src="docs/screens/her-dial-phone.jpg" width="232" alt="Her side on a phone: a greeting in Telugu and one large red rotary dial">
@@ -63,8 +63,8 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 | Question | The short answer | Where to check it |
 |---|---|---|
-| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 281 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
-| Sarvam depth | Eight products, each with one job. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, Dictate tidies a spoken reply, Document AI reads a paper she photographs, and a Voice Agent is the operator who talks back. The same 105B reading finds what she says she needs, and Prism also weighs every word sent to her, so nothing that asks her for money or a code is read aloud. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
+| Does it work? | Yes, end to end on the live link, with no account and no microphone. She speaks, the card arrives in about two seconds, the family answers, she hears it, and the family's page says she has. | The [one-minute guide](https://maa-calling.vercel.app/en/call/amma?tour=1). `npm test` runs 285 tests with no network. The Checks badge above is the same tests, the type check, the lint and the build on every push. |
+| Sarvam depth | Nine products, each with one job. Saaras hears her, 105B reads her words into a card, Prism weighs urgency and mood, Mayura puts the reply into her language, Bulbul reads it to her, Dictate tidies a spoken reply, Document AI reads a paper she photographs, a Voice Agent is the operator who talks back, and an open model on Token Factory reads her message when 105B's reading cannot be used. The same 105B reading finds what she says she needs, and Prism also weighs every word sent to her, so nothing that asks her for money or a code is read aloud. | [Sarvam products](#sarvam-products) names the file for each. The call card and the word-back card say which models made them. |
 | Usefulness | The resolution is "call home more", and the app counts only that: real calls between two people, never minutes with the AI. She needs no app store, no typing, no sign-in and no English. | [Why](#why), and the Calls tab. |
 | Originality | It starts with the elder, where most tools start with the young person, and the AI's whole job is to get off the line. The model is the trunk-call operator: you leave word, and a time is kept. A promise to call is a booking slip, stamped "Line through" only when the real call is counted. | [A promise to call](#a-promise-to-call), the Calls tab, and the 1975 booking slip on the home page. |
 | Polish | English by default, five reading languages and ten spoken ones. Laid out for phone, tablet and laptop. Its own drawings and motion. It says plainly what is not built yet. | [Screens](#screens), the table of [what is live and what is not](#how-it-works), and `docs/design-system.md`. |
@@ -88,7 +88,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 
 | Route | For | What is on it |
 |---|---|---|
-| `/` | New families | The phone rings with "Maa calling", then the idea, with the whole loop playing in a phone frame beside it. Below: five things to try, each a link to its real screen, and the eight Sarvam products with the job each has |
+| `/` | New families | The phone rings with "Maa calling", then the idea, with the whole loop playing in a phone frame beside it. Below: five things to try, each a link to its real screen, and the nine Sarvam products with the job each has |
 | `/en/family` | The one who should call | Her voice, her words, what to ask her, and one red button |
 | `/en/call/amma` | The elder | One rotary dial. It opens in English and can be put in her language. Under the dial: Show a paper, and the operator who talks back |
 | `/en/radio` | Everyone | The Sunday bulletin, read aloud in five languages (a sample for now) |
@@ -168,7 +168,7 @@ The dashboard counts real calls between people, not minutes spent with the AI.
 2. **Sarvam 105B** reads it once and returns JSON in a fixed shape: her message in all five reading languages, three things to ask her about, any time she asked to be called, and what is worth remembering.
 3. **Sarvam Prism** gives a probability that the message is urgent and a score for her mood. Steps 2 and 3 run side by side.
 4. **Rules in code** accept or drop the call time, decide urgency and build the card. Her own words always stay exactly as Saaras heard them.
-5. **Checks on the reading.** If the model's answer cannot be used it is asked for once more, so a bad answer does not lose her message. Each reading must be in its own script; one that is not is asked for again and, failing that, rewritten by Mayura.
+5. **Checks on the reading.** If Sarvam 105B's answer cannot be used, a second reader is asked: Gemma 4, an open model on Sarvam's Token Factory, which does not share the first model's bad moment or its outage. Only if that fails too is 105B asked once more. A card read by the second reader says so in its footer. Each reading must be in its own script; one that is not is asked for again and, failing that, rewritten by Mayura.
 
 The family page checks for new word every few seconds. When one arrives, the card drops in like a letter and the postmark is stamped on it.
 
@@ -210,7 +210,7 @@ One thing learned while testing: for a parent's message, a model reading the who
 
 ## Sarvam products
 
-Eight are used by features on the live site today. Each has one job, and none is there for show.
+Nine are used by features on the live site today. Each has one job, and none is there for show.
 
 | Product | Its job here | Code |
 |---|---|---|
@@ -222,8 +222,9 @@ Eight are used by features on the live site today. Each has one job, and none is
 | Bulbul | Reads the family's reply aloud to her, in a voice of her language. Performs the Sunday bulletin, with feelings such as "happy" or "whisper" written as directions to the voice | `lib/sarvam/tts.ts`, `lib/pipeline/readAloud.ts`, `lib/sarvam/voices.ts`, `scripts/bulletin.ts` |
 | Document AI (Sarvam Vision) | Reads the photo of a paper she shows: a bill, a prescription, a letter, printed or filled in by hand, in her language and English together | `lib/sarvam/docai.ts`, `lib/pipeline/paper.ts`, `lib/rules/paper.ts` |
 | Voice Agents | The operator who talks back: an agent built in Indus with five languages and a voice for each (`prompts/operator-agent.md`). Her page talks to her through Sarvam's own browser SDK, kept in `vendor/sarvam-voice-agents-sdk`; the key stays on the server | `app/api/operator/line`, `lib/operator/liveTalk.ts`, `lib/rules/operator.ts`, `app/api/operator/word` |
+| Token Factory (Gemma 4) | The second reader. It is asked only when Sarvam 105B's reading of her message cannot be used, with the same instructions and the same checks. It costs about 11 paise a reading against about 3 for 105B, so it is the backup and not the first choice | `lib/sarvam/chat.ts`, `lib/pipeline/processWord.ts` |
 
-Three were left out on purpose. Content Studio works by cloning a voice, and this project promises an elder that hers will never be cloned. Cowork is not something the app's code calls. The open-weight models on Token Factory were weighed for this project and found no job that a family here needs done: memory was the candidate, and it is done inside the 105B reading. A product is used only where it does something plain code and the others cannot.
+Two were left out on purpose. Content Studio dubs a recording at Rs 40 a minute, and what that would do here is already done by Dictate, Mayura and Bulbul for about 19 paise; its other feature is voice cloning, and this project promises an elder that hers will never be cloned. Cowork is not something the app's code calls. Token Factory was first weighed for memory and left out, because memory is done inside the 105B reading; it came in on 28 Dec for the one job above. A product is used only where it does something plain code and the others cannot.
 
 ## Rules decide, not the model
 
@@ -368,7 +369,7 @@ Requires Node 22.
 ```bash
 npm install
 cp .env.example .env.local   # mock mode is on by default, so no key is needed
-npm test                     # 281 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs, slips, papers, the operator
+npm test                     # 285 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs, slips, papers, the operator
 npm run smoke                # one tiny call to each Sarvam product (free in mock mode)
 npm run dev                  # http://localhost:3000
 npm run bulletin             # records the Sunday bulletin again (the clips are already in public/radio)

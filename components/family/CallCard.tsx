@@ -7,6 +7,9 @@ import { getStrings, isUiLang, speechInfo, type UiLang } from "@/lib/i18n";
 import { Avatar } from "./Avatar";
 import { CallCardActions } from "./CallCardActions";
 
+/** Named on a card when the second reader, not Sarvam 105B, read her message. */
+const BACKUP_READER = "Gemma 4 on Token Factory";
+
 /**
  * The call card: one message from home, laid out like a letter.
  * The voice comes first, then the words as they were spoken, then the same
@@ -179,7 +182,12 @@ export function CallCard({
         >
           {t.card.urgent}: {percent}%
         </span>
-        <span className="ml-auto">{word.via === "operator" ? t.card.creditOperator : t.card.credit}</span>
+        <span className="ml-auto">
+          {(word.via === "operator" ? t.card.creditOperator : t.card.credit).replace(
+            "105B",
+            word.readBy === "backup" ? BACKUP_READER : "105B",
+          )}
+        </span>
       </footer>
     </article>
   );

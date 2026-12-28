@@ -71,6 +71,8 @@ export interface Word {
   askAbout: { text: Localized; from: "this message" | "earlier call" }[];
   /** Set when she told this to the operator in a talk, or showed a paper, and did not leave it on the dial. */
   via?: "operator" | "paper";
+  /** Set when Sarvam 105B's reading could not be used and the open-weight model on Token Factory read it. */
+  readBy?: "backup";
   /** A paper she photographed, when this is one. The reading is in `translation`. */
   paper?: Paper;
   /** The time the elder said suits them, after the rules accepted it. */

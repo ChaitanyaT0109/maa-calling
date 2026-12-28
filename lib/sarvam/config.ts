@@ -27,6 +27,11 @@ export const SARVAM_BASE_URL = "https://api.sarvam.ai";
 export const MODELS = {
   /** Sarvam 105B: structured extraction and bulletin scripts. */
   chat: "sarvam-105b",
+  /**
+   * Token Factory: an open-weight model (Gemma 4) that reads a message when
+   * Sarvam 105B's own reading cannot be used. Same key, same credits.
+   */
+  backupChat: "gemma4",
   /** Sarvam Prism: calibrated yes/no, choice and score answers. */
   decisions: "sarvam-prism",
   /** Saaras: speech to text, including code-mixed speech. */

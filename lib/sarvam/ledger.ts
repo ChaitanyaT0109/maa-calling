@@ -16,6 +16,7 @@ import path from "node:path";
 
 export type Product =
   | "chat"
+  | "token_factory"
   | "decisions"
   | "stt"
   | "dictate"

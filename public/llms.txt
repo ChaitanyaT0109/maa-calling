@@ -14,6 +14,7 @@
 
 - Saaras v4: writes down what she said, in the script of the language she spoke.
 - Sarvam 105B: turns her message into a call card as structured JSON, and in the same reading names the things she says she needs.
+- Token Factory (Gemma 4): the second reader, asked only when Sarvam 105B's reading cannot be used.
 - Sarvam Prism: a probability that the message is urgent, and a score for her mood. For word sent to her, a probability that it asks her for money or for a code. Rules in code act on the numbers.
 - Mayura: puts the family's reply into her everyday language.
 - Dictate: tidies a spoken reply before it is translated.

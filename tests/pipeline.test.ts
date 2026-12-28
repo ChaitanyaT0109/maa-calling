@@ -5,9 +5,17 @@ import { afterEach, describe, expect, it } from "vitest";
 import { periodNow, postmarkFor, receivedLabel } from "../lib/domain/when";
 import { getStrings } from "../lib/i18n";
 import { family, memberById } from "../lib/fixtures/family";
-import { processWord } from "../lib/pipeline/processWord";
-import { buildWordRecord, checkExtraction, moodLabel, type WordCardExtraction } from "../lib/pipeline/wordCard";
-import { clearFixtures, silentWav } from "../lib/sarvam/mock";
+import { MOCK_READING, processWord } from "../lib/pipeline/processWord";
+import {
+  buildWordRecord,
+  checkExtraction,
+  moodLabel,
+  WORD_CARD_SCHEMA_NAME,
+  type WordCardExtraction,
+} from "../lib/pipeline/wordCard";
+import { backupFixture } from "../lib/sarvam/chat";
+import { chatCost } from "../lib/sarvam/prices";
+import { clearFixtures, setChatFixture, silentWav } from "../lib/sarvam/mock";
 import { FileStore } from "../lib/store/file";
 
 const amma = memberById("amma");
@@ -147,6 +155,39 @@ describe("the whole path, in mock mode", () => {
     expect(record.translation.te).toBe(record.original);
     expect(record.audioType).toBe("audio/wav");
     expect(record.postmark.place).toBe("GUNTUR");
+  });
+});
+
+describe("the second reader, in mock mode", () => {
+  afterEach(() => clearFixtures());
+  const clip = () => ({ audio: silentWav(), mime: "audio/wav", seconds: 4, from: amma, to: family.you, now: NOW });
+  const unusable = { translation: { en: "only English" } };
+
+  it("is not asked when Sarvam 105B's reading can be used", async () => {
+    setChatFixture(backupFixture(WORD_CARD_SCHEMA_NAME), unusable);
+    const record = await processWord(clip());
+    expect(record.readBy).toBeUndefined();
+    expect(record.askAbout).toHaveLength(3);
+  });
+
+  it("reads her message when Sarvam 105B's reading cannot be used, and the card says so", async () => {
+    setChatFixture(WORD_CARD_SCHEMA_NAME, unusable);
+    setChatFixture(backupFixture(WORD_CARD_SCHEMA_NAME), MOCK_READING);
+    const record = await processWord(clip());
+    expect(record.readBy).toBe("backup");
+    expect(record.askAbout).toHaveLength(3);
+    expect(record.translation.te).toBe(record.original);
+  });
+
+  it("when neither reading can be used, the message is refused, never made up", async () => {
+    setChatFixture(WORD_CARD_SCHEMA_NAME, unusable);
+    await expect(processWord(clip())).rejects.toThrow();
+  });
+
+  it("costs more per token than Sarvam 105B, and is priced as such", () => {
+    expect(chatCost(1_000_000, 0, true)).toBe(35);
+    expect(chatCost(0, 1_000_000, true)).toBe(90);
+    expect(chatCost(1_000_000, 1_000_000)).toBe(35);
   });
 });
 

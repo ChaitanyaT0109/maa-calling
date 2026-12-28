@@ -112,7 +112,7 @@ const tries = [
   },
 ];
 
-/** The eight Sarvam products the code really calls, and the one job each has. */
+/** The nine Sarvam products the code really calls, and the one job each has. */
 const products = [
   { name: "Saaras", job: "Hears her", body: "Her spoken message in any of ten Indian languages, written down as she said it." },
   { name: "Sarvam 105B", job: "Reads her words", body: "One reading makes the card: her message in five languages, what to ask her, when to call, what she needs." },
@@ -122,6 +122,7 @@ const products = [
   { name: "Dictate", job: "Tidies what you say", body: "A spoken reply becomes clean text before it is translated." },
   { name: "Document AI", job: "Reads her papers", body: "The photo of a bill or a notice, read off the page so it can be explained to her." },
   { name: "Voice Agents", job: "Is the operator", body: "A short talk on her page: who is it for, and when should they call?" },
+  { name: "Token Factory", job: "Stands in", body: "When Sarvam 105B's reading cannot be used, an open model reads her message, so her word is not lost." },
 ];
 
 const promises = [
@@ -323,9 +324,9 @@ export default function Home() {
               Built with Sarvam
             </p>
             <h2 className="reveal mt-4 max-w-3xl font-display text-4xl font-semibold leading-[1.12] tracking-tight sm:text-5xl">
-              Eight Sarvam products. One job each.
+              Nine Sarvam products. One job each.
             </h2>
-            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((product) => (
                 <li
                   key={product.name}
