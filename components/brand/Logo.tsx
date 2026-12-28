@@ -11,7 +11,7 @@ export function Logo({
   return (
     <Link
       href={href}
-      className={`group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap ${onDark ? "text-paper" : "text-ink"}`}
+      className={`group inline-flex min-h-10 shrink-0 items-center gap-2.5 whitespace-nowrap ${onDark ? "text-paper" : "text-ink"}`}
       aria-label="Maa Calling, home"
     >
       <DialMark

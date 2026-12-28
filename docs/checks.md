@@ -2,6 +2,13 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 28 Dec 2026: a third sweep of every page
+
+- 28 pages and sheets at 375, 768, 1280 and 1920 px on a local copy with made-up answers: 112 views. Nothing scrolled sideways, ran off the edge, was cut or failed to load, and the browser logged no errors.
+- Two small things were changed. Labels on the booking slip, the radio's feeling tags and one line of the 1975 slip were 11.2 px and are now 12. The logo link was 30 px tall on phones and now has 40 px to tap.
+- Left as it is: the "Just arrived" badge inside the home page's small picture of a phone is under 10 px, because it is part of a picture of a screen, not a control.
+- The phone screenshots were looked at by eye as well. In Tamil the "sample family" bar wraps to three lines at 375 px; it stays inside its box.
+
 ## 28 Dec 2026: a second reader on Token Factory
 
 - Three open models were given the same instructions and checks as Sarvam 105B, on one message each in Telugu, Hindi and Tamil: Gemma 4, DeepSeek v4.1 flash and GLM 5.3 flash. All nine readings passed every check (all five languages present, each in its own script, a call time found). Gemma 4 was the quickest at 1.9 to 3.5 seconds; 105B took 0.9 to 1.7.

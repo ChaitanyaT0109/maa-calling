@@ -218,7 +218,7 @@ export function RadioCard({
                 className={`rounded-xl px-3 py-2.5 transition-colors duration-500 ${active ? "bg-paper/12" : ""}`}
               >
                 {item.feeling ? (
-                  <span className="mb-1 inline-block rounded-full bg-marigold/20 px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wider text-marigold">
+                  <span className="mb-1 inline-block rounded-full bg-marigold/20 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-marigold">
                     {item.feeling}
                   </span>
                 ) : null}

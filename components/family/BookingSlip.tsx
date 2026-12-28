@@ -71,7 +71,7 @@ export function BookingSlip({
       {/* The torn top of a slip pulled from a pad. */}
       <div className={`slip-edge h-3 ${style.paper}`} aria-hidden="true" />
       <div className={`grain flex flex-1 flex-col border-x border-b px-5 pb-5 pt-3 ${style.paper} ${style.edge}`}>
-        <header className={`flex items-baseline justify-between gap-3 border-b-2 border-dashed border-line pb-2.5 text-[0.7rem] font-bold uppercase tracking-[0.2em] ${style.head}`}>
+        <header className={`flex items-baseline justify-between gap-3 border-b-2 border-dashed border-line pb-2.5 text-xs font-bold uppercase tracking-[0.2em] ${style.head}`}>
           <span>{slip.status === "open" ? t.slip.title : t.slip.status[slip.status]}</span>
           <span className="text-ink-faint">{t.slip.no(slip.no)}</span>
         </header>
@@ -79,7 +79,7 @@ export function BookingSlip({
         <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2">
           {rows.map(([label, value], index) => (
             <div key={label} className="contents">
-              <dt className="pt-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">{label}</dt>
+              <dt className="pt-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">{label}</dt>
               <dd className="border-b border-dotted border-line pb-0.5 font-display text-[1.05rem] leading-7">
                 <span className={fresh ? "slip-typed inline-block" : ""} style={fresh ? { animationDelay: `${250 + index * 320}ms` } : undefined}>
                   {value}

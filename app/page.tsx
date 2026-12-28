@@ -437,7 +437,7 @@ export default function Home() {
               <div className="grain bg-card px-7 pb-8 pt-5 shadow-card">
                 <div className="flex items-center justify-between border-b-2 border-dashed border-line pb-4">
                   <div>
-                    <p className="text-[0.7rem] font-bold uppercase tracking-[0.24em] text-ink-faint">
+                    <p className="text-xs font-bold uppercase tracking-[0.24em] text-ink-faint">
                       Maa Calling booking slip
                     </p>
                     <p className="mt-1 font-display text-2xl font-semibold">
