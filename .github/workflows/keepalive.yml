@@ -1,0 +1,36 @@
+# The hosted database is on a free plan that is paused after a week with
+# nothing happening, and a paused database would break the live site for
+# anyone who opened it later. Twice a day this asks the live site a question
+# it can only answer by reading the database, and fails loudly if it cannot.
+# It costs no credits: the route reads the ledger and calls no paid API.
+name: Keep the line open
+
+on:
+  schedule:
+    # 03:10 and 15:10 UTC: 8:40 in the morning and 8:40 at night in India.
+    - cron: "10 3,15 * * *"
+  workflow_dispatch:
+  # And once whenever this file changes, so a change to it is proved at once.
+  push:
+    branches: [main]
+    paths: [".github/workflows/keepalive.yml"]
+
+permissions: {}
+
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the live site whether the operator is free
+        run: |
+          set -euo pipefail
+          answer=$(curl --silent --show-error --fail --max-time 30 --retry 3 --retry-delay 20 \
+            "https://maa-calling.vercel.app/api/operator?lang=te")
+          echo "$answer"
+          # "used" is today's operator minutes, counted from the database. When the
+          # database cannot be read the route answers {"state":"off"} with no count.
+          echo "$answer" | grep -q '"used":' || {
+            echo "The live site answered without reading the database." >&2
+            exit 1
+          }

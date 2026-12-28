@@ -2,6 +2,12 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 28 Dec 2026: keeping the line open after the hackathon
+
+- The hosted database is on a free plan. Its provider's pricing page says free projects "are paused after 1 week of inactivity". Judging happens after the hackathon closes, so a quiet week could leave the live site with no database behind it.
+- A scheduled job now asks the live site, twice a day, a question it can answer only by reading the database (today's operator minutes), and fails if the answer comes back without that count. It calls no paid API.
+- Not known: exactly what the provider counts as activity. Its pages do not say. A real read through the site is the most that can be done from outside.
+
 ## 28 Dec 2026: a privacy policy, written from what the code does
 
 - Before a word was written, four things were read: the law (India's data protection Act and Rules, the 2011 rules before them, and Google's rules for an app that uses its sign-in), sixteen large companies' policies for their order and form, the three providers' own pages, and this code, file by file, for everything it stores, sends and deletes.
