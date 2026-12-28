@@ -16,7 +16,7 @@ export const metadata: Metadata = {
  * the change is listed in section 15.
  */
 const EFFECTIVE = "28 December 2026";
-const VERSION = "1.0";
+const VERSION = "1.1";
 const OPERATOR = "Chaitanya Thogata";
 /** Where a privacy request goes. A public page, so the policy asks for no personal details in the first message. */
 const CONTACT_URL = "https://github.com/ChaitanyaT0109/maa-calling/issues/new?title=Privacy+request";
@@ -155,6 +155,7 @@ export default function PrivacyPage() {
                   <li>Maa Calling carries voice messages between an elder and her family. We keep those messages so the family can hear and read them.</li>
                   <li>We use them for that and nothing else. We do not sell personal data, show adverts, or track you across sites.</li>
                   <li>Her voice is never cloned, and no voiceprint is made to identify anyone.</li>
+                  <li>Our AI provider, Sarvam AI, may use what is sent to it to improve its own models. Section 5 says what that covers.</li>
                   <li>We never ask anyone for a password, an OTP, a PIN, bank details or money.</li>
                   <li>You can ask for a copy, a correction or deletion at any time. Deletion is done by hand, on request. Section 12 says how.</li>
                 </ul>
@@ -260,7 +261,7 @@ export default function PrivacyPage() {
                   We do not clone any voice. We do not make or keep a voiceprint, and we do not use a voice to identify anyone. We do not use your messages to train any model of our own.
                 </p>
                 <p>
-                  Sarvam AI keeps its own copies of what is sent to it, under its own terms. Those terms allow it to use content to improve its models unless the account holder switches that off. We are confirming that setting for our account, and this section will say so when it is confirmed. Until then, please assume that it may.
+                  Sarvam AI keeps its own copies of what is sent to it, under its own terms. Our Sarvam account has a setting that lets Sarvam use that content to improve its models, and it is switched on (read on 28 December 2026). So the recordings, text and photographs sent to Sarvam may be used by Sarvam for that purpose. If you are not content with this, please do not leave messages on this service.
                 </p>
                 <p>
                   AI makes mistakes. A reading or a translation may be wrong. Her own recording is always kept beside it, so that the family can hear what she actually said.
@@ -307,7 +308,8 @@ export default function PrivacyPage() {
                     ["A link sent to a person", "7 days, or until it is used or replaced."],
                     ["A spoken reply, before it is written down", "Not kept."],
                     ["A reply that was stopped for asking for a code or money", "Not kept."],
-                    ["Copies held by Sarvam AI", "Sarvam's documents say content is kept until the account holder sets a period, that photographs sent for reading are kept for 45 days, and that talks with the voice operator are recorded. We have not yet set a shorter period."],
+                    ["Copies held by Sarvam AI: talks with the voice operator", "Sarvam keeps the recording and the transcript of each talk for 24 months. That is the period set in our account."],
+                    ["Copies held by Sarvam AI: everything else", "Sarvam's documents say photographs sent for reading are kept for 45 days, and that other content is kept until the account holder sets a period. Our account offers no setting for that, so we cannot give a shorter one."],
                     ["Hosting request logs", "About one hour, as Vercel sets for our plan."],
                   ]}
                 />
@@ -387,7 +389,13 @@ export default function PrivacyPage() {
                 <p>
                   If we change this policy, we will change the date at the top and list the change here. If a change affects how your data is used in an important way, we will say so at the top of this page before it takes effect.
                 </p>
-                <Rows head={["Version", "Date", "What changed"]} rows={[[VERSION, EFFECTIVE, "First version."]]} />
+                <Rows
+                  head={["Version", "Date", "What changed"]}
+                  rows={[
+                    ["1.1", EFFECTIVE, "Sections 5 and 8 now state the two settings in our Sarvam account as read that day: use of content to improve Sarvam's models is switched on, and talks with the voice operator are kept for 24 months."],
+                    ["1.0", EFFECTIVE, "First version."],
+                  ]}
+                />
               </Section>
 
               <Section id="contact">

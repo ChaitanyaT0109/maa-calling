@@ -82,7 +82,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 ### What is next, in order
 
 1. **A real person on a real phone.** Everything so far was checked with recorded voices and made-up papers. The next check is the author's own mother, on her own phone.
-2. **Deleting a family, and clearing out sample messages.** Writing the [privacy policy](https://maa-calling.vercel.app/privacy) on 28 Dec showed what is missing: nothing can be deleted except by hand, and what a visitor leaves on the sample family is never cleared. The policy says so plainly. It also says what is not yet confirmed: the period Sarvam keeps its copies for, and whether Sarvam may use them to improve its models, both of which are settings in the Sarvam account.
+2. **Deleting a family, and clearing out sample messages.** Writing the [privacy policy](https://maa-calling.vercel.app/privacy) on 28 Dec showed what is missing: nothing can be deleted except by hand, and what a visitor leaves on the sample family is never cleared. The policy says so plainly. It also says what the Sarvam account is set to, as read that day: Sarvam may use what is sent to it to improve its models, and it keeps each talk with the operator for 24 months.
 
 ## Screens
 
