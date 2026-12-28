@@ -2,6 +2,11 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 28 Dec 2026: morning check
+
+- The hosted copy answered, the operator showed as free with none of the day's 10 minutes used, and the ledger showed nothing spent yet today. Spent since the start: 108.65 credits.
+- Not yet done, and first on today's list: a real person on a real phone.
+
 ## 27 Dec 2026: a second demo video
 
 - Recorded on the hosted copy by a script that drives a browser: twelve scenes, 2 minutes 37 seconds. It replaces the day 1 video at the same link.
