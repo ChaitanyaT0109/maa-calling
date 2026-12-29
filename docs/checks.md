@@ -2,6 +2,11 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 29 Dec 2026: morning check
+
+- The hosted copy answered, the operator showed as free with none of the day's 10 minutes used, and nothing had been spent yet today. Spent since the start: 109.56 credits.
+- The scheduled check that keeps the database awake ran by itself overnight, on its timetable, and passed.
+
 ## 28 Dec 2026: keeping the line open after the hackathon
 
 - The hosted database is on a free plan. Its provider's pricing page says free projects "are paused after 1 week of inactivity". Judging happens after the hackathon closes, so a quiet week could leave the live site with no database behind it.
