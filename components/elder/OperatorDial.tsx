@@ -161,7 +161,7 @@ export function OperatorDial({
         onClick={press}
         disabled={phase === "dialling" || phase === "sending"}
         aria-label={listening ? copy.hangUp : copy.press}
-        className="group relative flex size-64 items-center justify-center rounded-full transition-transform duration-200 active:scale-[0.97] sm:size-72"
+        className="group relative flex size-52 items-center justify-center rounded-full transition-transform duration-200 active:scale-[0.97] sm:size-72"
       >
         <span
           aria-hidden="true"

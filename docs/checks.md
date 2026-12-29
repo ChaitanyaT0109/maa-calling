@@ -2,6 +2,12 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 29 Dec 2026, evening: her dial on a phone, and a last sweep
+
+- On phones her dial was 256 px, two thirds of a 375 px screen. Its glow ran edge to edge and sat over the greeting and the heading, and on phones 640 and 667 px tall the instruction under it was cut off.
+- It is now 208 px on phones and unchanged (288 px) from 640 px up. Measured at 360, 375, 414, 768 and 1280 px in Telugu and English.
+- All 112 views were swept again at 375, 768, 1280 and 1920 px on a local copy: no sideways scroll, nothing off the edge, no cut text, no small buttons.
+
 ## 29 Dec 2026, evening: the container
 
 - `docker build -t maa-calling .` finished on Docker 29.9.3, and the image was run with no settings at all.
