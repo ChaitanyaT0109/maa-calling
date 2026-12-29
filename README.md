@@ -71,7 +71,7 @@ The hackathon marks a project on five questions. This is the short answer to eac
 
 ## Where it stands
 
-Day 5 of 5 (29 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, a memory (her card can bring up something she said in an earlier message), Show a paper (she photographs a bill and hears what it says), the operator who talks back, live on her page, and a home page that leads straight to each of these. On day 3: sign-in with Google beside starting on the device, a fix to the card a talk with the operator makes (her lines, then her message put together), and a second demo video that shows all of it. On day 4: a second reader for her message (an open model on Token Factory, asked only when Sarvam 105B's reading cannot be used), a privacy policy written from what the code does, a twice-daily check that keeps the hosted database awake, and a third sweep of every page. Day 5 is for the first test with a real person on a real phone, and for the two things the privacy policy admits are missing: deleting a family, and clearing out what visitors leave on the sample family.
+Day 5 of 5 (29 Dec). On day 1 the loop was built in both directions, then families of your own, the four tabs and the moment she heard it. On day 2: call promises as booking slips, her real number on the Call button, a link for the family group that lets relatives ask to join, a list of the things she says she needs, a shield on word sent to her, a memory (her card can bring up something she said in an earlier message), Show a paper (she photographs a bill and hears what it says), the operator who talks back, live on her page, and a home page that leads straight to each of these. On day 3: sign-in with Google beside starting on the device, a fix to the card a talk with the operator makes (her lines, then her message put together), and a second demo video that shows all of it. On day 4: a second reader for her message (an open model on Token Factory, asked only when Sarvam 105B's reading cannot be used), a privacy policy written from what the code does, a twice-daily check that keeps the hosted database awake, and a third sweep of every page. On day 5: the two things the privacy policy admitted were missing. The person who set a family up can now delete it, with everything kept for it, and what visitors leave on the sample family is cleared about 30 days after it was left. The setup steps below were also followed from an empty folder, which found and fixed a fault that broke every page of a fresh copy. The first test with a real person on a real phone is still to come.
 
 The loop works in both directions on the real APIs. An elder presses the dial and speaks in any of ten Indian languages, and about two seconds later a call card drops onto the family page with her own voice, her words in her script, a reading in the family member's language, three things to ask her and the time she asked for. The family member types or speaks a reply, she hears it read aloud in her language, and their page says when she heard it. Marking a call as done raises the count of real calls.
 
@@ -82,7 +82,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 ### What is next, in order
 
 1. **A real person on a real phone.** Everything so far was checked with recorded voices and made-up papers. The next check is the author's own mother, on her own phone.
-2. **Deleting a family, and clearing out sample messages.** Writing the [privacy policy](https://maa-calling.vercel.app/privacy) on 28 Dec showed what is missing: nothing can be deleted except by hand, and what a visitor leaves on the sample family is never cleared. The policy says so plainly. It also says what the Sarvam account is set to, as read that day: Sarvam may use what is sent to it to improve its models, and it keeps each talk with the operator for 24 months.
+2. **Deleting one message, or one person's part.** Since 29 Dec the person who set a family up can delete the whole family on the People page, and what visitors leave on the sample family is cleared about 30 days after it was left. Anything smaller is still done by hand on request, and no deletion reaches the copies Sarvam keeps on its side. The [privacy policy](https://maa-calling.vercel.app/privacy) says both plainly, along with what the Sarvam account is set to as read on 28 Dec: Sarvam may use what is sent to it to improve its models, and it keeps each talk with the operator for 24 months.
 
 ## Screens
 
@@ -94,7 +94,7 @@ Every claim here was checked by hand or by a script on the day it was written. T
 | `/en/radio` | Everyone | The Sunday bulletin, read aloud in five languages (a sample for now) |
 | `/start` | Someone setting their family up | Three steps: sign in, add her, send her link |
 | `/privacy` | Anyone | The privacy policy: 16 sections on what is collected, why, who handles it and where, how long it is kept, and how to have it corrected or deleted. Linked from every footer and from the set-up page |
-| `/en/family/people` | The family | Everyone in the family, whose link is still unopened, and Add someone |
+| `/en/family/people` | The family | Everyone in the family, whose link is still unopened, and Add someone. For the one who set the family up, Delete this family is at the bottom |
 | `/en/family/calls` | The family | The week's count, who is due a call, and every real call |
 
 The app opens in English. Swap `en` for `hi`, `te`, `ta` or `kn`, or use the language menu in the header. The elder's screen also takes `ml`, `mr`, `bn`, `gu`, `pa` and `od`.
@@ -361,7 +361,7 @@ A real family holds a mother's voice, so who gets in was decided before any scre
 - **Requests that change something** must come from this site's own pages (`sameOrigin` in `lib/auth/session.ts`).
 - **A link that cannot be used says why** in plain words (`/link/used`, `expired`, `cancelled`, `unknown`), and reminds whoever opened it that nobody here asks for an OTP, a PIN or money.
 
-Checked on 27 Dec on the hosted copy: the first real sign-in with Google came back to the set-up page, and a family was made 22 seconds later. The request asks Google for a name and nothing else, and carries `state`, a `nonce` and a PKCE challenge. Checked on 25 Dec with three separate browsers on a local copy: her link let her phone in and sent a second phone to "already used"; her phone was refused the family pages, the family's words and every managing route; a stranger and a forged cookie saw nothing; a request from another site was refused. Not yet built: removing a device from a list, and deleting a family.
+Checked on 27 Dec on the hosted copy: the first real sign-in with Google came back to the set-up page, and a family was made 22 seconds later. The request asks Google for a name and nothing else, and carries `state`, a `nonce` and a PKCE challenge. Checked on 25 Dec with three separate browsers on a local copy: her link let her phone in and sent a second phone to "already used"; her phone was refused the family pages, the family's words and every managing route; a stranger and a forged cookie saw nothing; a request from another site was refused. Not yet built: removing a device from a list. Deleting a family was added on 29 Dec: the organiser does it on the People page, after ticking a box that says it cannot be undone.
 
 ## Run it
 
@@ -370,7 +370,7 @@ Requires Node 22.
 ```bash
 npm install
 cp .env.example .env.local   # mock mode is on by default, so no key is needed
-npm test                     # 286 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs, slips, papers, the operator
+npm test                     # 292 tests, no network: rules, ledger, pipeline, both stores, sign-in, links, tabs, slips, papers, the operator
 npm run smoke                # one tiny call to each Sarvam product (free in mock mode)
 npm run dev                  # http://localhost:3000
 npm run bulletin             # records the Sunday bulletin again (the clips are already in public/radio)

@@ -2,6 +2,17 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 29 Dec 2026: deleting a family, and clearing sample messages
+
+- A throwaway family was made on a local copy pointed at the hosted database, then on maa-calling.vercel.app itself. Each was given a reply with its spoken reading, and one probe file in each of the three folders its line uses (voice clips, papers, replies).
+- Before: 1 family, 2 people, 1 account, 1 link, 1 sign-in, 1 reply, 3 stored files. After pressing delete: 0 of every one, in all nine tables and all three folders, and the device was signed out. Both runs gave the same counts.
+- A delete request without the confirmation was refused (400). The same request from a visitor with no family was refused (403).
+- The screen was walked through in a browser on a local copy: the red button stays off until the box is ticked, the Deleted state shows, and Back to the start lands on the sample family. In Tamil, the longest wording, nothing runs off the page or the sheet at 375, 768, 1280 or 1920 px.
+- The clean-up of sample messages answered "cleared 0" on the hosted copy. Nothing there is 30 days old until late January, so its real effect has not been seen on live data. Tests cover it on both stores, including that it stops before removing anything if it is ever handed a family's row.
+- Not covered: a family with her own recorded messages and papers was not deleted on the hosted copy (the probe files stood in for them), and the Tamil and Kannada wording of the screen has not been read by a native speaker.
+- What deletion does not reach: the copies Sarvam keeps on its side. The confirm sheet and the privacy policy (now version 1.2) both say so.
+- 292 tests pass.
+
 ## 29 Dec 2026: the setup steps, followed from nothing
 
 - The public repo was cloned into an empty folder and the README's lines were followed exactly: install, copy the example settings, run the tests, run the smoke check, start the app.

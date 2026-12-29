@@ -16,7 +16,8 @@ export const metadata: Metadata = {
  * the change is listed in section 15.
  */
 const EFFECTIVE = "28 December 2026";
-const VERSION = "1.1";
+const UPDATED = "29 December 2026";
+const VERSION = "1.2";
 const OPERATOR = "Chaitanya Thogata";
 /** Where a privacy request goes. A public page, so the policy asks for no personal details in the first message. */
 const CONTACT_URL = "https://github.com/ChaitanyaT0109/maa-calling/issues/new?title=Privacy+request";
@@ -125,7 +126,7 @@ export default function PrivacyPage() {
               </div>
               <div className="flex gap-2">
                 <dt>Last updated</dt>
-                <dd className="font-semibold text-ink-soft">{EFFECTIVE}</dd>
+                <dd className="font-semibold text-ink-soft">{UPDATED}</dd>
               </div>
               <div className="flex gap-2">
                 <dt>Version</dt>
@@ -157,7 +158,7 @@ export default function PrivacyPage() {
                   <li>Her voice is never cloned, and no voiceprint is made to identify anyone.</li>
                   <li>Our AI provider, Sarvam AI, may use what is sent to it to improve its own models. Section 5 says what that covers.</li>
                   <li>We never ask anyone for a password, an OTP, a PIN, bank details or money.</li>
-                  <li>You can ask for a copy, a correction or deletion at any time. Deletion is done by hand, on request. Section 12 says how.</li>
+                  <li>The person who set a family up can delete the whole family on the People page, at once. Anyone can ask for a copy, a correction or deletion at any time. Section 12 says how.</li>
                 </ul>
               </div>
 
@@ -296,14 +297,14 @@ export default function PrivacyPage() {
 
               <Section id="keep">
                 <p>
-                  Nothing is deleted automatically yet, and there is no delete button yet. Deletion is done by hand when you ask (section 12). This table says what that means for each kind of information:
+                  The person who set a family up can delete it on the People page. What visitors leave on the sample family is cleared automatically. Anything else is deleted by hand when you ask (section 12). Neither kind of deletion reaches the copies Sarvam AI keeps on its own side. This table says how long each kind of information is kept:
                 </p>
                 <Rows
                   head={["Information", "Kept for"]}
                   rows={[
-                    ["A family's messages, recordings, papers, replies, promises and details", "Until the organiser asks us to delete them. We then delete them, including the stored files, within 30 days."],
+                    ["A family's messages, recordings, papers, replies, promises and details", "Until the organiser deletes the family on the People page. That removes all of them at once, with the stored recordings and photographs, the people, their links, their sign-ins and their accounts, and it cannot be undone. A single message, or one person's part, is deleted by hand within 30 days of being asked."],
                     ["An elder's phone number", "Until the organiser removes it, which they can do at any time on the People page."],
-                    ["The sample family: anything a visitor leaves while trying the site", "Until you ask us to delete it, or the service closes. Your browser forgets its link to it after 30 days, and after that nobody can open it."],
+                    ["The sample family: anything a visitor leaves while trying the site", "About 30 days from when it was left. A clean-up runs twice a day and removes sample messages, recordings and photographs older than that. Your browser forgets its link to them after 30 days as well."],
                     ["Sign-in records", "A session stops working 90 days after it was last used."],
                     ["A link sent to a person", "7 days, or until it is used or replaced."],
                     ["A spoken reply, before it is written down", "Not kept."],
@@ -351,7 +352,7 @@ export default function PrivacyPage() {
                 <ul className="list-disc space-y-2 pl-6">
                   <li><strong className="text-ink">See</strong> what we hold about you, and get a copy.</li>
                   <li><strong className="text-ink">Correct</strong> or update it.</li>
-                  <li><strong className="text-ink">Delete</strong> it. There is no delete button yet, so we do this by hand when you ask.</li>
+                  <li><strong className="text-ink">Delete</strong> it. The person who set a family up can delete the whole family on the People page, under &quot;Delete this family&quot;. For anything smaller, or if you are not that person, ask us and we do it by hand.</li>
                   <li><strong className="text-ink">Withdraw your agreement</strong> at any time: stop using the service and ask us to delete your data. This does not undo what was done before.</li>
                   <li><strong className="text-ink">Remove our link to your Google account</strong> at myaccount.google.com/connections.</li>
                   <li><strong className="text-ink">Name another person</strong> to use these rights for you if you die or become unable to.</li>
@@ -392,6 +393,7 @@ export default function PrivacyPage() {
                 <Rows
                   head={["Version", "Date", "What changed"]}
                   rows={[
+                    ["1.2", UPDATED, "Sections 8 and 12: the person who set a family up can now delete it on the People page, and what visitors leave on the sample family is cleared about 30 days after it was left. Before this, both were done only by hand."],
                     ["1.1", EFFECTIVE, "Sections 5 and 8 now state the two settings in our Sarvam account as read that day: use of content to improve Sarvam's models is switched on, and talks with the voice operator are kept for 24 months."],
                     ["1.0", EFFECTIVE, "First version."],
                   ]}
