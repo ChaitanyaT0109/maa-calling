@@ -172,10 +172,19 @@ describe("people kept in files", () => {
     await people.endSessionsOf(family.id, amma.id, NOW);
     expect((await resolveWho(people, token, NOW)).kind).toBe("visitor");
 
+    const { account } = await aFamily("Second family");
+    const other = await people.accountByGoogle(hashGoogleSub("Second family"));
+    expect(other?.id).toBe(account.id);
+
     await people.deleteFamily(family.id);
     expect(await people.family(family.id)).toBeNull();
     expect(await people.members(family.id)).toEqual([]);
     expect(await people.invites(family.id)).toEqual([]);
+    // The account its organiser signed in with goes too, and nobody else's does.
+    expect(await people.accountByGoogle(hashGoogleSub("Our family"))).toBeNull();
+    expect(await people.accountByGoogle(hashGoogleSub("Second family"))).not.toBeNull();
+    const onDisk = await fs.readFile(path.join(dir, "people.json"), "utf8");
+    expect(onDisk).not.toContain(hashGoogleSub("Our family"));
   });
 });
 
@@ -348,10 +357,21 @@ describe("people in Supabase", () => {
     expect((seen[1].body as { expires_at: string }).expires_at).toBe(later(INVITE_DAYS).toISOString());
   });
 
-  it("will not delete without saying which family", async () => {
-    const { seen, people } = standIn(() => []);
+  it("deletes one named family, then the accounts its people signed in with", async () => {
+    const { seen, people } = standIn((entry) =>
+      entry.method === "GET" ? [{ account_id: "a-1" }, { account_id: "a-1" }, { account_id: null }] : [],
+    );
     await people.deleteFamily("fam-one");
-    expect(seen[0]).toMatchObject({ method: "DELETE" });
-    expect(seen[0].path).toContain("id=eq.fam-one");
+    expect(seen.map((s) => `${s.method} ${s.path}`)).toEqual([
+      "GET /rest/v1/members?select=account_id&family_id=eq.fam-one&account_id=not.is.null",
+      "DELETE /rest/v1/families?id=eq.fam-one",
+      'DELETE /rest/v1/accounts?id=in.("a-1")',
+    ]);
+  });
+
+  it("deletes no account when nobody in the family had one", async () => {
+    const { seen, people } = standIn(() => []);
+    await people.deleteFamily("fam-two");
+    expect(seen.filter((s) => s.method === "DELETE").map((s) => s.path)).toEqual(["/rest/v1/families?id=eq.fam-two"]);
   });
 });

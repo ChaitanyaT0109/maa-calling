@@ -194,8 +194,17 @@ export class SupabasePeople implements People {
   }
 
   async deleteFamily(id: string): Promise<void> {
+    // The accounts its people signed in with are noted first: once the family is gone, nothing says whose they were.
+    const seated = await this.db.select<{ account_id: string | null }>(
+      "members",
+      `select=account_id&family_id=${eq(id)}&account_id=not.is.null`,
+    );
     // People, links and signed-in devices go with it: each table refers to the family.
     await this.db.remove("families", `id=${eq(id)}`);
+    const accounts = [...new Set(seated.map((row) => row.account_id).filter((value): value is string => !!value))];
+    if (accounts.length > 0) {
+      await this.db.remove("accounts", `id=in.(${accounts.map((account) => `"${encodeURIComponent(account)}"`).join(",")})`);
+    }
   }
 
   async addMember(input: NewMember): Promise<MemberRecord> {

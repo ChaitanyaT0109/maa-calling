@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { AddSomeone } from "@/components/family/AddSomeone";
 import { Avatar } from "@/components/family/Avatar";
+import { DeleteFamily } from "@/components/family/DeleteFamily";
 import { JoinRequests } from "@/components/family/JoinRequests";
 import { PhoneEdit } from "@/components/family/PhoneEdit";
 import { PersonLink } from "@/components/family/PersonLink";
@@ -209,6 +210,9 @@ async function People({ params }: Pick<PageProps<"/[lang]/family/people">, "para
             labels={{ whatsapp: t.people.whatsapp, copy: t.people.copy, copied: t.people.copied, note: "It works for 7 days, or until you make another." }}
           />
         ) : null}
+
+        {/* Last on the page, and only for the one who set the family up. */}
+        {manage ? <DeleteFamily labels={{ ...t.people.remove, close: t.common.close }} /> : null}
       </main>
       <SiteFooter />
     </>

@@ -165,7 +165,24 @@ export interface Store {
   heardAmong(line: string | null, ids: string[]): Promise<string[]>;
   /** Marks a reply as heard, and when. False when this line has no such reply. */
   markReplyHeard(line: string | null, id: string, at?: Date): Promise<boolean>;
+  /**
+   * Removes everything kept on one line: words, calls, replies, promises,
+   * needs, and every recording and photograph. Used when a family is deleted.
+   */
+  purgeLine(line: string): Promise<void>;
+  /**
+   * Removes what visitors left on sample lines before a moment, with its
+   * recordings and photographs, and says how many things went. At most
+   * `limit` of each kind in one go. A family's line is never touched.
+   */
+  clearOldSampleData(before: Date, limit?: number): Promise<number>;
 }
+
+/** How long a sample message stays: as long as the browser that left it remembers its line. */
+export const SAMPLE_DAYS = 30;
+
+/** How many of each kind one clean-up removes, so a single run stays short. */
+export const CLEAR_AT_ONCE = 200;
 
 /** How many unheard replies an elder's screen shows at once. */
 export const REPLIES_SHOWN = 3;

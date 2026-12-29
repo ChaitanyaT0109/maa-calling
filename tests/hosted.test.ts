@@ -302,3 +302,75 @@ describe("serving a clip", () => {
     expect(past.headers.get("content-range")).toBe("bytes */10");
   });
 });
+
+describe("deleting what is kept, in Supabase", () => {
+  const family = "f-0123456789abcdef01234567";
+
+  it("purges one line: its files, folder by folder, then its rows in every table", async () => {
+    const { seen, db } = standIn((entry) => {
+      if (!entry.path.startsWith("/storage/v1/object/list/")) return { json: [] };
+      const prefix = (entry.body as { prefix: string }).prefix;
+      if (prefix === family) return { json: [{ name: "w-1.webm", id: "x" }, { name: "papers", id: null }] };
+      if (prefix === `${family}/papers`) return { json: [{ name: "w-1.jpg", id: "y" }] };
+      return { json: [{ name: "r-1.wav", id: "z" }] };
+    });
+    await new SupabaseStore(db).purgeLine(family);
+
+    const lists = seen.filter((s) => s.path === "/storage/v1/object/list/voice");
+    expect(lists.map((s) => (s.body as { prefix: string }).prefix)).toEqual([family, `${family}/papers`, `${family}/replies`]);
+    const removed = seen.filter((s) => s.method === "DELETE" && s.path === "/storage/v1/object/voice");
+    // The folder itself is not a file and is not named.
+    expect(removed.map((s) => s.body)).toEqual([
+      { prefixes: [`${family}/w-1.webm`, `${family}/papers/w-1.jpg`, `${family}/replies/r-1.wav`] },
+    ]);
+    const rows = seen.filter((s) => s.method === "DELETE" && s.path.startsWith("/rest/v1/"));
+    expect(rows.map((s) => s.path)).toEqual([
+      `/rest/v1/words?line=eq.${family}`,
+      `/rest/v1/calls?line=eq.${family}`,
+      `/rest/v1/replies?line=eq.${family}`,
+      `/rest/v1/promises?family_id=eq.${family}`,
+      `/rest/v1/needs?family_id=eq.${family}`,
+    ]);
+    // Files go before rows, so a failure part way can be tried again.
+    expect(seen.indexOf(removed[0])).toBeLessThan(seen.indexOf(rows[0]));
+    await expect(new SupabaseStore(db).purgeLine("")).rejects.toThrow();
+  });
+
+  it("clears old sample rows, and every question and every delete leaves families out", async () => {
+    const before = new Date("2026-11-25T04:30:00Z");
+    const { seen, db } = standIn((entry) => {
+      if (entry.method !== "GET") return { json: [] };
+      if (entry.path.startsWith("/rest/v1/words")) return { json: [{ id: "w-1", line: "abc123", audio_type: "audio/webm" }] };
+      if (entry.path.startsWith("/rest/v1/replies")) return { json: [{ id: "r-1", line: "abc123" }] };
+      return { json: [] };
+    });
+    expect(await new SupabaseStore(db).clearOldSampleData(before)).toBe(2);
+
+    const asked = seen.filter((s) => s.method === "GET");
+    expect(asked).toHaveLength(5);
+    for (const call of asked) {
+      expect(call.path).toMatch(/(line|family_id)=not\.like\.f-\*/);
+      expect(call.path).toContain(`=lt.${before.toISOString()}`);
+    }
+    const files = seen.filter((s) => s.path === "/storage/v1/object/voice").map((s) => s.body);
+    expect(files).toEqual([
+      { prefixes: ["abc123/w-1.webm", "abc123/papers/w-1.png", "abc123/papers/w-1.jpg"] },
+      { prefixes: ["abc123/replies/r-1.wav"] },
+    ]);
+    const deleted = seen.filter((s) => s.method === "DELETE" && s.path.startsWith("/rest/v1/")).map((s) => s.path);
+    expect(deleted).toEqual([
+      '/rest/v1/words?id=in.("w-1")&line=not.like.f-*',
+      '/rest/v1/replies?id=in.("r-1")&line=not.like.f-*',
+    ]);
+  });
+
+  it("stops, and removes nothing, if it is ever handed a family's row", async () => {
+    const { seen, db } = standIn((entry) =>
+      entry.method === "GET" && entry.path.startsWith("/rest/v1/words")
+        ? { json: [{ id: "w-9", line: family, audio_type: null }] }
+        : { json: [] },
+    );
+    await expect(new SupabaseStore(db).clearOldSampleData(new Date())).rejects.toThrow(/not on a sample line/);
+    expect(seen.filter((s) => s.method === "DELETE")).toEqual([]);
+  });
+});

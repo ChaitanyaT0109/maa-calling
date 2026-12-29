@@ -230,6 +230,82 @@ describe("detecting the language, in mock mode", () => {
   });
 });
 
+describe("deleting what is kept, in files", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const exists = (file: string) => fs.access(file).then(() => true, () => false);
+
+  async function fill(store: FileStore, line: string, at: Date, id: string) {
+    await store.addWord(line, { ...build({ id, audioType: "audio/wav" }), arrivedAt: at.toISOString() }, silentWav());
+    await store.addPaperPhoto(line, id, new Uint8Array([1, 2, 3]), "image/jpeg");
+    await store.recordCall(line, { withId: "amma", minutes: 5, at });
+    const reply = await store.addReply(line, { toId: "amma", text: "hello", spoken: "hello", at }, silentWav());
+    await store.addPromise(line, { byId: "you", toId: "amma", at: new Date(at.getTime() + DAY), now: at });
+    await store.addNeeds(line, [{ id: `n-${id}`, fromId: "amma", text: { en: "x", hi: "x", te: "x", ta: "x", kn: "x" }, createdAt: at.toISOString() }]);
+    return reply;
+  }
+
+  it("a purged line keeps nothing, and the line beside it keeps everything", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "maa-purge-"));
+    try {
+      const store = new FileStore(dir);
+      const gone = "f-0123456789abcdef01234567";
+      const reply = await fill(store, gone, NOW, "w-one");
+      await fill(store, "f-fedcba987654321076543210", NOW, "w-two");
+      expect(await exists(path.join(dir, "audio", gone, "w-one.wav"))).toBe(true);
+      expect(await exists(path.join(dir, "papers", gone, "w-one.jpg"))).toBe(true);
+
+      await store.purgeLine(gone);
+
+      expect(await store.latest(gone)).toBeNull();
+      expect(await store.findWord(gone, "w-one")).toBeNull();
+      expect(await store.findReply(gone, reply.id)).toBeNull();
+      expect(await store.audio(gone, "w-one")).toBeNull();
+      expect(await exists(path.join(dir, "audio", gone))).toBe(false);
+      expect(await exists(path.join(dir, "papers", gone))).toBe(false);
+      const kept = JSON.parse(await fs.readFile(path.join(dir, "family.json"), "utf8")) as { lines: Record<string, unknown> };
+      expect(Object.keys(kept.lines)).toEqual(["f-fedcba987654321076543210"]);
+      expect(await store.findWord("f-fedcba987654321076543210", "w-two")).not.toBeNull();
+      expect(await store.audio("f-fedcba987654321076543210", "w-two")).not.toBeNull();
+      await expect(store.purgeLine(" ")).rejects.toThrow();
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("clears a sample line's old things with their files, keeps its new ones, and never a family's", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "maa-clear-"));
+    try {
+      const store = new FileStore(dir);
+      const old = new Date(NOW.getTime() - 31 * DAY);
+      const recent = new Date(NOW.getTime() - 29 * DAY);
+      const family = "f-0123456789abcdef01234567";
+      const oldReply = await fill(store, "visitor-line", old, "w-old");
+      await fill(store, "visitor-line", recent, "w-new");
+      await fill(store, family, old, "w-family");
+
+      const cleared = await store.clearOldSampleData(new Date(NOW.getTime() - 30 * DAY));
+
+      // A word, a call, a reply, a promise and a need, all from the old visit.
+      expect(cleared).toBe(5);
+      expect(await store.findWord("visitor-line", "w-old")).toBeNull();
+      expect(await store.findReply("visitor-line", oldReply.id)).toBeNull();
+      expect(await exists(path.join(dir, "audio", "visitor-line", "w-old.wav"))).toBe(false);
+      expect(await exists(path.join(dir, "papers", "visitor-line", "w-old.jpg"))).toBe(false);
+      expect(await exists(path.join(dir, "audio", "visitor-line", "replies", `${oldReply.id}.wav`))).toBe(false);
+      expect(await store.findWord("visitor-line", "w-new")).not.toBeNull();
+      expect(await exists(path.join(dir, "audio", "visitor-line", "w-new.wav"))).toBe(true);
+      // The family's are just as old, and all still there.
+      expect(await store.findWord(family, "w-family")).not.toBeNull();
+      expect(await exists(path.join(dir, "audio", family, "w-family.wav"))).toBe(true);
+      expect(await exists(path.join(dir, "papers", family, "w-family.jpg"))).toBe(true);
+      // A second run finds nothing left to clear.
+      expect(await store.clearOldSampleData(new Date(NOW.getTime() - 30 * DAY))).toBe(0);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("the store", () => {
   it("lays new words and real calls over the sample family", async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "maa-store-"));

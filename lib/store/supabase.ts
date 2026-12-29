@@ -9,9 +9,11 @@ import { audioExtension } from "../audio/kind";
 import type { FamilySnapshot } from "../domain/types";
 import type { WordRecord } from "../pipeline/wordCard";
 import { SupabaseError, type Supabase } from "../supabase/rest";
+import { FAMILY_PREFIX, isVisitorLine } from "./line";
 import {
   buildSnapshot,
   type CallRecord,
+  CLEAR_AT_ONCE,
   type Clip,
   factsIn,
   type NeedRecord,
@@ -42,6 +44,18 @@ interface CallRow {
 }
 
 const eq = (value: string) => `eq.${encodeURIComponent(value)}`;
+
+/** Every table that keeps rows under a line: the table, its line column, and the time a row was made. */
+const LINE_TABLES = [
+  ["words", "line", "arrived_at"],
+  ["calls", "line", "at"],
+  ["replies", "line", "at"],
+  ["promises", "family_id", "created_at"],
+  ["needs", "family_id", "created_at"],
+] as const;
+
+/** How many rows one delete names, so the address stays short. */
+const DELETE_BATCH = 50;
 
 function clipPath(line: string, id: string, type: string): string {
   return `${line}/${id}.${audioExtension(type)}`;
@@ -452,5 +466,48 @@ export class SupabaseStore implements Store {
       await this.db.update("replies", which, { delivered: true });
     }
     return true;
+  }
+
+  async purgeLine(line: string): Promise<void> {
+    if (line.trim() === "") throw new Error("Refusing to purge without a line.");
+    // Files first: if anything fails part way, the rows are still there for a second try to find.
+    const folders = [line, `${line}/papers`, `${line}/replies`];
+    const files = (await Promise.all(folders.map((folder) => this.db.list(BUCKET, folder)))).flat();
+    await this.db.removeFiles(BUCKET, files);
+    for (const [table, column] of LINE_TABLES) await this.db.remove(table, `${column}=${eq(line)}`);
+  }
+
+  async clearOldSampleData(before: Date, limit: number = CLEAR_AT_ONCE): Promise<number> {
+    const cut = encodeURIComponent(before.toISOString());
+    // A family's line begins with the prefix, and no row on one is ever asked for here.
+    const sample = `not.like.${FAMILY_PREFIX}*`;
+    let cleared = 0;
+    for (const [table, column, stamp] of LINE_TABLES) {
+      const fields = ["id", column === "line" ? "line" : `line:${column}`, ...(table === "words" ? ["audio_type"] : [])];
+      const rows = await this.db.select<{ id: string; line: string; audio_type?: string | null }>(
+        table,
+        `select=${fields.join(",")}&${column}=${sample}&${stamp}=lt.${cut}&order=${stamp}.asc&limit=${limit}`,
+      );
+      if (rows.length === 0) continue;
+      // The question above should never return a family's row. If it ever does, stop before anything is removed.
+      const wrong = rows.find((row) => !isVisitorLine(row.line));
+      if (wrong) throw new Error(`Clean-up was handed a row that is not on a sample line (${table}).`);
+
+      const files: string[] = [];
+      for (const row of rows) {
+        if (table === "words") {
+          if (row.audio_type) files.push(clipPath(row.line, row.id, row.audio_type));
+          files.push(photoPath(row.line, row.id, "image/png"), photoPath(row.line, row.id, "image/jpeg"));
+        }
+        if (table === "replies") files.push(voicePath(row.line, row.id));
+      }
+      await this.db.removeFiles(BUCKET, files);
+      for (let from = 0; from < rows.length; from += DELETE_BATCH) {
+        const ids = rows.slice(from, from + DELETE_BATCH).map((row) => `"${encodeURIComponent(row.id)}"`);
+        await this.db.remove(table, `id=in.(${ids.join(",")})&${column}=${sample}`);
+      }
+      cleared += rows.length;
+    }
+    return cleared;
   }
 }

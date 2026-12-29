@@ -34,6 +34,10 @@ export class SupabaseError extends Error {
   }
 }
 
+/** How many files one listing asks for, and how many one delete names. */
+const LIST_PAGE = 1000;
+const REMOVE_BATCH = 100;
+
 export class Supabase {
   constructor(
     private readonly config: SupabaseConfig,
@@ -154,5 +158,40 @@ export class Supabase {
     if (!response.ok) throw await this.problem(response, `sign ${path}`);
     const { signedURL } = (await response.json()) as { signedURL: string };
     return `${this.config.url}/storage/v1${signedURL}`;
+  }
+
+  /**
+   * The paths of the files directly inside one folder of a bucket. A folder
+   * inside it is not followed: ask for that folder by its own name.
+   */
+  async list(bucket: string, folder: string): Promise<string[]> {
+    const prefix = folder.replace(/\/+$/, "");
+    const paths: string[] = [];
+    for (let offset = 0; ; offset += LIST_PAGE) {
+      const response = await this.send(`${this.config.url}/storage/v1/object/list/${bucket}`, {
+        method: "POST",
+        headers: this.headers({ "content-type": "application/json" }),
+        body: JSON.stringify({ prefix, limit: LIST_PAGE, offset, sortBy: { column: "name", order: "asc" } }),
+        cache: "no-store",
+      });
+      if (!response.ok) throw await this.problem(response, `list ${prefix}`);
+      const entries = (await response.json()) as { name: string; id: string | null }[];
+      // A folder comes back with no id of its own.
+      for (const entry of entries) if (entry.id) paths.push(`${prefix}/${entry.name}`);
+      if (entries.length < LIST_PAGE) return paths;
+    }
+  }
+
+  /** Deletes files from a bucket by their full paths. A path with no file at it is passed over. */
+  async removeFiles(bucket: string, paths: string[]): Promise<void> {
+    for (let from = 0; from < paths.length; from += REMOVE_BATCH) {
+      const response = await this.send(`${this.config.url}/storage/v1/object/${bucket}`, {
+        method: "DELETE",
+        headers: this.headers({ "content-type": "application/json" }),
+        body: JSON.stringify({ prefixes: paths.slice(from, from + REMOVE_BATCH) }),
+        cache: "no-store",
+      });
+      if (!response.ok) throw await this.problem(response, "delete files");
+    }
   }
 }

@@ -106,6 +106,11 @@ export class FilePeople implements People {
 
   async deleteFamily(id: string): Promise<void> {
     await this.change((kept) => {
+      const accounts = new Set(
+        kept.members.filter((member) => member.familyId === id && member.accountId).map((member) => member.accountId),
+      );
+      kept.accounts = kept.accounts.filter((account) => !accounts.has(account.id));
+      kept.sessions = kept.sessions.filter((session) => !session.accountId || !accounts.has(session.accountId));
       kept.families = kept.families.filter((family) => family.id !== id);
       kept.members = kept.members.filter((member) => member.familyId !== id);
       kept.invites = kept.invites.filter((invite) => invite.familyId !== id);

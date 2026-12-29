@@ -34,3 +34,16 @@ jobs:
             echo "The live site answered without reading the database." >&2
             exit 1
           }
+
+      # What visitors left on the sample family more than 30 days ago is cleared out.
+      # The route can only ever remove sample data past its time, so it needs no key.
+      - name: Clear out old sample messages
+        run: |
+          set -euo pipefail
+          answer=$(curl --silent --show-error --fail --max-time 60 --retry 2 --retry-delay 20 \
+            --request POST "https://maa-calling.vercel.app/api/tidy")
+          echo "$answer"
+          echo "$answer" | grep -Eq '"(cleared|skipped)":' || {
+            echo "The clean-up did not answer as expected." >&2
+            exit 1
+          }

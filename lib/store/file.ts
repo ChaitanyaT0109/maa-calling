@@ -7,9 +7,11 @@ import path from "node:path";
 import { audioExtension } from "../audio/kind";
 import type { FamilySnapshot } from "../domain/types";
 import type { WordRecord } from "../pipeline/wordCard";
+import { isVisitorLine } from "./line";
 import {
   buildSnapshot,
   type CallRecord,
+  CLEAR_AT_ONCE,
   type Clip,
   EMPTY,
   factsIn,
@@ -63,6 +65,19 @@ export class FileStore implements Store {
       return result;
     });
     // A failed write must not block every write after it.
+    this.queue = next.catch(() => undefined);
+    return next;
+  }
+
+  /** A change to the whole file, for the two jobs that are not about one line's records. */
+  private changeAll<T>(edit: (lines: Lines) => T): Promise<T> {
+    const next = this.queue.then(async () => {
+      const lines = await this.read();
+      const result = edit(lines);
+      await fs.mkdir(this.dir, { recursive: true });
+      await fs.writeFile(this.file, JSON.stringify({ lines }, null, 2));
+      return result;
+    });
     this.queue = next.catch(() => undefined);
     return next;
   }
@@ -285,5 +300,44 @@ export class FileStore implements Store {
       reply.delivered = true;
       return true;
     });
+  }
+
+  async purgeLine(line: string): Promise<void> {
+    if (line.trim() === "") throw new Error("Refusing to purge without a line.");
+    await fs.rm(path.join(this.dir, "audio", line), { recursive: true, force: true });
+    await fs.rm(path.join(this.dir, "papers", line), { recursive: true, force: true });
+    await this.changeAll((lines) => {
+      delete lines[line];
+    });
+  }
+
+  async clearOldSampleData(before: Date, limit: number = CLEAR_AT_ONCE): Promise<number> {
+    const cut = before.toISOString();
+    const files: string[] = [];
+    const cleared = await this.changeAll((lines) => {
+      let count = 0;
+      for (const [line, data] of Object.entries(lines)) {
+        // A family's line is never looked at, however old what it holds.
+        if (!isVisitorLine(line)) continue;
+        const old = <T>(items: T[], at: (item: T) => string, gone?: (item: T) => void): T[] =>
+          items.filter((item) => {
+            if (at(item) >= cut || count >= limit * 5) return true;
+            count += 1;
+            gone?.(item);
+            return false;
+          });
+        data.words = old(data.words, (word) => word.arrivedAt, (word) => {
+          if (word.audioType) files.push(this.clip(line, word));
+          files.push(this.photo(line, word.id, "image/png"), this.photo(line, word.id, "image/jpeg"));
+        });
+        data.calls = old(data.calls, (call) => call.at);
+        data.replies = old(data.replies, (reply) => reply.at, (reply) => files.push(this.voice(line, reply.id)));
+        if (data.promises) data.promises = old(data.promises, (promise) => promise.createdAt);
+        if (data.needs) data.needs = old(data.needs, (need) => need.createdAt);
+      }
+      return count;
+    });
+    await Promise.all(files.map((file) => fs.rm(file, { force: true })));
+    return cleared;
   }
 }

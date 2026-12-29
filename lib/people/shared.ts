@@ -149,7 +149,10 @@ export interface People {
   /** `id` is given when a line that already has words becomes a family. */
   createFamily(input: { name: string; createdBy: string | null; id?: string }): Promise<FamilyRecord>;
   family(id: string): Promise<FamilyRecord | null>;
-  /** Removes the family, its people, links and signed-in devices. */
+  /**
+   * Removes the family, its people, links and signed-in devices, and the
+   * accounts those people signed in with, so that nothing about them is kept.
+   */
   deleteFamily(id: string): Promise<void>;
 
   addMember(input: NewMember): Promise<MemberRecord>;
