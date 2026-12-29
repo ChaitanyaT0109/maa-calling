@@ -2,6 +2,13 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 29 Dec 2026: the setup steps, followed from nothing
+
+- The public repo was cloned into an empty folder and the README's lines were followed exactly: install, copy the example settings, run the tests, run the smoke check, start the app.
+- Install, the 286 tests and the smoke check passed with no key. Then every page answered with an error. The example settings file leaves the site's own address blank, and the page frame treated a blank address as an address. The hosted copy never showed it, because that value is not blank there.
+- Fixed in one line (a blank address now counts as not set), pushed, and the whole thing repeated from a new clone: the home page, her dial in English and Telugu, the family page, the radio, the set-up page and the privacy policy all opened, and the family page greeted the sample family by name.
+- This had been wrong since the setting was added on 26 Dec. Nobody had followed the steps from nothing until today.
+
 ## 29 Dec 2026: morning check
 
 - The hosted copy answered, the operator showed as free with none of the day's 10 minutes used, and nothing had been spent yet today. Spent since the start: 109.56 credits.
