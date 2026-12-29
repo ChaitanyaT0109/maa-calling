@@ -3,6 +3,8 @@
 # anyone who opened it later. Twice a day this asks the live site a question
 # it can only answer by reading the database, and fails loudly if it cannot.
 # It costs no credits: the route reads the ledger and calls no paid API.
+# A run can fail if it starts while a new version of the site is still going
+# out, as one did on 29 Dec; the next run then passes with no change needed.
 name: Keep the line open
 
 on:
