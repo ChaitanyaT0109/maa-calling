@@ -2,6 +2,14 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 29 Dec 2026: the first real person
+
+- The author's mother tried it on her own phone, on the public sample page. This note is the author's account, given on 29 Dec. He deleted her messages afterwards, so no log backs it, and the day's records hold none of it.
+- What she did: pressed the dial and spoke, in Telugu mixed with English; showed a paper; listened to a reply sent back to her.
+- What happened: a card reached the author's phone, and she moved through the screens without being shown how.
+- Not measured: how exactly her words were written down, the phone and browser, and how long each step took. She did not talk to the voice operator.
+- One person on one phone is a first look, not proof. Other accents, other languages and noisy rooms are still untested.
+
 ## 29 Dec 2026, evening: her dial on a phone, and a last sweep
 
 - On phones her dial was 256 px, two thirds of a 375 px screen. Its glow ran edge to edge and sat over the greeting and the heading, and on phones 640 and 667 px tall the instruction under it was cut off.
