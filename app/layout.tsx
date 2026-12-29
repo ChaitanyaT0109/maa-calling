@@ -105,7 +105,8 @@ const DESCRIPTION =
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://maa-calling.vercel.app",
+    // Empty counts as not set: the example settings file leaves it blank.
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://maa-calling.vercel.app",
   ),
   title: {
     default: "Maa Calling",
