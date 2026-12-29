@@ -1,0 +1,13 @@
+# Nothing private and nothing built on this machine goes into an image.
+.env
+.env.*
+!.env.example
+.data
+.git
+.github
+.next
+.vercel
+node_modules
+coverage
+tsconfig.tsbuildinfo
+npm-debug.log*

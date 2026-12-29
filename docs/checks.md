@@ -2,6 +2,14 @@
 
 Every claim in the README was checked by hand or by a script on the day it was written. These are the notes, newest first. Nothing here is a benchmark: each is one run, on the date given.
 
+## 29 Dec 2026, evening: the container
+
+- `docker build -t maa-calling .` finished on Docker 29.9.3, and the image was run with no settings at all.
+- From the running container: the home page, the family page, her dial in Telugu, the privacy policy, the set-up page, the radio and the People page all answered (200), and the family page showed the sample family.
+- One recorded Telugu message sent to the dial's route came back as a finished card, in mock mode, at no cost.
+- Inside the image the only settings file is `.env.example`. No key is in it.
+- Not covered: the container was not run with real keys or against the hosted database.
+
 ## 29 Dec 2026: deleting a family, and clearing sample messages
 
 - A throwaway family was made on a local copy pointed at the hosted database, then on maa-calling.vercel.app itself. Each was given a reply with its spoken reading, and one probe file in each of the three folders its line uses (voice clips, papers, replies).

@@ -38,4 +38,4 @@
 
 - [Code and README](https://github.com/ChaitanyaT0109/maa-calling)
 - [Privacy policy](https://maa-calling.vercel.app/privacy): what is collected, who handles it, how long it is kept, and how a family is deleted
-- [Demo video, 2 minutes 37 seconds](https://drive.google.com/file/d/1_eHlQfo-bNb0w6Q3YNDhlKPWMKftU0Gy/view)
+- [Demo video, under 3 minutes](https://drive.google.com/file/d/1_eHlQfo-bNb0w6Q3YNDhlKPWMKftU0Gy/view)
